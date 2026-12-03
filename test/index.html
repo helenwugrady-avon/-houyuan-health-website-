@@ -724,7 +724,7 @@ function subtabs(label,items,current,attr){
  return '<div class="subtabs" role="tablist" aria-label="'+label+'">'+items.map(function(t){
   return '<button type="button" role="tab" data-'+attr+'="'+t[0]+'" aria-selected="'+(t[0]===current)+'">'+T(t[1],t[2])+(t[3]!=null?' <span class="cnt">'+t[3]+"</span>":"")+"</button>";}).join("")+"</div>";
 }
-function viewOnlyNote(){return dis("vonote",'<div class="note dismiss-pad">'+T("<strong>只读副本：</strong>这里的表单和按钮只供查看，不能填写、不能保存。","<strong>Review-only copy:</strong> forms and buttons here are shown for review only — nothing can be entered or saved.")+"</div>");}
+function viewOnlyNote(){return dis("vonote",'<div class="note dismiss-pad">'+T("<strong>测试版：</strong>这里的表单和按钮只供查看，不能填写、不能保存。","<strong>Review-only copy:</strong> forms and buttons here are shown for review only — nothing can be entered or saved.")+"</div>");}
 function applyFilters(list,f,search){
  return list.filter(function(p){
   if(search&&p.id.toLowerCase().indexOf(search.toLowerCase())<0)return false;
@@ -845,12 +845,12 @@ function myDay(){
  if(VIEW.role==="sales"){
   body+='<p style="font-size:.92rem;border-top:1px solid var(--border);padding-top:.7rem;margin-top:.7rem">'+T("销售顾问只读：只看运营看板，不录入、不导出、不改任何数据；价格用纸质价目。","Sales consultants are read-only: the Dashboard only — no entering, exporting or changing data; prices come from the paper list.")+"</p>";
  } else {
-  body+='<button type="button" class="btn-ghost" disabled>＋ 添加任务 Add a task — 只读副本不可用 Disabled in this view-only copy</button>';
+  body+='<button type="button" class="btn-ghost" disabled>＋ 添加任务 Add a task — 测试版暂未开放 Not yet in the test version</button>';
  }
  body+=roleDutiesClientsHTML();
  body+='<div style="background:var(--surface-alt);border-radius:10px;padding:.8rem;margin-top:.9rem"><p style="margin:0;font-weight:700;color:var(--teal);font-size:.92rem">团队目标 Team goals — 全队可见 Visible to everyone</p><p class="small" style="margin:.2rem 0">任何角色定的目标，其他角色都能在这里看到。A goal set by any role shows here for the whole team.</p>'
   +TEAM_GOALS.map(function(g){return '<div class="task" style="background:var(--surface)"><span><button type="button" class="linkbtn" data-gorecord="'+g[0]+'">'+g[0]+'</button> <span class="tag">'+L(g[1])+"</span><br>"+esc(L(g[2]))+"</span></div>";}).join("")+"</div>";
- body+='<div style="border:1px solid var(--border);border-radius:10px;padding:.8rem;margin-top:.9rem"><p style="margin:0;font-weight:700;color:var(--teal);font-size:.92rem">团队留言 Team notes — 角色之间沟通 Messages between roles</p><p style="font-size:.9rem">营养师只看营养工作，但可以给其他角色留言；留言在正式版中保存在应用里。<strong>只读副本中留言框已停用。</strong>The dietitian can message other roles in the live version; the note box is disabled in this copy.</p><label class="fl">留言 Note（只读）<textarea class="inp" rows="2" disabled placeholder="例如：P001 的营养目标已更新，请教练这周跟进打卡。"></textarea></label><p style="margin:.5rem 0 0"><button type="button" class="btn" disabled>发送留言 Send note — 只读副本不可用</button></p></div>';
+ body+='<div style="border:1px solid var(--border);border-radius:10px;padding:.8rem;margin-top:.9rem"><p style="margin:0;font-weight:700;color:var(--teal);font-size:.92rem">团队留言 Team notes — 角色之间沟通 Messages between roles</p><p style="font-size:.9rem">营养师只看营养工作，但可以给其他角色留言；留言在正式版中保存在应用里。<strong>测试版中留言框已停用。</strong>The dietitian can message other roles in the live version; the note box is disabled in the test version.</p><label class="fl">留言 Note<textarea class="inp" rows="2" disabled placeholder="例如：P001 的营养目标已更新，请教练这周跟进打卡。"></textarea></label><p style="margin:.5rem 0 0"><button type="button" class="btn" disabled>发送留言 Send note — 测试版暂未开放</button></p></div>';
  body+="</section>";
  return body;
 }
@@ -937,7 +937,7 @@ function renderPatients(){
  h+=statusLegend();
  h+=subtabs("Patient list sections",[["all","全部患者","All patients",filtered.length],["attention","需关注","Needs attention",filtered.filter(needsAtt).length],["ontrack","绿灯 · 基本达标","On track",c.g],["team","团队成员","Team members"]],VIEW.patSub,"patsub");
  if(VIEW.patSub==="team"){h+=teamMembersHTML();return h;}
- h+='<details class="regbox"'+(VIEW.regOpen?' open':'')+'><summary>＋ '+T("登记新患者","New patient")+'</summary>'+card("登记新患者 Register a new patient（销售顾问 Sales consultant）",'<p style="font-size:.92rem">'+T("链条第一步：前台登记 + 确认同意 → 建档 → 在「团队成员」分角色和人 → 「团队录入」做第一次评估。","Step 1 of the chain: front-desk registration + consent → patient file → roles &amp; people under Team members → first assessment in Staff entry.")+'</p><div class="fgrid"><label class="fl">性别 Sex<select class="inp" disabled><option>女 Female</option><option>男 Male</option></select></label><label class="fl">年龄 Age<input class="inp" type="number" disabled></label><label class="fl">来源 Referral source<select class="inp" disabled><option>医生转诊 Physician referral</option><option>小程序 Mini program</option><option>社区筛查 Community screening</option></select></label><label class="fl">目标 Goal<select class="inp" disabled><option>维持 Maintain</option><option>减重 Lose weight</option><option>增肌 Gain muscle</option></select></label><label class="fl">第一次随访日期 First follow-up date<input class="inp" type="date" disabled></label><label class="fl" style="align-self:end"><input type="checkbox" disabled> 已取得入组同意与敏感信息单独同意 Consent obtained (enrollment + sensitive info)</label></div><p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>确认登记 Register — 只读副本不可用</button></p><p class="small" style="margin:.4rem 0 0">没有同意不能登记。新患者登记后显示为黄灯「待评估」，在第一次评估录入真实测量之前，没有任何编造的数值。No registration without consent. A newly registered patient shows amber “Awaiting assessment” — no invented numbers until the first assessment enters real measurements.</p>')+'</details>';
+ h+='<details class="regbox"'+(VIEW.regOpen?' open':'')+'><summary>＋ '+T("登记新患者","New patient")+'</summary>'+card("登记新患者 Register a new patient（销售顾问 Sales consultant）",'<p style="font-size:.92rem">'+T("链条第一步：前台登记 + 确认同意 → 建档 → 在「团队成员」分角色和人 → 「团队录入」做第一次评估。","Step 1 of the chain: front-desk registration + consent → patient file → roles &amp; people under Team members → first assessment in Staff entry.")+'</p><div class="fgrid"><label class="fl">性别 Sex<select class="inp" disabled><option>女 Female</option><option>男 Male</option></select></label><label class="fl">年龄 Age<input class="inp" type="number" disabled></label><label class="fl">来源 Referral source<select class="inp" disabled><option>医生转诊 Physician referral</option><option>小程序 Mini program</option><option>社区筛查 Community screening</option></select></label><label class="fl">目标 Goal<select class="inp" disabled><option>维持 Maintain</option><option>减重 Lose weight</option><option>增肌 Gain muscle</option></select></label><label class="fl">第一次随访日期 First follow-up date<input class="inp" type="date" disabled></label><label class="fl" style="align-self:end"><input type="checkbox" disabled> 已取得入组同意与敏感信息单独同意 Consent obtained (enrollment + sensitive info)</label></div><p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>确认登记 Register — 测试版暂未开放</button></p><p class="small" style="margin:.4rem 0 0">没有同意不能登记。新患者登记后显示为黄灯「待评估」，在第一次评估录入真实测量之前，没有任何编造的数值。No registration without consent. A newly registered patient shows amber “Awaiting assessment” — no invented numbers until the first assessment enters real measurements.</p>')+'</details>';
  h+='<div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin-bottom:.6rem"><label style="font-size:.88rem">搜索患者ID Search patient ID<br><input class="inp" id="pat-search" type="search" placeholder="如 P005" value="'+esc(VIEW.patSearch)+'"></label>'
   +'<label style="font-size:.88rem">排序 Sort<br><select class="inp" id="pat-sort">'+["默认 Default","改善最大 Most improved","风险最高 Highest risk"].map(function(o){return '<option value="'+o+'"'+(VIEW.patSort===o?" selected":"")+">"+o+"</option>"}).join("")+"</select></label></div>";
  h+=filterBar(f,"pat");
@@ -1054,12 +1054,12 @@ function renderEntry(){
    +(VIEW.entryRole.indexOf("护士")===0?'<p style="font-size:.92rem">设备数值录入：请在「录入表单」子标签录入化验、体测、体征等数值；原始报告文件与提取数值一并保存。Enter device values on the Entry form sub-tab in the live version.</p>':""));
  }
  if(VIEW.entSub==="actions"){
-  h+=card("快速处理 Quick actions",'<p style="font-size:.92rem">正式版中，团队可在这里快速回复患者消息、确认饮食照片点评。下面为只读展示，回复框已停用。In the live version the team replies to messages and confirms food reviews here; the reply box is disabled in this copy.</p>'
+  h+=card("快速处理 Quick actions",'<p style="font-size:.92rem">正式版中，团队可在这里快速回复患者消息、确认饮食照片点评。登录后可以在这里回复（只用示例内容）。Sign in to reply here (sample content only).</p>'
    +MESSAGES.map(function(ms){return '<p style="font-size:.92rem;border-top:1px solid var(--border);padding-top:.5rem"><strong>'+L(ms.from)+" → "+L(ms.to)+"</strong> · "+L(ms.topic)+" · "+ms.date+"<br>"+esc(ms.text)+"</p>";}).join("")
-   +'<label class="fl">回复 Reply（只读）<textarea class="inp" rows="2" disabled placeholder="只读副本不可回复 Replies are disabled in this view-only copy"></textarea></label><p style="margin:.5rem 0 0"><button type="button" class="btn" disabled>发送回复 Send reply — 只读副本不可用</button></p>');
+   +'<label class="fl">回复 Reply<textarea class="inp" rows="2" disabled placeholder=""></textarea></label><p style="margin:.5rem 0 0"><button type="button" class="btn" disabled>发送回复 Send reply — 测试版暂未开放</button></p>');
  }
  if(VIEW.entSub==="recent"){
-  h+=card("最近录入 Recent entries",'<p style="font-size:.92rem">只读副本没有新的录入。正式版中，用「录入表单」保存的记录会显示在这里。No new entries in this copy — in the live version, saved entries appear here.</p>');
+  h+=card("最近录入 Recent entries",'<p style="font-size:.92rem">还没有新的录入。登录后，用「录入表单」「团队表单」保存的记录会显示在这里。No new entries yet — once you sign in, saves from the Entry form and Team forms appear here.</p>');
  }
  if(VIEW.entSub==="form"){
   h+='<form onsubmit="return false">'
@@ -1072,9 +1072,9 @@ function renderEntry(){
    +'<fieldset><legend>评估与计划 Assessment and plan</legend><div class="fgrid">'
    +'<label class="fl">评估状态 Assessment<select class="inp" disabled><option>'+(p.status==="绿"?"达标 On track":p.status==="黄"?"部分达标 Partly":"未达标 / 需要医生转诊 Refer to physician")+'</select></label>'
    +'<label class="fl">目标 Goal<select class="inp" disabled><option>'+p.goal+" "+GOAL_EN[p.goal]+"</option></select></label>"
-   +'<label class="fl">本周目标 This week\'s goal<input class="inp" type="text" disabled placeholder="只读 Read-only"></label></div>'
-   +'<label class="fl" style="margin-top:.6rem">团队备注 Team note<textarea class="inp" rows="2" disabled placeholder="只读副本不可填写 Disabled in this view-only copy"></textarea></label>'
-   +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存 Save — 只读副本不可用 Disabled in this view-only copy</button></p>'
+   +'<label class="fl">本周目标 This week\'s goal<input class="inp" type="text" disabled placeholder=""></label></div>'
+   +'<label class="fl" style="margin-top:.6rem">团队备注 Team note<textarea class="inp" rows="2" disabled placeholder=""></textarea></label>'
+   +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存 Save — 测试版暂未开放 Not yet in the test version</button></p>'
    +'<p class="small">正式版中，保存后自动生成状态灯、变化值与趋势图，并同步到患者档案、患者端与成果公示。In the live version, saving updates the status light, changes and trend chart, and syncs to the record, patient app and public outcomes. 表单里显示的是 '+p.id+' 本人的最近指标。The form shows '+p.id+"'s own latest measures.</p></fieldset></form>";
  }
  return h;
@@ -1114,7 +1114,7 @@ function renderCatchup(){
    +'<label class="fl">'+T("备注（简短）","Short note")+'<input class="inp" type="text" disabled placeholder="'+T("如：昨天的漏录，今天补上","e.g. Missed yesterday, filed today")+'"></label>'
    +'<div><span style="font-size:.88rem;font-weight:600">'+T("录入人","Entered by")+'</span><p style="background:var(--surface-alt);border-radius:8px;padding:.55rem .7rem;font-size:.92rem;font-weight:600;margin:.3rem 0 0">'+esc(currentPersonLabel())+"</p></div></div>"
    +'<div style="margin-top:.8rem"><p style="font-size:.92rem;margin:0">'+T("文件（一份）","File (one)")+'</p><p class="small" style="margin:.3rem 0 0">'+T("三种方式选一种：① 照片（JPG/PNG — 拍纸质的，或拍屏幕上的 PDF）② PDF 文件 ③ Excel 文件（.xls / .xlsx）。传了就留在这条记录上，随时能打开看；不传也可以先存文字。","Three ways, pick one: a photo (JPG/PNG — of the paper, or of the PDF on screen), the PDF file itself, or an Excel file (.xls/.xlsx). Once uploaded it stays on this entry, ready to open; you can also save the entry first without a file.")+'</p><p style="margin:.6rem 0 0"><input type="file" disabled aria-label="'+T("上传文件","Upload the file")+'"> <button type="button" class="btn-ghost" disabled>'+T("移除文件","Remove file")+"</button></p></div>"
-   +'<p style="margin:.9rem 0 0"><button type="button" class="btn" disabled>'+T("保存补录 — 只读副本不可用","Save catch-up entry — not available in this copy")+"</button></p>";
+   +'<p style="margin:.9rem 0 0"><button type="button" class="btn" disabled>'+T("保存补录 — 测试版暂未开放","Save catch-up entry — not yet in the test version")+"</button></p>";
   h+=card("补一条 File a catch-up entry",form);
  } else {
   h+=card("",'<p style="font-size:.92rem;margin:0">'+(VIEW.role==="aide"
@@ -1167,7 +1167,7 @@ function motivGridHTML(){
 function screenerHTML(){
  var s='<p style="font-weight:700;color:var(--teal);margin:.4rem 0">'+T("生活方式医学问卷","Lifestyle medicine screener")+'</p>'
   +dis("screenerintro",'<p class="dismiss-pad" style="font-size:.85rem">'+T("改编自美国生活方式医学学会（ACLM）与洛马林达大学的简短评估表（2024 年版），并按中国的情况做了调整。每天的问题问饮食、活动和睡眠；每周的问题问心情、意义与连接、改变的准备和动力、物质使用。","Adapted from the ACLM / Loma Linda Short Assessment Form (2024), adjusted for patients in China. Daily questions cover food, activity and sleep; weekly ones cover mood, meaning and connectedness, readiness and motivation, and substance use.")+"</p>")
-  +dis("screenernote",'<p class="note dismiss-pad" style="font-size:.85rem">'+T("只读副本：可以点一点选项，看看问题怎么展开（比如物质使用答「没有」就没有后续问题），但答案不会保存。","Review copy: tap the options to see how the questions unfold — answers are not saved.")+"</p>")
+  +dis("screenernote",'<p class="note dismiss-pad" style="font-size:.85rem">'+T("测试版：可以点一点选项，看看问题怎么展开（比如物质使用答「没有」就没有后续问题），但答案不会保存。","Review copy: tap the options to see how the questions unfold — answers are not saved.")+"</p>")
   +'<p style="font-weight:700;color:var(--deep);margin:.9rem 0 0">'+T("每天的问题","Daily questions")+'</p>'
   /* Food */
   +'<div class="qblock"><p style="font-weight:700;color:var(--teal);font-size:.92rem;margin:0">饮食 Food</p><p style="font-size:.88rem">饮食不用在这张表里填：在「记录我的一天」里，把每餐拍照上传就可以，团队会看照片了解您吃得怎么样。<br><span class="small">Food is not asked on this form — under Log my day, just take a photo of each meal; the team learns how you eat from the photos.</span></p></div>'
@@ -1210,7 +1210,7 @@ function screenerHTML(){
   +substanceBlock("alcohol","酒精","Alcohol","在过去一年里，您喝过酒吗？","Have you used alcohol in the past year?","每周大约喝多少？请简单写一写 How much per week? A short note is fine","如：每周 2 次，每次 1 杯啤酒","")
   +substanceBlock("other","其他非法药物","Any other illicit drugs","在过去一年里，您用过其他非法药物吗？","Have you used any other illicit drugs in the past year?","每周大约用多少？请简单写一写 How much per week? A short note is fine","如：每周 1 次","")
   +"</div>"
-  +'<button type="button" class="btn" disabled style="width:100%;margin-top:1rem">保存 Save — 只读副本不可用</button>';
+  +'<button type="button" class="btn" disabled style="width:100%;margin-top:1rem">保存 Save — 测试版暂未开放</button>';
  return s;
 }
 function phoneInner(p){
@@ -1233,19 +1233,19 @@ function phoneInner(p){
  if(t==="food"){
   body='<p style="font-weight:700;color:var(--teal);margin:.4rem 0">营养 Nutrition</p>'
    +(p.id==="P001"?FOODLOGS.map(function(fl){return '<div style="border:1px solid var(--border);border-radius:10px;padding:.6rem;margin:.5rem 0"><div class="plate" style="width:4.5rem;height:4.5rem;background:conic-gradient(#5da85f 0% '+fl.vegPct+'%, #d98a4b '+fl.vegPct+'% '+(fl.vegPct+fl.proteinPct)+'%, #e8cf8f '+(fl.vegPct+fl.proteinPct)+'% 100%)"></div><p style="font-size:.88rem;text-align:center;margin:.4rem 0 0"><strong>'+L(fl.meal)+"</strong> · "+fl.date+" · 约 "+fl.kcal+" kcal · "+L(fl.status)+"</p>"+(fl.comment?'<p class="small">'+esc(fl.comment)+"</p>":"")+"</div>";}).join("")+'<p class="small">AI 餐盘分析须经营养师确认后才发回患者。AI food analysis is confirmed by the dietitian before it reaches the patient.</p>':'<p style="font-size:.9rem">'+p.id+' 暂无饮食照片记录。No food photos for '+p.id+" yet. P001 的 3 条记录可在 P001 视图查看。</p>")
-   +'<button type="button" class="btn" disabled style="width:100%">拍照记录饮食 Log food with a photo — 只读</button>';
+   +'<button type="button" class="btn" disabled style="width:100%">拍照记录饮食 Log food with a photo — 测试版暂未开放</button>';
  }
  if(t==="move"){
   body='<p style="font-weight:700;color:var(--teal);margin:.4rem 0">运动 Activity</p>'
    +'<p style="font-size:.92rem">本周运动 This week\'s exercise：<strong>'+(p.id==="P001"?"238":"约 "+(p.checkinDays*34))+' / 150 分钟</strong></p><div class="bar"><i style="width:'+Math.min(100,Math.round((p.id==="P001"?238:p.checkinDays*34)/150*100))+'%"></i></div>'
    +'<p style="font-size:.9rem">6分钟步行 6-min walk：'+m.walk6m+' m · 握力 Grip：'+m.gripKg+' kg · FMS：'+m.fmsTotal+'/21</p>'
-   +'<p style="font-size:.9rem">今日建议：快走 30 分钟。Today: a 30-minute brisk walk.</p><button type="button" class="btn" disabled style="width:100%">记录运动 Log activity — 只读</button>';
+   +'<p style="font-size:.9rem">今日建议：快走 30 分钟。Today: a 30-minute brisk walk.</p><button type="button" class="btn" disabled style="width:100%">记录运动 Log activity — 测试版暂未开放</button>';
  }
  if(t==="check"){
   var vals=[0.3,0.7,1.5,1.8,2,1.2,1,2.5,1.3,0.5,1,0.5,0.5,2];
   body='<p style="font-weight:700;color:var(--teal);margin:.4rem 0">打卡 Check-in</p><p style="font-size:.9rem">打卡记录 Check-in history（14天，11月9日–22日）· 本周 '+p.checkinDays+'/7 天</p>'
    +'<div style="display:flex;align-items:flex-end;gap:3px;height:5rem;margin:.6rem 0">'+vals.map(function(v){return '<div style="flex:1;background:var(--teal);border-radius:3px 3px 0 0;height:'+Math.round(v/2.5*100)+'%" title="'+v+'"></div>';}).join("")+"</div>"
-   +'<button type="button" class="btn" disabled style="width:100%">今日打卡 Today\'s check-in — 只读</button>';
+   +'<button type="button" class="btn" disabled style="width:100%">今日打卡 Today\'s check-in — 测试版暂未开放</button>';
  }
  if(t==="med"){
   body='<p style="font-weight:700;color:var(--teal);margin:.4rem 0">医疗 Medical — 我的指标 My measures</p>'
@@ -1315,7 +1315,7 @@ function logMyDayHTML(){
  /* Wearable link */
  h+=card("连接穿戴设备 Link my wearable",
   dis("wearable",'<p class="dismiss-pad" style="font-size:.92rem">'+T("下一步：接真实设备同步。在正式版里，这里选你用的手表或手环（Apple Watch、华为、小米、Fitbit、其他，或不用）；接上真实同步以后，睡眠可以从设备自动填入，活动数字也会显示在你的回答旁边。","Next step: real device sync. In the live version you pick your watch or band here (Apple Watch, Huawei, Xiaomi, Fitbit, other, or none); once real syncing is connected, sleep can fill in from the device and its activity numbers appear next to your own answers.")+'</p><p class="dismiss-pad" style="font-size:.92rem">'+T("现在这一步先这样：睡眠和活动都自己填写。每天的那两个活动问题，不管有没有设备都会问——把您的回答和以后的设备数字放在一起，团队能看出自己报得准不准，报告也更可信。","For now, sleep and activity are entered by hand. The two daily activity questions are asked every day, wearable or not, so the team can later compare your answers with the device numbers.")+"</p>")
-  +'<div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin-top:.6rem"><label style="font-size:.9rem">我的穿戴设备 My wearable <select class="inp" disabled style="display:block;margin-top:.3rem"><option>未连接 None — I don\'t use one</option><option>Apple Watch</option><option>华为穿戴 Huawei wearable</option><option>小米手环/手表 Xiaomi band or watch</option><option>Fitbit</option><option>其他 Other</option></select></label><button type="button" class="btn" disabled>保存设置 Save — 只读</button></div>');
+  +'<div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin-top:.6rem"><label style="font-size:.9rem">我的穿戴设备 My wearable <select class="inp" disabled style="display:block;margin-top:.3rem"><option>未连接 None — I don\'t use one</option><option>Apple Watch</option><option>华为穿戴 Huawei wearable</option><option>小米手环/手表 Xiaomi band or watch</option><option>Fitbit</option><option>其他 Other</option></select></label><button type="button" class="btn" disabled>保存设置 Save — 测试版暂未开放</button></div>');
  /* Log form for the selected sample day */
  var totalActiveSel=sel.high+sel.mod+sel.low;
  var form=dis("logintro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("这是给你自己试用的记录：每天花一分钟，写下吃了什么、做了什么、睡得怎么样。一两天看不出规律，记满一周，下面的分析就会清楚很多。","This log is for you to try. One minute a day: what you ate, what you did, how you slept. One or two days show little; a full week shows the pattern.")+"</p>")
@@ -1326,7 +1326,7 @@ function logMyDayHTML(){
   +'<p style="font-weight:700;color:var(--teal);margin:.9rem 0 .4rem">11月22日 周日 · 已有记录 Saved entry — 修改后重新保存即可</p>'
   +'<label style="display:block;font-size:.9rem">今天吃了什么 What I ate（早餐、午餐、晚餐、加餐，简单写就行）<textarea class="inp" rows="3" disabled style="width:100%;margin-top:.3rem">'+sel.meals+"</textarea></label>"
   +'<div style="margin-top:.7rem"><p style="font-size:.9rem;margin:0">餐食照片 Meal photo（可不加 Optional）</p>'
-  +'<div style="display:flex;gap:.8rem;align-items:flex-start;margin-top:.4rem;flex-wrap:wrap"><div style="width:7rem;height:7rem;border:2px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.78rem;color:var(--dim);padding:.4rem">餐食照片<br>Meal photo<br>（示例 Sample）</div><button type="button" class="btn-ghost" disabled>删除照片 Remove photo — 只读</button></div>'
+  +'<div style="display:flex;gap:.8rem;align-items:flex-start;margin-top:.4rem;flex-wrap:wrap"><div style="width:7rem;height:7rem;border:2px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.78rem;color:var(--dim);padding:.4rem">餐食照片<br>Meal photo<br>（示例 Sample）</div><button type="button" class="btn-ghost" disabled>删除照片 Remove photo — 测试版暂未开放</button></div>'
   +'<p class="small" style="margin:.3rem 0 0">加照片时选 JPG 或 PNG 格式；不想要了可以删除，再重新加一张。Photos are JPG or PNG, and can be removed and replaced. 拍一张今天的饭，保存后会和这一天的记录放在一起。Take a photo of today\'s food — it is saved with this day\'s entry.</p></div>'
   +'<label style="display:block;font-size:.9rem;margin-top:.8rem">今天做了什么活动 Activity（散步、快走、家务、锻炼…）<input class="inp" type="text" disabled value="'+sel.act+'" style="width:100%;margin-top:.3rem"></label>'
   +'<div class="altbox" style="font-size:.88rem;margin-top:.6rem"><p style="font-weight:600;margin:0">这个活动有多强？用「说话测试」想一想 How hard was it? Use the talk test:</p><ul class="tight"><li><strong>高强度 High：</strong>活动时没法舒服地说话，例如跑步。You cannot talk comfortably, e.g. running.</li><li><strong>中等强度 Moderate：</strong>能说话，但不能唱歌，例如快走。You can talk but not sing, e.g. brisk walking.</li><li><strong>低强度 Low：</strong>能轻松聊天，例如慢慢散步。You can chat easily, e.g. easy walking.</li></ul><p class="small" style="margin:.3rem 0 0">想好强度后，在下面把今天的分钟数填到对应的强度里。Once you know the intensity, put today\'s minutes in the matching box below.</p></div>'
@@ -1346,7 +1346,7 @@ function logMyDayHTML(){
   +'<div class="minigrid c2" style="margin-top:.8rem"><div><p style="font-size:.9rem;margin:0 0 .35rem">今天心情 Mood（1 很低 low – 5 很好 great）</p><div style="display:flex;gap:.4rem">'+scaleBtns(sel.mood)+'</div></div><div><p style="font-size:.9rem;margin:0 0 .35rem">今天精力 Energy（1 很低 low – 5 很满 full）</p><div style="display:flex;gap:.4rem">'+scaleBtns(sel.energy)+"</div></div></div>"
   +'<div class="yellownote" style="margin-top:.9rem"><label style="display:block;font-size:.92rem;font-weight:600">今天感觉怎么样？想写就写一点，一句话就很好——开心、累、心里有事，都可以写下来。<span class="dim2" style="display:block;font-weight:400">How did today feel? Write a little if you like — a sentence is plenty. Anything on your mind is welcome here.（可不填 Optional）</span><textarea class="inp" rows="3" disabled style="width:100%;margin-top:.5rem;font-weight:400">'+sel.note+"</textarea></label>"
   +'<p class="dim2" style="margin:.4rem 0 0">这些小日记会和每周小结一起，收进下面的「日记本」里，以后可以慢慢回看。These little notes are gathered with your weekly reflection into the journal book below, so you can look back on them later.</p></div>'
-  +'<button type="button" class="btn" disabled style="margin-top:.9rem">保存这一天 Save this day — 只读副本不可用</button>';
+  +'<button type="button" class="btn" disabled style="margin-top:.9rem">保存这一天 Save this day — 测试版暂未开放</button>';
  h+=card("记录我的一天 Log my day — 记满一周，看一周的规律",form);
  /* Weekly analysis */
  var chips=[[logged+"/7","已记录天数 Days logged"],[String(mvpa),"中等+高强度分钟 Moderate+high min"],[avgSleep!=null?fmtN(avgSleep):"—","平均睡眠 Avg sleep (h)"],[avgMood!=null?fmtN(avgMood)+"/5":"—","平均心情 Avg mood"],[avgEnergy!=null?fmtN(avgEnergy)+"/5":"—","平均精力 Avg energy"]];
@@ -1365,7 +1365,7 @@ function logMyDayHTML(){
   +'<p class="small">This week, what felt a little easier, what felt harder, and is there anything you want to remember or try next week?</p>'
   +'<p class="small">顺心的和不顺心的都可以写，遇到难处也可以写下来。不用有进步才写——每一周的样子，都值得记下来。（可不填 Optional）<br>Good things and hard things are both welcome, and so are barriers. There is no need to have improved to write — every week is worth remembering, just as it was.</p>'
   +'<label style="display:block;font-size:.9rem;margin-top:.6rem">我这一周的小结 My reflection for 11月16日 – 11月22日 这一周<textarea class="inp" rows="4" disabled style="width:100%;margin-top:.3rem">'+SAMPLE_REFLECTION+'</textarea></label>'
-  +'<button type="button" class="btn" disabled style="margin-top:.6rem">保存修改 Save changes — 只读副本不可用</button>');
+  +'<button type="button" class="btn" disabled style="margin-top:.6rem">保存修改 Save changes — 测试版暂未开放</button>');
  /* Journal book */
  var noted=days.filter(function(d){return d.note!==""});
  var j='<p style="font-size:.92rem">每天的小日记和每周的小结，都收在这里，一周一页。日子久了，这些页连起来，就是您自己的健康故事，可以和健康数据一起慢慢回看。</p>'
@@ -1461,13 +1461,13 @@ function renderData(){
    +'<p class="small">单位 Units：血糖 glucose mmol/L · 血脂 lipids mmol/L · 体重 weight kg · 腰围 waist cm · 血压 BP mmHg · HbA1c %</p>'));
   h+=card("十大数据来源 The 10 data sources",'<div class="tblwrap"><table><thead><tr><th>#</th><th>来源 Source</th><th>内容 Contents</th><th>时间 When</th><th>负责 Who</th><th>现格式 Current format</th><th>如何入库 Into the database</th></tr></thead><tbody>'
    +DATA_SOURCES.map(function(s){return "<tr><td><strong style=\"color:var(--teal)\">"+s[0]+"</strong></td><td>"+T(s[1],s[2])+"</td><td>"+L(s[3])+"</td><td>"+L(s[4])+"</td><td>"+L(s[5])+"</td><td>"+L(s[6])+"</td><td>"+L(s[7])+"</td></tr>";}).join("")+"</tbody></table></div>");
-  h+=card("需要院后健康提供 What Houyuan Health needs to send",'<ul class="tight" style="font-size:.92rem"><li>每台设备一份去标识化示例报告（含 LIFE）One de-identified sample report per device (including LIFE)</li><li>每台设备的导出方式（PDF、Excel/CSV 或数据接口）Each device\'s export options</li><li>化验是院内完成还是合作医院 Labs in-house or a partner hospital</li><li>患者已在用的手环、血压计、血糖仪品牌 Brands patients already use</li><li>现行患者编号规则，以及每台设备保存什么（姓名、电话或编号）The current patient ID rule and what each device stores</li></ul><p class="small">只读副本中清单只供查看，不勾选保存。The checklist is view-only in this copy.</p>');
+  h+=card("需要院后健康提供 What Houyuan Health needs to send",'<ul class="tight" style="font-size:.92rem"><li>每台设备一份去标识化示例报告（含 LIFE）One de-identified sample report per device (including LIFE)</li><li>每台设备的导出方式（PDF、Excel/CSV 或数据接口）Each device\'s export options</li><li>化验是院内完成还是合作医院 Labs in-house or a partner hospital</li><li>患者已在用的手环、血压计、血糖仪品牌 Brands patients already use</li><li>现行患者编号规则，以及每台设备保存什么（姓名、电话或编号）The current patient ID rule and what each device stores</li></ul><p class="small">测试版中清单只供查看，不勾选保存。The checklist is view-only in the test version.</p>');
  }
  if(VIEW.dataSub==="forms"){h+=formsMapHTML();}
  if(VIEW.dataSub==="access"){
   h+=card("权限与数据管理 Access & data management",'<p style="font-size:.92rem">不同角色按最小必要原则看到不同范围（见「安全与合规」页）。Roles see different scopes under need-to-know rules — see the Safety &amp; Compliance tab.</p>'
-   +'<p style="margin:.6rem 0"><button type="button" class="btn" id="export-btn">导出全部数据 Export all data (JSON)</button> <button type="button" class="btn-ghost" disabled>重置为示例数据 Reset to sample data — 只读副本不可用</button></p>'
-   +'<p class="small">导出会把本页内置的示例数据下载为 JSON 文件，方便合作伙伴查看数据结构。Export downloads the sample dataset embedded in this page as a JSON file. 只读副本没有可重置的录入内容。There is nothing to reset in this copy.</p>');
+   +'<p style="margin:.6rem 0"><button type="button" class="btn" id="export-btn">导出全部数据 Export all data (JSON)</button> <button type="button" class="btn-ghost" disabled>重置为示例数据 Reset to sample data — 测试版暂未开放</button></p>'
+   +'<p class="small">导出会把本页内置的示例数据下载为 JSON 文件，方便合作伙伴查看数据结构。Export downloads the sample dataset embedded in this page as a JSON file. 测试版没有可重置的录入内容。There is nothing to reset in the test version.</p>');
  }
  return h;
 }
@@ -1482,13 +1482,13 @@ function renderSafety(){
   h+=card("基于角色的访问 Role-based access（最小必要 Need-to-know）",'<p style="font-size:.92rem">'+T("当前查看身份：","Viewing as: ")+"<strong>"+T(ri[1],ri[2])+"</strong> — "+L(ri[3])+"。"+T("在页面顶部切换身份，即可看到每个岗位能打开的页面随之变化。","Switch the viewer at the top of the page: each post opens only its own pages — Sales sees the Dashboard only, the care butler sees no pricing and uploads nothing, and Work Progress is the platform lead's alone.")+"</p>"
    +'<div class="tblwrap"><table class="stack"><thead><tr><th>角色 Role</th><th>可见范围 Sees</th></tr></thead><tbody>'+ROLES.map(function(v){return '<tr'+(v[0]===VIEW.role?' style="background:var(--accent-light)"':"")+'><td data-l="角色"><strong>'+T(v[1],v[2])+"</strong></td><td data-l=\"可见范围\">"+L(v[3])+"</td></tr>";}).join("")+"</tbody></table></div>"
    +'<p style="background:var(--surface-alt);border-radius:10px;padding:.7rem .9rem;font-size:.92rem;margin:.7rem 0 0">'+T("合作会诊医师（德阳德善居医院）不在上表里：他是外部合作方，不登录系统、不直接操作平台。医学指标的书面会诊意见、判红复核意见，以文件形式由档案录入员在「补录中心」上传，归到患者档案里。","The consulting physician (Deyang Deshanju Hospital) is not in the table above: an external partner who does not log in or operate the platform. Their written opinions on medical measures and red-status reviews arrive as documents, uploaded by the records clerk under Catch-up entries and filed in the patient's record.")+"</p>");
-  h+=card("登录 Sign-in",viewOnlyNote()+'<div class="fgrid"><label class="fl">手机号 Phone<input class="inp" type="text" placeholder="138…" disabled></label><label class="fl">短信验证码 SMS code<input class="inp" type="text" placeholder="6位数字 6 digits" disabled></label><label class="fl">&nbsp;<button type="button" class="btn" disabled style="width:100%">登录 Sign in — 只读副本不可用</button></label></div>'
+  h+=card("登录 Sign-in",viewOnlyNote()+'<div class="fgrid"><label class="fl">手机号 Phone<input class="inp" type="text" placeholder="138…" disabled></label><label class="fl">短信验证码 SMS code<input class="inp" type="text" placeholder="6位数字 6 digits" disabled></label><label class="fl">&nbsp;<button type="button" class="btn" disabled style="width:100%">登录 Sign in — 测试版暂未开放</button></label></div>'
    +'<ul class="tight small"><li>会话超时：无操作30分钟自动退出。Session timeout: signed out after 30 minutes idle.</li><li>密码策略（管理员账号）：至少12位，含大小写字母、数字与符号；禁止复用最近5个密码。Password policy (admin accounts): 12+ characters; no reuse of the last 5.</li><li>登录失败5次锁定账号并通知管理员。Five failed attempts lock the account and alert the admin.</li></ul>');
  }
  if(VIEW.safeSub==="consent"){
-  h+=card("知情同意中心 Consent center",'<p class="small">健康数据是敏感个人信息：入组同意、敏感信息单独同意、数据共享同意分别记录。撤回后该患者记录会被标记并停止共享。Consent is recorded separately; withdrawing flags the record and stops sharing. 只读副本中「撤回」按钮已停用。Withdraw buttons are disabled in this copy.</p>'
+  h+=card("知情同意中心 Consent center",'<p class="small">健康数据是敏感个人信息：入组同意、敏感信息单独同意、数据共享同意分别记录。撤回后该患者记录会被标记并停止共享。Consent is recorded separately; withdrawing flags the record and stops sharing. 测试版中「撤回」按钮已停用。Withdraw buttons are disabled in the test version.</p>'
    +'<div class="tblwrap"><table class="stack"><thead><tr><th>患者 Patient</th><th>入组同意 Enrollment</th><th>敏感信息单独同意 Sensitive info (separate)</th><th>数据共享同意 Sharing</th><th>操作 Action</th></tr></thead><tbody>'
-   +CONSENT_ROWS.map(function(r){return '<tr><td data-l="患者"><strong style="color:var(--teal)">'+r[0]+'</strong></td><td data-l="入组同意">'+r[1]+'</td><td data-l="敏感信息同意">'+r[2]+'</td><td data-l="共享同意">'+r[3]+'</td><td class="plain"><button type="button" class="btn-ghost" disabled>撤回共享同意 Withdraw — 只读</button></td></tr>';}).join("")+"</tbody></table></div>"
+   +CONSENT_ROWS.map(function(r){return '<tr><td data-l="患者"><strong style="color:var(--teal)">'+r[0]+'</strong></td><td data-l="入组同意">'+r[1]+'</td><td data-l="敏感信息同意">'+r[2]+'</td><td data-l="共享同意">'+r[3]+'</td><td class="plain"><button type="button" class="btn-ghost" disabled>撤回共享同意 Withdraw — 测试版暂未开放</button></td></tr>';}).join("")+"</tbody></table></div>"
    +'<p class="small">共 14 名患者；上表为节选。All 14 patients have consent records; the table shows a selection.</p>');
   h+=card("审计日志 Audit log",'<div class="tblwrap"><table class="stack"><thead><tr><th>时间 When</th><th>账号 Who</th><th>角色 Role</th><th>操作 Action</th><th>患者 Patient</th></tr></thead><tbody>'
    +AUDIT_ROWS.map(function(r){return '<tr><td data-l="时间">'+r[0]+'</td><td data-l="账号">'+r[1]+'</td><td data-l="角色">'+r[2]+'</td><td data-l="操作">'+r[3]+'</td><td data-l="患者"><strong>'+r[4]+"</strong></td></tr>";}).join("")+"</tbody></table></div>"
@@ -1496,7 +1496,7 @@ function renderSafety(){
  }
  if(VIEW.safeSub==="privacy"){
   h+=card("隐私与安全 Privacy & security",'<ul class="tight" style="font-size:.92rem"><li><strong>传输与存储加密</strong>：全程 HTTPS/TLS 传输加密，数据库与备份静态加密（上线必需）。Encryption in transit and at rest.</li><li><strong>数据存放在中国境内</strong>：服务器与备份均在境内。Data residency: data stored in China.</li><li><strong>不出境</strong>：未经数据出境安全评估，不向境外传输。No cross-border transfer without a security assessment.</li><li><strong>保存与删除</strong>：按医疗与项目要求设定保存期限；患者可申请删除（删除权）。Retention limits, with a right-to-erasure process.</li><li><strong>去标识化</strong>：分析与公示只用诊所编号，不含姓名；成果公示执行 MIN_N=5 抑制。De-identification: clinic IDs only; MIN_N=5 suppression on the public page.</li></ul>'
-   +'<div style="border:1px solid var(--border);border-radius:10px;padding:.8rem;margin-top:.7rem"><p style="margin:0;font-weight:600;font-size:.92rem">删除权 Right to erasure</p><p class="small">正式版中可模拟患者删除申请：临床记录按法规保存，账号与联系方式删除并记录审计。只读副本中按钮已停用。The simulate button is disabled in this copy.</p><button type="button" class="btn-ghost" disabled>模拟删除请求 Simulate erasure request — 只读</button></div>');
+   +'<div style="border:1px solid var(--border);border-radius:10px;padding:.8rem;margin-top:.7rem"><p style="margin:0;font-weight:600;font-size:.92rem">删除权 Right to erasure</p><p class="small">正式版中可模拟患者删除申请：临床记录按法规保存，账号与联系方式删除并记录审计。测试版中按钮已停用。The simulate button is disabled in the test version.</p><button type="button" class="btn-ghost" disabled>模拟删除请求 Simulate erasure request — 测试版暂未开放</button></div>');
   h+=card("临床安全 Clinical safety",'<ul class="tight" style="font-size:.92rem"><li><strong>预警阈值公开可见</strong>：血糖 &lt;3.9 或 ≥13.9 mmol/L 红色；血压 ≥180/110 红色、≥160/100 黄色、≥140/90 黄色 — 阈值由诊所医生设定。Alert thresholds are visible and set by the clinic\'s physicians.</li><li><strong>120 紧急提示</strong>：患者端联系团队页与异常读数提示中均有。120 emergency notice in the patient app and in out-of-range messages.</li><li><strong>AI 饮食分析须营养师确认</strong>后才发回患者。Dietitian confirmation of AI food analysis before it reaches the patient.</li><li><strong>医生复核队列</strong>：红色预警与“身体不适”消息直达医生今日工作。Doctor review queue for red alerts.</li><li><strong>医疗免责声明</strong>：本平台支持健康管理，不替代医疗建议；不适请及时就医。The platform supports care and does not replace medical advice.</li></ul>');
  }
  if(VIEW.safeSub==="checklist"){
@@ -1523,20 +1523,20 @@ function renderProgress(){
  h+=viewOnlyNote();
  h+=subtabs("Work progress sections",[["thisweek","本周","This week"],["roadmap","完整路线图","Full roadmap"]],VIEW.progSub,"progsub");
  if(VIEW.progSub==="thisweek"){
-  h+=card("📅 第1周开始日期 Week 1 start date",dis("progdate",'<p class="dismiss-pad" style="font-size:.92rem;margin:0">'+T("知道日期后填在这里，随时可以修改——本页所有日期会自动更新。只读副本中日期未填、不可填写。","Fill this in when you know it. You can change it any time — every date on this page updates automatically. In this copy the date is unset and disabled.")+'</p>')
+  h+=card("📅 第1周开始日期 Week 1 start date",dis("progdate",'<p class="dismiss-pad" style="font-size:.92rem;margin:0">'+T("知道日期后填在这里，随时可以修改——本页所有日期会自动更新。测试版中日期未填、不可填写。","Fill this in when you know it. You can change it any time — every date on this page updates automatically. In the test version the date is unset and disabled.")+'</p>')
    +'<label class="fl" style="max-width:16rem;margin-top:.6rem">'+T("开始日期","Start date")+'<input class="inp" type="date" disabled></label>'
    +'<p style="font-size:.92rem;font-weight:600;color:var(--amber);margin:.6rem 0 0">'+T("⚠️ 还没有日期——下方计划先显示周次（第1–26周）。填好上面的日期后会自动换算。","⚠️ No date yet — the plan below shows week numbers (Week 1–26). Add the date above when you are ready.")+"</p>");
   h+='<section class="card" style="background:var(--teal);color:#fff"><h3 style="color:#fff">'+T("本周","This week")+"</h3>"
    +dis("progweek",'<div class="dismiss-pad" style="font-size:.92rem"><p style="margin:.2rem 0">'+T("在上方填好第1周开始日期，这里就会显示本周要做和要检查的事项。","Add your Week 1 start date above, and this panel will show exactly what to do and check this week.")+'</p><p style="margin:.2rem 0;opacity:.9">'+T("提醒检查在每周日上午运行并读取本页进度——日期填好后，就能按本周任务提醒。","A reminder check runs on Sunday mornings and reads this page — once the date is set, it can remind you about this week's tasks.")+"</p></div>")
-   +'<p style="font-size:.92rem;margin:.6rem 0 0">'+T("整体进度：整个项目全部 36 项任务，已完成 0 / 36（只读副本显示初始状态）。","Overall progress: 0 of all 36 tasks done (this copy shows the starting state).")+"</p></section>";
+   +'<p style="font-size:.92rem;margin:.6rem 0 0">'+T("整体进度：整个项目全部 36 项任务，已完成 0 / 36（测试版显示初始状态）。","Overall progress: 0 of all 36 tasks done (the test version shows the starting state).")+"</p></section>";
  }
  if(VIEW.progSub==="roadmap"){
   h+='<h3 style="color:var(--teal);font-size:1.05rem;margin:.2rem 0 .4rem">'+T("完整路线图","Full roadmap")+"</h3>"
-   +dis("progroad",'<p class="dismiss-pad" style="font-size:.92rem;margin:0 0 .6rem">'+T("勾选方框把任务标为完成，也可以加一句备注。颜色表示负责人。只读副本中方框已停用。","Tap the box to mark a task done. Add a note if you like. Colours show who owns each task. Boxes are disabled in this view-only copy.")+"</p>");
+   +dis("progroad",'<p class="dismiss-pad" style="font-size:.92rem;margin:0 0 .6rem">'+T("勾选方框把任务标为完成，也可以加一句备注。颜色表示负责人。测试版中方框已停用。","Tap the box to mark a task done. Add a note if you like. Colours show who owns each task. Boxes are disabled in the test version.")+"</p>");
   PHASES.forEach(function(ph){
    var tasks=ROADMAP_TASKS.filter(function(t){return t[2]===ph[0]});
    h+=card(ph[3]+" "+ph[4]+" · 第 "+ph[1]+"–"+ph[2]+" 周 Weeks "+ph[1]+"–"+ph[2]+" · "+tasks.length+" 项任务",
-    tasks.map(function(t){return '<div class="task"><span class="tag">'+WORKSTREAMS[t[1]][0]+" "+WORKSTREAMS[t[1]][1]+'</span><span>'+esc(t[3])+'<br><span class="small">负责 Owner：'+OWNER_ZH[t[4]]+" · 状态 Status：未开始 Not started（只读副本）</span></span></div>";}).join(""));
+    tasks.map(function(t){return '<div class="task"><span class="tag">'+WORKSTREAMS[t[1]][0]+" "+WORKSTREAMS[t[1]][1]+'</span><span>'+esc(t[3])+'<br><span class="small">负责 Owner：'+OWNER_ZH[t[4]]+" · 状态 Status：未开始 Not started（测试版）</span></span></div>";}).join(""));
   });
  }
  return h;
@@ -1549,7 +1549,7 @@ function renderHelper(){
     ["规则检查","Rules check","安全检查","Safety checker","检查安全和隐私规则有没有被遵守：谁能看什么数据、知情同意有没有记录、成果公示有没有不小心带出个人信息。","Checks the safety and privacy rules are still met: who can see which data, whether consent is recorded, and that the public outcomes page never leaks personal details.","上次检查：今天 08:05","Last check: today 08:05","结果：规则都符合；1 条提醒（见下方动态）","Result: rules met; 1 reminder below"],
     ["每周提醒","Weekly reminder","任务提醒","Task reminder","每周日上午查看「工作进展」，把这一周要做、要检查的任务发出来提醒大家。开始日期填好后，它就按周提醒。","Every Sunday morning it reads Work Progress and sends the week's reminder, once the start date is set.","上次运行：周日 09:30","Last run: Sunday 09:30","结果：已发送本周提醒","Result: this week's reminder sent"]].map(function(a){return card("",'<p style="margin:0"><span class="tag">'+T(a[0],a[1])+'</span></p><p style="font-weight:700;color:var(--teal);margin:.3rem 0">'+T(a[2],a[3])+'</p><p style="font-size:.9rem;margin:.2rem 0">'+T(a[4],a[5])+'</p><div style="background:var(--surface-alt);border-radius:8px;padding:.6rem .8rem;font-size:.88rem;margin-top:.6rem"><p style="margin:0">'+T(a[6],a[7])+'</p><p style="margin:.2rem 0 0;font-weight:600;color:var(--green)">'+T(a[8],a[9])+"</p></div>");}).join("")+"</div>";
  h+=card("最近动态 Recent activity",[["今天 08:00","Today 08:00","网站守护检查了全部页面——没有错误，链接都能打开。","Site watcher checked all pages — no errors, all links open."],["今天 08:05","Today 08:05","安全检查：成果公示页只有汇总数字，没有个人信息。","Safety checker: the public outcomes page shows totals only, no personal details."],["昨天","Yesterday","安全检查提醒：P009 有一张饮食照片还在等营养师点评。","Safety checker flagged: one food photo for P009 is still waiting for the dietitian's review."],["周日 09:30","Sunday 09:30","任务提醒已发送：本周要检查的任务清单。","Task reminder sent: this week's list of tasks to check."],["上周","Last week","网站守护修好了一个打不开的页面，并记录了下来。","Site watcher fixed a page that would not open, and logged it."]].map(function(r){return '<div class="task"><span style="font-weight:600;color:var(--teal);white-space:nowrap">'+T(r[0],r[1])+"</span><span>"+T(r[2],r[3])+"</span></div>";}).join(""));
- h+=card("报告问题 Report a problem",viewOnlyNote()+'<p style="font-size:.92rem">正式版中，发现问题可在这里写下并提交，团队会看到。只读副本中提交已停用。In the live version you can report a problem here; submitting is disabled in this copy.</p><label class="fl">问题 Problem<textarea class="inp" rows="3" disabled placeholder="例如：患者列表打不开 / e.g. The patient list will not open"></textarea></label><p style="margin:.6rem 0 0"><button type="button" class="btn" disabled>提交问题 Send problem — 只读副本不可用</button></p><p class="small">已报告的问题 Reported problems：暂无（只读副本初始状态）。None yet in this copy.</p>');
+ h+=card("报告问题 Report a problem",viewOnlyNote()+'<p style="font-size:.92rem">正式版中，发现问题可在这里写下并提交，团队会看到。测试版中提交已停用。In the live version you can report a problem here; submitting is disabled in the test version.</p><label class="fl">问题 Problem<textarea class="inp" rows="3" disabled placeholder="例如：患者列表打不开 / e.g. The patient list will not open"></textarea></label><p style="margin:.6rem 0 0"><button type="button" class="btn" disabled>提交问题 Send problem — 测试版暂未开放</button></p><p class="small">已报告的问题 Reported problems：暂无（测试版初始状态）。None yet in the test version.</p>');
  return h;
 }
 /* ================= Resources ================= */
@@ -1716,7 +1716,7 @@ function eveningCheckinHTML(){
  +'<label class="fl">填写人 Filled by<select class="inp" disabled><option>生活管家 Care butler</option><option>家人 Family</option></select></label></div>'
  +'<div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:.7rem;font-size:.92rem"><label><input type="checkbox" disabled> 皮肤已查 Skin checked</label><label><input type="checkbox" disabled> 训练完成 A 组 Group A done</label><label><input type="checkbox" disabled> 训练完成 B 组 Group B done</label></div>'
  +'<label class="fl" style="margin-top:.7rem">异常事件 Abnormal events（写清时间＋现象）<textarea class="inp" rows="2" disabled placeholder="没有就留空。None — leave blank."></textarea></label>'
- +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存打卡 Save check-in — 只读副本不可用</button></p>';
+ +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存打卡 Save check-in — 测试版暂未开放</button></p>';
  return card("每日健康打卡 Daily health check-in — 晚上 5 分钟 Five minutes at the end of the day",
   '<p style="font-size:.92rem">大多是点选项，不用写长句子。异常事件要写清时间和现象，并马上上报，不要等。<br><span class="small">Mostly tapping options — no long sentences. For anything abnormal, note the time and what happened, and report it at once.</span></p>'
   +'<p class="note" style="font-size:.88rem">'+T("这一份打卡和「患者端 → 每日打卡」是<strong>同一份记录</strong>：在一处填好，另一处也能看到，不用填两遍。","This check-in and the Patient app\'s Daily check-in are the same record — fill it in once and it shows in both places.")+'</p>'+f);
@@ -1729,9 +1729,9 @@ function renderToday(){
   +'<label class="fl">日期 Date<input class="inp" type="date" disabled></label>'
   +'<label class="fl">生活管家 Care butler<input class="inp" type="text" disabled placeholder="今天当班的生活管家名字"></label>'
   +'<label class="fl">家人 Family<input class="inp" type="text" disabled placeholder="今晚照护的家人名字"></label>'
-  +'<p style="font-size:.95rem;margin:0 0 .4rem"><strong style="color:var(--teal)">'+T("已完成","Done")+" 0 / "+CARE_ITEMS.length+'</strong> <span class="small">'+T("（只读副本从未打勾状态开始）","(This copy starts unticked)")+"</span></p></div>"
+  +'<p style="font-size:.95rem;margin:0 0 .4rem"><strong style="color:var(--teal)">'+T("已完成","Done")+" 0 / "+CARE_ITEMS.length+'</strong> <span class="small">'+T("（登录后，打勾会存进测试数据库）","(Once signed in, ticks save to the test database)")+"</span></p></div>"
   +'<label class="fl" style="margin-top:.7rem">今日小结与备注 Notes for today<textarea class="inp" rows="2" disabled placeholder="今天有什么特别情况，写在这里。Anything unusual today — write it here."></textarea></label>'
-  +'<p style="margin:.6rem 0 0"><button type="button" class="btn" disabled>'+T("保存当班人与备注 — 只读副本不可用","Save names & note — not available in this copy")+"</button></p>");
+  +'<p style="margin:.6rem 0 0"><button type="button" class="btn" disabled>'+T("保存当班人与备注 — 测试版暂未开放","Save names & note — not yet in the test version")+"</button></p>");
  h+=subtabs("Today sections",[["full","全天清单","Full day"],["aide","生活管家视图","Care butler view"],["night","家人视图（夜间）","Family night view"],["evening","晚上打卡","Evening check-in"]],VIEW.todaySub,"todaysub");
  if(VIEW.todaySub==="full"){
   CARE_GROUPS.forEach(function(g){h+=card(g[0],careGroupHTML(g[1]));});
@@ -1804,7 +1804,7 @@ function renderExercise(){
    +actionTableHTML("B 组 · 下午 Group B · afternoon","比上午更轻，约 15 分钟。Lighter than the morning, about 15 minutes.",ACTIONS_B)
    +'<div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:.8rem;font-size:.92rem"><label><input type="checkbox" disabled> A 组完成 Group A done</label><label><input type="checkbox" disabled> B 组完成 Group B done</label><label><input type="checkbox" disabled> 今天做了站立练习 Standing done today</label><label><input type="checkbox" disabled> 出现停止信号 Stop signal occurred</label></div>'
    +'<div class="fgrid" style="margin-top:.7rem"><label class="fl">总时长 Total minutes<input class="inp" type="number" disabled></label><label class="fl">不舒服 Any discomfort<input class="inp" type="text" disabled placeholder="没有就留空 Leave blank if none"></label></div>'
-   +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存打卡 Save check-in — 只读副本不可用</button></p>');
+   +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存打卡 Save check-in — 测试版暂未开放</button></p>');
  }
  if(VIEW.exSub==="brain"){
   h+=card("认知与语言菜单 Cognitive & language menu",dis("brainintro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("每天两段：上午一段、下午一段，两段不重样。不考记忆、不设输赢、不催促；做不完不勉强。目标是保持现有的交流能力。情绪明显烦躁时停止，改为听音乐或安静陪伴。","Two sessions a day, different content each time. No memory tests, no winning or losing, no hurrying. The goal is to keep today's communication ability. Stop if the person becomes clearly restless.")+"</p>")
@@ -1817,7 +1817,7 @@ function renderExercise(){
    +'<div style="border:1px solid var(--border);border-radius:10px;padding:.8rem"><p style="font-weight:700;color:var(--teal);margin:0 0 .4rem">下午 ② Afternoon session</p><label class="fl">类别 Category<select class="inp" disabled><option>— 选类别 Pick a category —</option>'+catOpts+'</select></label><div style="display:flex;gap:1rem;align-items:end;margin-top:.5rem"><label style="font-size:.92rem"><input type="checkbox" disabled> 完成 Done</label><label class="fl" style="flex:1">实际时长 Minutes<input class="inp" type="number" disabled></label></div></div></div>'
    +'<div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:.7rem;font-size:.92rem;align-items:end"><label><input type="checkbox" disabled> 两段不重样确认 The two sessions were different</label><label class="fl">情绪 / 配合度 Mood &amp; cooperation<select class="inp" disabled><option>— 未填 Not yet —</option><option>平稳 Calm</option><option>烦躁 Restless — 立即停止 Stop at once</option><option>淡漠 Flat</option></select></label></div>'
    +'<label class="fl" style="margin-top:.6rem">反应 / 备注 Response &amp; notes<input class="inp" type="text" disabled></label>'
-   +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存打卡 Save check-in — 只读副本不可用</button></p>');
+   +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存打卡 Save check-in — 测试版暂未开放</button></p>');
  }
  if(VIEW.exSub==="records"){
   h+=card("本周执行率 This week's execution — 按真实记录自动计算",
@@ -1840,7 +1840,7 @@ function uploadSpotHTML(heading,hint){
  if(isAide){
   body+='<p class="note" style="font-size:.88rem;margin:.6rem 0 0">生活管家不上传文件 — 生活管家只负责每日照护和喂药打勾；处方和报告由家人或团队成员（健康管理师、营养师、康复师、心理咨询师、档案录入员）上传。当前查看身份是生活管家，所以这里不能上传。<br><span class="small">The care butler does not upload files — the care butler ticks off daily care and doses. Uploads are done by family or a care team member (health manager, dietitian, rehab therapist, psychologist, records clerk). You are viewing as the care butler, so uploading is off here.</span></p>';
  } else {
-  body+='<p style="margin:.6rem 0 0"><input type="file" disabled aria-label="'+esc(heading)+'"> <button type="button" class="btn-ghost" disabled>移除附件 Remove attachment</button></p><p class="small" style="margin:.3rem 0 0">只读副本中不能真的上传文件。Uploading is disabled in this view-only copy.</p>';
+  body+='<p style="margin:.6rem 0 0"><input type="file" disabled aria-label="'+esc(heading)+'"> <button type="button" class="btn-ghost" disabled>移除附件 Remove attachment</button></p><p class="small" style="margin:.3rem 0 0">登录后可以上传（只传示例文件）。Sign in to upload — sample files only.</p>';
  }
  body+='<p class="small" style="margin:.4rem 0 0">'+hint+"</p></div>";
  return body;
@@ -1865,7 +1865,7 @@ function renderMeds(){
    +'<label class="fl">漏了怎么办 If a dose is missed（按医嘱事先写好）<input class="inp" type="text" disabled placeholder="如：想起来时补吃；接近下一次就跳过"></label>'
    +'<label class="fl">录入人 Entered by（姓名 + 角色 Name + role）<select class="inp" disabled>'+enteredByOptions()+"</select></label></div>"
    +uploadSpotHTML("处方附件 Prescription attachment（家人或团队成员上传 Family or care team uploads)","档案录入员照着附件，把药名、剂量、频次、时间、开药医生录清楚；涉及用药的问题，由合作会诊医师书面确认。附件就留在这条记录旁边，是药单的出处。The records clerk reads the attachment and types in the name, dose, frequency, times and prescriber; medicine questions are confirmed in writing by the consulting physician. The attachment stays with the entry as the source.")
-   +'<div style="display:flex;gap:1rem;align-items:center;margin-top:.7rem"><label style="font-size:.92rem"><input type="checkbox" disabled checked> 正在吃 Active</label><button type="button" class="btn" disabled>加到药单 Add to the list — 只读副本不可用</button></div></form>');
+   +'<div style="display:flex;gap:1rem;align-items:center;margin-top:.7rem"><label style="font-size:.92rem"><input type="checkbox" disabled checked> 正在吃 Active</label><button type="button" class="btn" disabled>加到药单 Add to the list — 测试版暂未开放</button></div></form>');
  }
  if(VIEW.medSub==="daily"){
   h+=card("每天吃药打勾 Daily medication ticks",'<label class="fl" style="max-width:14rem">日期 Date<input class="inp" type="date" disabled></label>'
@@ -1881,7 +1881,7 @@ function renderMeds(){
    +'<label class="fl">医生意见 Doctor\'s follow-up<input class="inp" type="text" disabled></label>'
    +'<label class="fl">录入人 Entered by（姓名 + 角色 Name + role）<select class="inp" disabled>'+enteredByOptions()+"</select></label></div>"
    +uploadSpotHTML("化验报告附件 Lab report attachment（家人或团队成员上传 Family or care team uploads)","化验结果多是 PDF 或纸质报告。档案录入员照着附件，把项目、数值、日期、哪家实验室录清楚；附件就留在这条记录旁边，是数值的出处。Lab results usually arrive as a PDF or on paper. The records clerk reads the attachment and types in the test, the value, the date and which lab; the attachment stays with the entry as the source.")
-   +'<div style="display:flex;gap:1rem;align-items:center;margin-top:.7rem"><label style="font-size:.92rem"><input type="checkbox" disabled> 结果异常 Abnormal</label><button type="button" class="btn" disabled>加到安排 Add to schedule — 只读副本不可用</button></div></form>');
+   +'<div style="display:flex;gap:1rem;align-items:center;margin-top:.7rem"><label style="font-size:.92rem"><input type="checkbox" disabled> 结果异常 Abnormal</label><button type="button" class="btn" disabled>加到安排 Add to schedule — 测试版暂未开放</button></div></form>');
  }
  return h;
 }
@@ -1934,7 +1934,7 @@ function servicePriceText(r){
  return T("价格待定（暂无价格）","Price TBD (none set yet)");
 }
 function teamRolesDisplay(patientLabel,chosenKeys){
- var body=dis("teamroles-"+patientLabel,'<p class="dismiss-pad" style="font-size:.92rem">'+T("勾选这位患者的团队角色 — 选上一个角色，这个角色的任务就出现在这位患者名下，做事的人是团队成员里分到这个角色的人。只读副本中勾选已停用。","Tick the roles on this patient's team — choosing a role brings that role's tasks for this patient; the person who does them is the team member assigned to that role for this patient. Ticking is disabled in this view-only copy.")+"</p>");
+ var body=dis("teamroles-"+patientLabel,'<p class="dismiss-pad" style="font-size:.92rem">'+T("勾选这位患者的团队角色 — 选上一个角色，这个角色的任务就出现在这位患者名下，做事的人是团队成员里分到这个角色的人。测试版中勾选已停用。","Tick the roles on this patient's team — choosing a role brings that role's tasks for this patient; the person who does them is the team member assigned to that role for this patient. Ticking is disabled in the test version.")+"</p>");
  body+='<div style="display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0">'+TEAM_ROLE_OPTIONS.map(function(rk){var on=chosenKeys.indexOf(rk)>=0;return '<span class="tag" style="'+(on?"background:var(--teal);color:#fff":"opacity:.55")+'">'+(on?"✓ ":"")+memberRoleLabel(rk)+"</span>";}).join("")+"</div>";
  if(chosenKeys.length===0){body+='<p style="font-size:.92rem">'+T("还没有选任何角色。","No roles chosen for this patient yet.")+"</p>";}
  chosenKeys.forEach(function(rk){
@@ -1978,7 +1978,7 @@ function teamMembersHTML(){
  var un=PEOPLE.filter(function(p){return p.patient==="";});
  h+=card("Patient Zero · 爸爸 Dad 的团队 His team",pz.map(personRow).join(""));
  if(un.length)h+=card("未分配到患者 Not assigned to a patient yet",un.map(personRow).join(""));
- h+='<p><button type="button" class="btn" disabled>加一位成员 Add a member — 只读副本不可用</button></p>';
+ h+='<p><button type="button" class="btn" disabled>加一位成员 Add a member — 测试版暂未开放</button></p>';
  return h;
 }
 /* ================= Patient app — daily check-in (senior) ================= */
@@ -1992,7 +1992,7 @@ function seniorCheckinHTML(){
   +'<label class="fl">体重 Weight (kg · 每周称一次 Once a week)<input class="inp" type="number" disabled></label></div>'
   +'<p style="font-size:.92rem;margin:.7rem 0 .3rem">睡得好吗 How well did you sleep?</p><div style="display:flex;gap:.4rem">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="scalebtn" disabled>'+n+"</button>";}).join("")+'<span class="small" style="align-self:center">1 很差 Poor · 5 很好 Great</span></div>'
   +'<label class="fl" style="margin-top:.7rem">哪里不舒服 Anything uncomfortable?<textarea class="inp" rows="2" disabled placeholder="没有不舒服就留空。Nothing — leave it blank."></textarea></label>'
-  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled style="width:100%">保存今天的打卡 Save today\'s check-in — 只读副本不可用</button></p>');
+  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled style="width:100%">保存今天的打卡 Save today\'s check-in — 测试版暂未开放</button></p>');
  h+=card("最近的打卡 Recent check-ins",'<p style="font-size:.92rem">还没有打卡记录。填好上面第一天的，就会显示在这里。<br><span class="small">No check-ins yet — the first one saved appears here.</span></p>');
  return h;
 }
@@ -2042,8 +2042,8 @@ function pricingHTML(){
    +'<p style="font-size:1rem;margin:.7rem 0 0">合计估算 Estimated total: <strong style="font-size:1.25rem;color:var(--teal)">'+(anyFrom?"约 ":"")+fmtYuan(total)+(anyFrom?" 起":"")+'</strong> <span class="small">月卡 / 年卡按周期收费，单项按次或按月收费 — 合计是把所选各项加在一起的估算。Cards bill per month or year and services per visit or month; the total simply adds the chosen items together.</span></p>';
  }
  sum+='<div class="fgrid" style="margin-top:.8rem"><label class="fl">客户姓名 Client name<input class="inp" type="text" disabled placeholder="例如：王阿姨 e.g. Mrs Wang"></label><label class="fl">备注 Note<input class="inp" type="text" disabled placeholder="可选 Optional"></label></div>'
-  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存客户选择 Save this client\'s choices — 只读副本不可用</button></p>'
-  +'<p class="small" style="margin:.4rem 0 0">只读副本中可以点选、看合计，但不能保存；正式版中保存后，客户的选择会列在这里，团队都能看到。In this copy you can pick and see the total, but nothing is saved; in the live version a saved choice is listed here for the whole team.</p>'
+  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存客户选择 Save this client\'s choices — 测试版暂未开放</button></p>'
+  +'<p class="small" style="margin:.4rem 0 0">测试版中可以点选、看合计，但不能保存；正式版中保存后，客户的选择会列在这里，团队都能看到。In the test version you can pick and see the total, but nothing is saved; in the live version a saved choice is listed here for the whole team.</p>'
   +'<p style="font-weight:700;color:var(--teal);font-size:.92rem;margin:.8rem 0 .2rem">已保存的客户选择 Saved client choices</p><p style="font-size:.92rem;margin:0">暂无已保存的选择。No saved choices yet.</p>';
  h+=card("已选与合计 Your choices",sum);
  /* Full table */
@@ -2072,7 +2072,7 @@ function nutritionCalcHTML(){
  +'<label class="fl">脂肪供能比 Fat share (% · 20–30)<input class="inp" id="nut-fat" type="number" step="any" value="25"></label>'
  +'<label class="fl">碳水供能比 Carb share (% · 45–60 · 优先低 GI)<input class="inp" id="nut-carb" type="number" step="any" value="55"></label></div>'
  +'<div id="nut-out" style="margin-top:.8rem"></div>'
- +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存计算 Save calculation — 只读副本不可用</button></p>';
+ +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存计算 Save calculation — 测试版暂未开放</button></p>';
 }
 function updateNut(){
  var out=document.getElementById("nut-out");if(!out)return;
@@ -2093,21 +2093,21 @@ function teamFormsHTML(){
  h+=card("站立进阶监测 Standing monitoring — 康复治疗师每周填 Weekly, by the rehab therapist",
   dis("standmon",'<p class="dismiss-pad" style="font-size:.92rem">'+T("进阶以第 0 天实测基线为准：连续 1 周达到本阶段目标且无停止信号，才进下一阶段；未达标重复本阶段。房颤脉搏与心率可能不一致，要同时测；血氧 &lt; 92% 及时就医。家属不自行判定达标。","Progress is judged against the Day-0 measured baseline, never against fixed numbers: a stage is passed only after a full week at its target with no stop signals, otherwise the stage repeats. With atrial fibrillation, pulse and heart rate can differ — measure both; SpO2 &lt; 92% needs prompt medical review. The therapist judges — family never judge a stage passed on their own.")+"</p>")
   +'<div class="fgrid" style="margin-top:.6rem"><label class="fl">周次 Week<input class="inp" type="text" disabled placeholder="如：第 3 周"></label><label class="fl">日期 Date<input class="inp" type="date" disabled></label><label class="fl">站立床角度 Bed angle (°)<input class="inp" type="number" disabled></label><label class="fl">扶站时间 Supported standing（秒 s)<input class="inp" type="number" disabled></label><label class="fl">膝被动角度 Passive knee angle (°)<input class="inp" type="number" disabled></label><label class="fl">痉挛次数 Spasms（次/天 per day)<input class="inp" type="number" disabled></label><label class="fl">血压 BP 收缩 Systolic (mmHg)<input class="inp" type="number" disabled></label><label class="fl">血压 BP 舒张 Diastolic (mmHg)<input class="inp" type="number" disabled></label><label class="fl">脉搏 Pulse<input class="inp" type="number" disabled></label><label class="fl">血氧 SpO2 (%)<input class="inp" type="number" disabled></label><label class="fl">是否达标 Stage standard met<select class="inp" disabled><option>待判定 Not judged yet</option><option>达标 Met</option><option>未达标 Not met — 重复本阶段 Repeat this stage</option></select></label><label class="fl">本周动作 / 异常处理 This week\'s work &amp; anything abnormal<input class="inp" type="text" disabled></label></div>'
-  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存监测记录 Save monitoring record — 只读副本不可用</button></p>'
+  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存监测记录 Save monitoring record — 测试版暂未开放</button></p>'
   +'<p style="font-size:.92rem;margin:.7rem 0 0">还没有监测记录 — 第 0 天先把基线测好填进来。No monitoring records yet — Day 0 starts with the measured baseline.</p>');
  h+=card("营养计算 Nutrition calculation — 填体重自动算 Calculated from the measured weight",
   dis("nutintro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("体重是第 0 天实测的；没测之前这里留空，显示「待填体重」，不编数字。蛋白供能按正确公式算：蛋白质克数 × 4 kcal/克。蛋白质目标与肾功能有冲突时，上限由营养科 / 肾科裁决，本表只给区间参考，不是营养处方。","The weight must be the Day-0 measured weight — until then this stays empty and no numbers are invented. Protein energy uses the corrected formula: protein grams × 4 kcal/g. Where the protein target conflicts with kidney function, the dietitian / kidney specialist decides the cap; this is an estimate, not a prescription.")+"</p>")
   +'<div style="margin-top:.6rem">'+nutritionCalcHTML()+"</div>"
-  +'<p style="font-size:.92rem;margin:.7rem 0 0">这个计算器在只读副本里也能算：输入体重就能看到结果，只是不能保存。This calculator works in this copy too — type a weight to see the result; it just cannot be saved.</p>');
+  +'<p style="font-size:.92rem;margin:.7rem 0 0">这个计算器在测试版里也能算：输入体重就能看到结果，只是不能保存。This calculator works in the test version too — type a weight to see the result; it just cannot be saved.</p>');
  h+=card("周追踪与随访 Weekly tracking & follow-up — 健康管理师每周五填 Every Friday, by the health manager",
   '<div class="fgrid"><label class="fl">运动执行 Exercise days (0–7)<input class="inp" type="number" disabled></label><label class="fl">饮食执行 Diet days (0–7)<input class="inp" type="number" disabled></label><label class="fl">睡眠执行 Sleep days (0–7)<input class="inp" type="number" disabled></label><label class="fl">本周目标 / 实际完成 Goal vs actual<input class="inp" type="text" disabled></label><label class="fl">客户反馈 Feedback<input class="inp" type="text" disabled></label><label class="fl">医学随访进展 Medical progress<input class="inp" type="text" disabled></label><label class="fl">团队建议 Team advice<input class="inp" type="text" disabled></label><label class="fl">下周重点 Next week\'s focus<input class="inp" type="text" disabled></label></div>'
   +'<div style="display:flex;gap:1rem;margin-top:.7rem;font-size:.92rem"><label><input type="checkbox" disabled> 调整计划 Adjust plan</label><label><input type="checkbox" disabled> 联系医生 Contact doctor</label></div>'
-  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存 Save — 只读副本不可用</button></p>');
+  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存 Save — 测试版暂未开放</button></p>');
  h+=card("第 4 周检查点 Week-4 checkpoint — 康复治疗师判定 Judged by the rehab therapist",
   dis("wk4intro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("四条都达到才进扶站；未达标就重复第 3–4 周，不强行进阶。判定按第 0 天实测，不按固定角度。","All four criteria must be met before supported standing begins; if not, weeks 3–4 repeat. Judged against the Day-0 baseline, never against fixed angles.")+"</p>")
   +'<p style="font-size:.92rem">'+T("四项判据：","Criteria:")+'</p><ul class="tight" style="font-size:.92rem"><li>'+T("膝角度比第 0 天增大","Knee angle up from Day 0")+'</li><li>'+T("痉挛减少","Fewer spasms")+'</li><li>'+T("坐位稳","Sits steadily")+'</li><li>'+T("双脚能踩地","Feet flat on the floor")+"</li></ul>"
   +'<div class="fgrid" style="margin-top:.6rem"><label class="fl">判定 Verdict<select class="inp" disabled><option>— 未判定 Not judged —</option><option>达标 — 进入第 5–6 周 Met — move to Weeks 5–6</option><option>未达标 — 重复第 3–4 周 Not met — repeat Weeks 3–4</option></select></label><label class="fl">判定人 Therapist<input class="inp" type="text" disabled></label></div>'
-  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存检查点 Save checkpoint — 只读副本不可用</button></p>');
+  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存检查点 Save checkpoint — 测试版暂未开放</button></p>');
  return h;
 }
 /* ================= Forms map 表单对照 (Data model sub-tab) ================= */
@@ -2219,7 +2219,7 @@ function renderHandover(){
  ];
  sec.innerHTML='<button type="button" class="dismiss-x" data-dismiss="handover" aria-label="'+T("关闭这段说明","Close these instructions")+'" title="'+T("关闭这段说明","Close these instructions")+'">✕</button>'
   +'<h2 style="margin:0 0 .3rem;font-size:1.05rem;color:var(--teal)">'+T("给团队的交接","For your team — handover")+"</h2>"
-  +'<p style="margin:.2rem 0 .6rem;font-size:.92rem">'+T("把下面这个链接发给团队和合作伙伴，他们点开就能看这个只读版，不用登录、不能改动。","Share this link with your team and partners — anyone with it can open this view-only copy. No sign-in, nothing can be changed.")+"</p>"
+  +'<p style="margin:.2rem 0 .6rem;font-size:.92rem">'+T("把下面这个链接发给团队和合作伙伴，他们点开就能看这个只读版，不用登录、不能改动。","Share this link with your team and partners — anyone with it can open the test version. No sign-in, nothing can be changed.")+"</p>"
   +'<p style="margin:.2rem 0 .9rem;word-break:break-all"><a href="https://muse.ai/s/kangteng-health-platform-view-only-xixg6xluxrxclxlxsxk/og1nk135Ax7PKs6WnL7iwGVIHL2GPc457SC0QNmwjwI" style="font-weight:600">'+T("团队只读链接 — 点开查看","Team view-only link — click to open")+"</a></p>"
   +'<p style="margin:0 0 .4rem;font-weight:700;font-size:.95rem">'+T("交接资料包 — 团队需要的文件，以及每个文件在哪里","Handover package — the files your team needs, and where each one is")+"</p>"
   +'<ul style="list-style:none;margin:.2rem 0 .8rem;padding:0;font-size:.92rem">'
@@ -2244,14 +2244,14 @@ function syncRoleText(){
  if(el)el.textContent=T("您正在以 ","You are viewing as ")+currentPersonLabel()+T(" 身份查看","")+" — "+L(ri[3]);
 }
 function renderHeaderText(){
- document.title=T("院后健康数据平台 · 只读版","Houyuan Health data platform · View-only copy");
+ document.title=T("院后健康数据平台 · 测试版","Houyuan Health data platform · Test version");
  document.documentElement.lang=LANG==="zh"?"zh-CN":"en";
  document.getElementById("hdr-title").textContent=T("院后健康 · 慢病管理数据平台","Houyuan Health · Chronic-disease data platform");
  document.getElementById("hdr-site").textContent=T("网站名称：houyuanhealth.com","Website address: houyuanhealth.com");
  document.getElementById("hdr-notreg").textContent=T("尚未注册","Not registered yet");
  document.getElementById("hdr-pillars-label").textContent=T("生活方式医学六大支柱","The six pillars of lifestyle medicine");
  document.getElementById("hdr-pillars").innerHTML=PILLARS.map(function(p){return '<figure><img src="'+p[3]+'" alt="'+L(p[4])+'" /><figcaption>'+T(p[1],p[2])+"</figcaption></figure>";}).join("");
- document.getElementById("hdr-viewonly").innerHTML="<strong>"+T("只读副本 · 仅供查看","Review-only copy")+"</strong><br />"+T("这是给团队和合作伙伴查看的副本：所有标签页和信息都可以点开看，但<strong>不能录入、不能保存</strong>——表单只展示，不能提交。页面里是示例数据，不是真实患者。","You can open every tab and read everything, but nothing can be entered or saved — forms are shown for review only. All data on this page is sample data, not real patients.");
+ document.getElementById("hdr-viewonly").innerHTML="<strong>"+T("测试版 · 只有示例数据","Test version · sample data only")+"</strong><br />"+T("这是测试版：登录后，已接上数据库的页面<strong>可以录入、保存</strong>；还没接上的按钮标着「测试版暂未开放」。页面里是示例数据，不是真实患者。","Once signed in, the pages wired to the database can be filled in and saved; buttons not yet wired are marked “not yet in the test version”. All data on this page is sample data, not real patients.");
  renderHandover();
  document.getElementById("role-label").textContent=T("查看身份","Viewing as");
  document.getElementById("role-hint").textContent=T("名单按人名列出：选一个人，就以这个人的身份查看（能看到什么是按他的角色定的）。切换只改变“能看到什么”的演示，不会保存任何内容。","The list is by person: pick a person to view as them — what they can see follows their role. Switching only changes what is shown — nothing is saved.");
@@ -2261,17 +2261,17 @@ function renderHeaderText(){
  buildViewerOptions(); syncRoleText();
  var wb=document.getElementById("welcome-body");
  if(wb)wb.innerHTML='<p style="font-weight:700;color:var(--teal);margin:0">'+T("欢迎使用","Welcome")+'</p><ul class="tight" style="font-size:.92rem">'
-  +"<li>"+T("日常照护在「今日」「运动与认知」「用药与化验」三个标签里 —— 正式版中都能填、能存；只读副本中只能看。","Daily care lives in three tabs — Today, Exercise &amp; Brain, Medications &amp; Labs — fillable and saved in the live version; view-only here.")+"</li>"
+  +"<li>"+T("日常照护在「今日」「运动与认知」「用药与化验」三个标签里 —— 测试版中，「今日」和「用药与化验」登录后能填、能存；「运动与认知」暂未开放。","Daily care lives in three tabs — Today, Exercise &amp; Brain, Medications &amp; Labs — in the test version, Today and Medications &amp; Labs save once you sign in; Exercise &amp; Brain is not yet open.")+"</li>"
   +"<li>"+T("看板上方有「我的今天」：先看自己的任务。","My day sits at the top of the Dashboard — your own tasks first.")+"</li>"
   +"<li>"+T("「团队录入 → 价格」可以给客户选套餐和单项服务、看合计；正式版中还能保存客户的选择。","Staff entry → Pricing: choose a package and services for a client and see the total; the live version also saves the choice.")+"</li>"
   +"<li>"+T("「资源」页按六大支柱整理了患者教育内容；「工作进展」是整个项目的共享进度。","Resources holds patient education by the six pillars; Work Progress tracks the whole project.")+"</li>"
   +"<li>"+T("顶部按人名切换查看身份；「患者列表 → 团队成员」里每个人分一个角色、负责一位患者，在患者档案里勾选团队角色就会带来那个角色的任务。","Switch the viewer by person at the top; under Patients → Team members each person holds one role for one patient, and ticking a patient's team roles brings that role's tasks.")+"</li>"
   +"<li>"+T("岗位按 MDT 架构走：每个身份只打开它该看的页面 — 销售只看运营看板（只读），「工作进展」和价格页只有平台总负责人能看；合作会诊医师是外部岗，不登录。","Posts follow the MDT structure: each view opens only its own pages — Sales sees the Dashboard only (read-only), and Work Progress plus the pricing pages are the platform lead's alone; the consulting physician is external and does not log in.")+"</li>"
-  +"<li>"+T("漏录了去「补录中心」：选患者、选类型、选它属于的日期，传上文件，它会自动归到该去的页面。只读副本中这一页可以看，上传和保存已停用。","Missed an entry? Use Catch-up entries: pick the patient, the type and the date it belongs to, upload the file, and it is filed onto the page it belongs to. In this copy the page is fully readable, with uploads and saving disabled.")+"</li>"
-  +"<li>"+T("这是只读副本：所有标签页都可以打开看，但不能录入、不能保存。","This is a view-only copy: every tab opens, but nothing can be entered or saved.")+"</li></ul>";
+  +"<li>"+T("漏录了去「补录中心」：选患者、选类型、选它属于的日期，传上文件，它会自动归到该去的页面。测试版中登录后可以上传、保存（只用示例文件）。","Missed an entry? Use Catch-up entries: pick the patient, the type and the date it belongs to, upload the file, and it is filed onto the page it belongs to. In the test version, sign in to upload and save (sample files only).")+"</li>"
+  +"<li>"+T("这是测试版：登录后，已接上数据库的页面可以录入、保存（只用示例数据）；其余按钮标着「测试版暂未开放」。","This is the test version: once signed in, the pages wired to the database can be filled in and saved (sample data only); other buttons are marked “not yet in the test version”.")+"</li></ul>";
  var wc=document.getElementById("welcome-close"); if(wc){ wc.textContent=T("关闭","Close")+" ✕"; wc.setAttribute("aria-label",T("关闭欢迎说明","Dismiss welcome")); }
  var fi=document.getElementById("footer-inner");
- if(fi)fi.innerHTML=T("院后健康慢病管理数据平台 · 只读查看副本 — 示例数据，非真实患者<br />正式版本将在中国境内建设与托管，真实数据留在中国。","Houyuan Health chronic-disease data platform · View-only review copy — sample data, not real patients.<br />The production version will be built and hosted in China, with real data staying in China.");
+ if(fi)fi.innerHTML=T("院后健康慢病管理数据平台 · 测试版 — 示例数据，非真实患者<br />正式版本将在中国境内建设与托管，真实数据留在中国。","Houyuan Health chronic-disease data platform · Test version — sample data, not real patients.<br />The production version will be built and hosted in China, with real data staying in China.");
 }
 function setLang(l){
  LANG=l;
@@ -2458,7 +2458,7 @@ function renderConsult(){
  }
  if(sub==="new"){
   var pats=PATIENTS.map(function(p){return '<option>'+p.id+"</option>";}).join("");
-  h+=card(T("发起会诊（只读副本中不能提交）","New consultation request (cannot be submitted in this copy)"),
+  h+=card(T("发起会诊（测试版中不能提交）","New consultation request (cannot be submitted in the test version)"),
    '<div class="fgrid"><label class="fl">'+T("患者","Patient")+'<select class="inp" disabled>'+pats+'</select></label><label class="fl">'+T("会诊类型","Type")+'<select class="inp" disabled>'+CONSULT_TYPES.map(function(t){return "<option>"+T(t[1],t[2])+"</option>";}).join("")+'</select></label><label class="fl">'+T("形式","Format")+'<select class="inp" disabled><option>'+T("书面","Written")+"</option><option>"+T("线下","In person")+"</option><option>"+T("视频","Video")+"</option><option>"+T("电话","Phone")+'</option></select></label><label class="fl">'+T("合作医院","Hospital")+'<select class="inp" disabled><option>'+T("德阳德善居医院","Deyang Deshanju Hospital")+"</option><option>"+T("其他医院（院际会诊）","Another hospital (inter-hospital)")+"</option></select></label></div>"
    +'<p style="font-weight:700;margin:.8rem 0 .1rem">'+T("邀请专科（可多选，选 2 个及以上即为多学科会诊）","Specialties to invite (pick 2 or more for an MDT consultation)")+"</p>"+specChips(true)
    +'<label class="fl" style="display:block;margin-top:.8rem">'+T("会诊问题（写清楚想请医师回答什么）","Question for the physicians (say exactly what you need answered)")+'<textarea class="inp" rows="3" disabled style="width:100%"></textarea></label>'
@@ -2474,7 +2474,7 @@ function renderConsult(){
    +'<div class="fgrid" style="margin-top:.6rem"><label class="fl">'+T("下次复评日期","Next review date")+'<input class="inp" type="date" disabled></label><label class="fl">'+T("是否需要转诊","Referral needed")+'<select class="inp" disabled><option>'+T("不需要","No")+"</option><option>"+T("需要（写明科室）","Yes — name the department")+'</option></select></label></div>'
    +'<p class="small" style="margin-top:.6rem">'+T("提交即电子署名（医师姓名、科室、医院、时间）。","Submitting signs it electronically (name, department, hospital, time).")+'</p><button type="button" class="btn" disabled>'+T("提交意见","Submit opinion")+"</button></section>"
    +'<section class="card"><h3>📎 '+T("方式二：上传书面意见","Option 2: upload the written opinion")+"</h3>"+common
-   +'<div class="upload-spot" style="margin-top:.6rem;border:2px dashed var(--border);border-radius:12px;padding:1.2rem;text-align:center;color:var(--dim)">'+T("拖入或点选文件：PDF、照片（JPG/PNG）、Word","Drop or choose a file: PDF, photo (JPG/PNG) or Word")+'<br><span class="small">'+T("只读副本中不能上传","Uploads are off in this copy")+"</span></div>"
+   +'<div class="upload-spot" style="margin-top:.6rem;border:2px dashed var(--border);border-radius:12px;padding:1.2rem;text-align:center;color:var(--dim)">'+T("拖入或点选文件：PDF、照片（JPG/PNG）、Word","Drop or choose a file: PDF, photo (JPG/PNG) or Word")+'<br><span class="small">'+T("测试版中不能上传","Uploads are off in the test version")+"</span></div>"
    +'<div class="fgrid" style="margin-top:.6rem"><label class="fl">'+T("签名医师","Signing physician")+'<input class="inp" disabled></label><label class="fl">'+T("意见日期","Date of opinion")+'<input class="inp" type="date" disabled></label></div>'
    +'<p class="small" style="margin-top:.6rem">'+T("医师不登录时，由档案录入员代为上传并注明「代传」，原件留档。","When the physician does not log in, the records clerk uploads it, marked \u201cuploaded on behalf\u201d, and keeps the original.")+'</p><button type="button" class="btn" disabled>'+T("上传并归档","Upload and file")+"</button></section></div>";
  }
@@ -2639,7 +2639,7 @@ function vidSubmitSection(){
  var h='<section class="card"><div class="hhead"><h3>⬆ '+T("上传视频（审核后发布）","Upload a video (published after approval)")+'</h3></div>'
   +'<p class="small" style="margin:-.2rem 0 .7rem">'+T("患者、家人和团队成员都可以投稿。视频先进入审核队列，健康管理师初审、对应专业人员审核医学内容、平台总负责人终审后才会发布，也可以同步到视频号、抖音等账号。","Patients, families and team members can all submit. Videos go into a review queue: the health manager checks first, the matching specialist checks the medical content, and the platform lead gives final approval before anything is published — it can then also be posted to WeChat Channels, Douyin and the other accounts.")+"</p>"
   +'<details class="regbox"><summary>＋ '+T("我要投稿","Submit a video")+'</summary><div class="fgrid"><label class="fl">'+T("视频文件（MP4，≤500MB）","Video file (MP4, up to 500 MB)")+'<input class="inp" type="file" disabled></label><label class="fl">'+T("属于哪个支柱","Which pillar")+'<select class="inp" disabled><option>'+T("饮食","Nutrition")+"</option><option>"+T("运动","Activity")+"</option><option>"+T("睡眠","Sleep")+"</option><option>"+T("压力管理","Stress")+"</option><option>"+T("社交","Social")+"</option><option>"+T("远离有害物质","Avoiding substances")+'</option></select></label></div><label class="fl" style="display:block;margin-top:.6rem">'+T("标题和一句话介绍","Title and one-line description")+'<input class="inp" disabled style="width:100%"></label>'
-  +'<label class="tag" style="margin-top:.6rem;display:inline-flex;gap:.4rem"><input type="checkbox" disabled> '+T("我确认视频里每个人都同意出镜，并同意平台审核后发布","I confirm everyone in the video agreed to be filmed, and I agree to publication after review")+'</label><p><button type="button" class="btn" disabled>'+T("提交审核","Submit for review")+"</button> <span class=\"small\">"+T("只读副本中不能上传","Uploads are off in this copy")+"</span></p></details>"
+  +'<label class="tag" style="margin-top:.6rem;display:inline-flex;gap:.4rem"><input type="checkbox" disabled> '+T("我确认视频里每个人都同意出镜，并同意平台审核后发布","I confirm everyone in the video agreed to be filmed, and I agree to publication after review")+'</label><p><button type="button" class="btn" disabled>'+T("提交审核","Submit for review")+"</button> <span class=\"small\">"+T("测试版中不能上传","Uploads are off in the test version")+"</span></p></details>"
   +'<p class="gc-k" style="margin:.8rem 0 .4rem">'+(reviewer?T("审核队列","Review queue"):T("投稿状态","Submission status"))+'</p><ul class="hlist">'+list.map(function(v){return '<li><span class="dueb '+(v.state==="ok"?"ok":v.state==="no"?"late":"due")+'" style="margin:0">'+(v.state==="ok"?T("已发布","Published"):v.state==="no"?T("未通过","Not approved"):T(VID_FLOW[v.step][0],VID_FLOW[v.step][1]))+"</span> <strong>"+v.id+'</strong> <span class="hl-main"><strong>'+T(v.title[0],v.title[1])+"</strong> · "+T(v.by[0],v.by[1])+'<br><span class="small">'+T(v.note[0],v.note[1])+"</span></span>"+(reviewer&&v.state==="wait"?'<span class="vbtns"><button type="button" class="btn sm" disabled>'+T("通过","Approve")+'</button><button type="button" class="btn-ghost sm" disabled>'+T("退回","Return")+"</button></span>":"")+"</li>";}).join("")+"</ul>"
   +'<p class="gc-k" style="margin:1rem 0 .4rem">'+T("审核标准","Review checklist")+'</p><ul class="tight" style="font-size:.88rem;margin:0">'+VID_RULES.map(function(r){return "<li>"+T(r[0],r[1])+"</li>";}).join("")+"</ul></section>";
  return h;
@@ -2714,7 +2714,7 @@ function bindApp(){
 function closeSide(){var s=document.getElementById("sidenav");if(!s)return;s.classList.remove("open");document.getElementById("scrim").classList.remove("open");document.getElementById("menu-btn").setAttribute("aria-expanded","false");}
 function claudeHeader(){
  function set(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
- set("ro-badge",T("只读 · 示例数据","View-only · sample data"));
+ set("ro-badge",T("测试版 · 示例数据","Test version · sample data"));
  set("handover-btn-t",T("交接资料","Handover"));
  set("dlg-title",T("给团队的交接","Handover for your team"));
  set("dlg-close",T("关闭 ✕","Close ✕"));
@@ -3028,7 +3028,7 @@ function sbRenderPanel() {
     h = "<h3>" + T("测试版 · 已登录", "Test version · Signed in") + "</h3>"
       + '<p style="font-size:.95rem;margin:.2rem 0 0">' + T("登录人：", "Signed in as: ") + "<strong>" + esc(who) + "</strong>" + esc(roleTxt) + "</p>"
       + '<p class="small" style="margin:.3rem 0 0">' + (sbMode
-        ? T("已连接测试数据库：患者名单来自数据库；「今日」打卡、「记录我的一天」、「补录中心」保存的内容会存进数据库，团队都能看到。这里只有示例数据。", "Connected to the test database: the patient list comes from the database, and Today ticks, Log-my-day entries and catch-up entries you save go into the database for the whole team to see. Sample data only.")
+        ? T("已连接测试数据库：患者名单来自数据库；「今日」打卡与晚上打卡、「记录我的一天」、患者端每日打卡、「团队录入」、「用药与化验」和「补录中心」（含文件）保存的内容会存进数据库，团队都能看到。这里只有示例数据。", "Connected to the test database: the patient list comes from the database, and what you save on Today (ticks and evening check-in), Log my day, the patient-app daily check-in, Staff entry, Medications &amp; Labs and Catch-up entries (with files) goes into the database for the whole team to see. Sample data only.")
         : T("已登录，但数据库表格还没有回应（可能还没运行建表 SQL）。页面照常在本机试用。", "Signed in, but the database tables did not answer (the setup SQL may not have been run yet). The site keeps working on this device.")) + "</p>";
     if (sbAuth.step === "pw") {
       h += '<div class="fgrid" style="margin-top:.6rem"><label class="fl">' + T("新密码（至少 6 位）", "New password (at least 6 characters)") + '<input class="inp" type="password" id="sb-f-newpw" autocomplete="new-password"></label></div>'
@@ -4092,6 +4092,540 @@ function sbEnhance() {
     }).observe(mcApp, { childList: true, subtree: true });
   }
 })();
+
+</script>
+<script>
+"use strict";
+/* ============================================================
+   Houyuan Health — TEST wiring, phase 2 (Claude, 2026-12-03)
+   ------------------------------------------------------------
+   Added after Muse's phase-1 block; Muse's code is not edited —
+   two of its functions (sbEnhance, sbEnhanceCatchup) are wrapped
+   or replaced from here, so the change is easy to see and undo.
+
+   What phase 2 adds, all saving into the same `entries` table
+   (one row per save, details in `payload`, every row records who
+   saved it):
+     • Today → 晚上打卡 evening check-in, and Patient app →
+       每日打卡 — ONE record kind ("evening_checkin"), so what is
+       filled in one place shows in the other
+     • Today → 保存当班人与备注 (names on duty + day note)
+     • Staff entry → 录入表单 entry form, 快速处理 replies,
+       团队表单 team forms, and 最近录入 recent entries
+     • Medications & Labs → add a medicine, add a lab check
+       (each with one optional attachment), and 每日打勾 daily
+       dose ticks generated from the saved medicine list
+     • Catch-up entries → the file is really uploaded now
+       (Supabase Storage, private bucket "houyuan-test-files";
+       opened through a 5-minute signed link)
+     • the leftover "view-only / 只读副本" wording is replaced
+       (the matching text edits are in the page itself)
+
+   Needs, once, in Supabase: the storage SQL in
+   houyuan-storage_comet.sql (creates the private bucket and its
+   rules). Without it everything except file uploads works, and
+   an upload says plainly that file storage is not set up yet.
+
+   Sample data only — never real patient information.
+   ============================================================ */
+var P2_BUCKET = "houyuan-test-files";
+var P2_MAX_BYTES = 10 * 1024 * 1024;
+var P2_FILE_RE = /\.(jpe?g|png|pdf|xlsx?|csv)$/i;
+var P2_ACCEPT = ".jpg,.jpeg,.png,.pdf,.xls,.xlsx,.csv";
+var P2_SUFFIX_RE = /\s*[—-]\s*(测试版暂未开放.*|Not yet in the test version|not yet in the test version|请先登录.*|Sign in first|只读副本不可用.*|not available in this copy|只读)\s*$/;
+var p2Busy = false;
+
+/* ---------- small helpers ---------- */
+function p2Hash() { return (location.hash || "").replace("#", ""); }
+function p2T(zh, en) { return typeof T === "function" ? T(zh, en) : zh + " " + en; }
+function p2Esc(s) { return typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+function p2FindBtn(prefix) {
+  var b = document.querySelectorAll("#app button");
+  for (var i = 0; i < b.length; i++) if (b[i].textContent.replace(/^\s+/, "").indexOf(prefix) === 0) return b[i];
+  return null;
+}
+function p2CardOf(el) { return el && el.closest ? (el.closest("section.card") || el.closest("form")) : null; }
+/* Text is only touched when it really changes: the page re-runs this after
+   every DOM change, so an unconditional write would loop forever. */
+function p2SetText(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
+function p2Clean(btn) { if (btn) p2SetText(btn, btn.textContent.replace(P2_SUFFIX_RE, "")); }
+function p2NeedSignIn(btn) {
+  if (!btn) return;
+  p2SetText(btn, btn.textContent.replace(P2_SUFFIX_RE, "") + " — " + p2T("请先登录", "Sign in first"));
+  btn.disabled = true;
+}
+function p2LabelText(lab) {
+  var c = lab.cloneNode(true);
+  var kill = c.querySelectorAll("input, select, textarea, button, .dict-note, .dict-mic");
+  for (var i = 0; i < kill.length; i++) kill[i].remove();
+  return c.textContent.replace(/\s+/g, " ").trim();
+}
+function p2Patient(src) {
+  if (src === "entry") return (typeof VIEW !== "undefined" && VIEW.entryPatient) || null;
+  return null; /* "Patient Zero" pages (Today, Meds) are not one of P001–P014 */
+}
+function p2PatientRef(src) { return src === "entry" ? "" : "patient-zero"; }
+
+/* Enable every control in a card (the reference copy ships them disabled). */
+function p2Enable(scope) {
+  var f = scope.querySelectorAll("input, select, textarea");
+  for (var i = 0; i < f.length; i++) {
+    f[i].disabled = false;
+    if (f[i].type === "file") f[i].setAttribute("accept", P2_ACCEPT);
+    if (f[i].placeholder && /只读|view-only|Read-only/i.test(f[i].placeholder)) f[i].placeholder = "";
+  }
+  var sc = scope.querySelectorAll(".scalebtn");
+  for (var s = 0; s < sc.length; s++) {
+    sc[s].disabled = false;
+    if (!sc[s]._p2) {
+      sc[s]._p2 = true;
+      sc[s].addEventListener("click", function () {
+        var sib = this.parentElement.querySelectorAll(".scalebtn");
+        for (var q = 0; q < sib.length; q++) { sib[q].classList.remove("on"); sib[q].setAttribute("aria-pressed", "false"); }
+        this.classList.add("on"); this.setAttribute("aria-pressed", "true");
+      });
+    }
+  }
+  var ghost = scope.querySelectorAll("button.btn-ghost");
+  for (var g = 0; g < ghost.length; g++) {
+    if (!/移除|Remove/.test(ghost[g].textContent)) continue;
+    ghost[g].disabled = false;
+    if (!ghost[g]._p2) {
+      ghost[g]._p2 = true;
+      ghost[g].addEventListener("click", function () {
+        var box = this.parentElement, fi = box ? box.querySelector('input[type="file"]') : null;
+        if (fi) fi.value = "";
+      });
+    }
+  }
+}
+
+/* Read a card's form as {label: value}; empty / "— pick —" answers are left out. */
+function p2Collect(scope) {
+  var out = {};
+  var labs = scope.querySelectorAll("label");
+  for (var i = 0; i < labs.length; i++) {
+    var ctl = labs[i].querySelector("input, select, textarea");
+    if (!ctl || ctl.type === "file") continue;
+    var key = p2LabelText(labs[i]) || ctl.getAttribute("aria-label") || "";
+    if (!key) continue;
+    var v;
+    if (ctl.type === "checkbox") { if (!ctl.checked) continue; v = true; }
+    else if (ctl.tagName === "SELECT") {
+      var o = ctl.options[ctl.selectedIndex];
+      v = o ? o.textContent.trim() : "";
+      if (/^—/.test(v)) continue;
+    } else v = String(ctl.value || "").trim();
+    if (v === "" || v === "—") continue;
+    out[key] = v;
+  }
+  var rows = scope.querySelectorAll(".scalebtn.on");
+  for (var r = 0; r < rows.length; r++) {
+    var lead = rows[r].parentElement && rows[r].parentElement.previousElementSibling;
+    var k = lead ? lead.textContent.replace(/\s+/g, " ").trim() : p2T("评分", "Rating");
+    out[k] = Number(rows[r].textContent) || rows[r].textContent;
+  }
+  return out;
+}
+function p2DateFrom(fields) {
+  for (var k in fields) if (/^\d{4}-\d{2}-\d{2}$/.test(fields[k]) && /日期|Date/.test(k)) return fields[k];
+  return sbTodayStr();
+}
+
+/* ---------- files: Supabase Storage (private bucket) ---------- */
+function p2SafeName(name) {
+  var m = /\.([A-Za-z0-9]{1,5})$/.exec(name || "");
+  var base = String(name || "file").replace(/\.[^.]*$/, "").replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+  return (base || "file").slice(0, 60) + (m ? "." + m[1].toLowerCase() : "");
+}
+function p2CheckFile(file) {
+  if (!file) return null;
+  if (!P2_FILE_RE.test(file.name)) return [ "只能传照片（JPG/PNG）、PDF 或 Excel/CSV 文件。", "Only a photo (JPG/PNG), a PDF or an Excel/CSV file can be attached." ];
+  if (file.size > P2_MAX_BYTES) return [ "文件太大了（上限 10 MB）。", "That file is too big (10 MB limit)." ];
+  return null;
+}
+/* Resolves to {path,name,size,type} or {error:[zh,en]}; no file → null. */
+function p2Upload(file, entryDate) {
+  if (!file) return Promise.resolve(null);
+  var bad = p2CheckFile(file);
+  if (bad) return Promise.resolve({ error: bad });
+  if (!sb || !sb.storage) return Promise.resolve({ error: ["上传组件没有加载。", "The upload library did not load."] });
+  var path = sbUser.id + "/" + (entryDate || sbTodayStr()) + "/" + Date.now() + "-" + p2SafeName(file.name);
+  return sb.storage.from(P2_BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false })
+    .then(function (res) {
+      if (res && res.error) {
+        var m = String(res.error.message || "").toLowerCase();
+        if (/bucket not found|not found/.test(m)) return { error: ["文件存储还没有设置好（需要运行 houyuan-storage_comet.sql），请告诉 Helen。文字内容可以先存。", "File storage is not set up yet (houyuan-storage_comet.sql needs to be run) — please tell Helen. The text can be saved without the file."] };
+        if (/row-level|policy|unauthorized|permission/.test(m)) return { error: ["没有上传权限（存储规则还没设置），请告诉 Helen。", "No permission to upload (the storage rules are not set up yet) — please tell Helen."] };
+        return { error: ["文件没有传上去，请再试一次。", "The file did not upload — please try again."] };
+      }
+      return { path: path, name: file.name, size: file.size, type: file.type || "" };
+    })
+    .catch(function () { return { error: ["文件没有传上去，请检查网络再试一次。", "The file did not upload — please check the connection and try again."] }; });
+}
+function p2FileLink(f) {
+  if (!f || !f.path) return "";
+  return ' · <a href="#" class="p2-file" data-path="' + p2Esc(f.path) + '">📎 ' + p2Esc(f.name || p2T("附件", "Attachment")) + "</a>";
+}
+document.addEventListener("click", function (ev) {
+  var a = ev.target && ev.target.closest ? ev.target.closest("a.p2-file") : null;
+  if (!a) return;
+  ev.preventDefault();
+  if (!sb || !sb.storage) return;
+  var win = window.open("", "_blank"); /* opened now so pop-up blockers allow it */
+  sb.storage.from(P2_BUCKET).createSignedUrl(a.getAttribute("data-path"), 300).then(function (res) {
+    if (res && res.data && res.data.signedUrl) { if (win) win.location = res.data.signedUrl; else location.href = res.data.signedUrl; }
+    else { if (win) win.close(); alert(p2T("打不开这个附件。", "This attachment could not be opened.")); }
+  }).catch(function () { if (win) win.close(); });
+});
+
+/* ---------- messages and saved lists ---------- */
+function p2Msg(cardEl, id, pair, ok) {
+  var p = document.getElementById(id);
+  if (!p) { p = document.createElement("p"); p.id = id; p.className = "small"; p.style.margin = ".6rem 0 0"; cardEl.appendChild(p); }
+  p.style.color = ok ? "" : "var(--red, #b42318)";
+  p2SetText(p, p2T(pair[0], pair[1]));
+}
+function p2Summary(fields, max) {
+  var parts = [];
+  /* notes and names first — they say the most in one line */
+  var keys = Object.keys(fields).sort(function (a, b) {
+    var na = /备注|小结|Note|药名|Medicine name|检查项目|Test|异常|生活管家|家人/.test(a) ? 0 : 1;
+    var nb = /备注|小结|Note|药名|Medicine name|检查项目|Test|异常|生活管家|家人/.test(b) ? 0 : 1;
+    return na - nb;
+  });
+  for (var ki = 0; ki < keys.length; ki++) {
+    var k = keys[ki];
+    if (parts.length >= (max || 4)) break;
+    var v = fields[k] === true ? "✓" : String(fields[k]);
+    var label = k.replace(/[（(].*$/, "").trim();
+    parts.push(p2Esc(label) + "：" + p2Esc(v.length > 40 ? v.slice(0, 40) + "…" : v));
+  }
+  return parts.join(" · ");
+}
+function p2Rows(filter) { return sbEntries.filter(filter); }
+function p2ListHTML(rows, emptyPair) {
+  if (!rows.length) return '<p style="font-size:.92rem">' + p2T(emptyPair[0], emptyPair[1]) + "</p>";
+  return '<ul class="tight" style="font-size:.92rem">' + rows.slice(0, 12).map(function (e) {
+    var pl = e.payload || {};
+    return "<li>" + p2Esc(e.entry_date) + " · " + p2Esc(e.patient_id || pl.patientLabel || p2T("爸爸 (Patient Zero)", "Dad (Patient Zero)"))
+      + (pl.formTitle ? " · <strong>" + p2Esc(pl.formTitle) + "</strong>" : "")
+      + (pl.fields ? " · " + p2Summary(pl.fields) : "")
+      + (pl.text ? " · " + p2Esc(pl.text) : "")
+      + p2FileLink(pl.file) + " · " + p2Esc(e.entered_by_name || "") + "</li>";
+  }).join("") + "</ul>";
+}
+/* One saved-list card placed right after `afterEl`; redrawn only when its rows change. */
+function p2ListCard(afterEl, id, titlePair, rows, emptyPair) {
+  var sig = rows.map(function (e) { return (e.id || "") + (e.created_at || ""); }).join(";");
+  var old = document.getElementById(id);
+  if (old && old.getAttribute("data-sig") === sig) return;
+  if (old) old.remove();
+  var sec = document.createElement("section");
+  sec.className = "card"; sec.id = id; sec.setAttribute("data-sig", sig);
+  sec.innerHTML = "<h3>" + p2T(titlePair[0], titlePair[1]) + "</h3>" + p2ListHTML(rows, emptyPair);
+  if (afterEl && afterEl.parentElement) afterEl.parentElement.insertBefore(sec, afterEl.nextSibling);
+  else document.getElementById("app").appendChild(sec);
+}
+
+/* ---------- the forms wired in phase 2 ---------- */
+var P2_FORMS = [
+  { page: "today", when: function () { return VIEW.todaySub === "evening"; }, btn: "保存打卡", kind: "evening_checkin", who: "zero",
+    list: ["已存进测试数据库的每日打卡（和「患者端 → 每日打卡」是同一份）", "Daily check-ins saved to the test database (same record as Patient app → Daily check-in)"] },
+  { page: "today", btn: "保存当班人与备注", kind: "today_shift", who: "zero", clearAfter: true,
+    list: ["已保存的当班人与备注", "Saved names on duty and day notes"] },
+  { page: "app", when: function () { return VIEW.appSub === "senior"; }, btn: "保存今天的打卡", kind: "evening_checkin", who: "zero",
+    target: /最近的打卡|Recent check-ins/, empty: ["还没有打卡记录。填好上面的，就会显示在这里。", "No check-ins yet — the first one saved appears here."],
+    list: ["最近的打卡（和「今日 → 晚上打卡」是同一份）", "Recent check-ins (same record as Today → Evening check-in)"] },
+  { page: "entry", when: function () { return VIEW.entSub === "form"; }, btn: "保存 Save", kind: "staff_entry", who: "entry",
+    list: ["已存进测试数据库的录入（这位患者）", "Entries saved to the test database (this patient)"], perPatient: true },
+  { page: "entry", when: function () { return VIEW.entSub === "actions"; }, btn: "发送回复", kind: "staff_reply", who: "entry", clearAfter: true,
+    list: ["已发送的回复", "Replies sent"] },
+  { page: "entry", when: function () { return VIEW.entSub === "team"; }, btn: "保存监测记录", kind: "team_form", form: "standing", who: "entry",
+    list: ["已保存的站立进阶监测", "Saved standing-monitoring records"] },
+  { page: "entry", when: function () { return VIEW.entSub === "team"; }, btn: "保存计算", kind: "team_form", form: "nutrition", who: "entry",
+    list: ["已保存的营养计算", "Saved nutrition calculations"] },
+  { page: "entry", when: function () { return VIEW.entSub === "team"; }, btn: "保存检查点", kind: "team_form", form: "week4", who: "entry",
+    list: ["已保存的第 4 周检查点", "Saved Week-4 checkpoints"] },
+  { page: "meds", when: function () { return VIEW.medSub === "list"; }, btn: "加到药单", kind: "med", who: "zero", file: true, clearAfter: true,
+    target: /^\s*药单|^\s*Medication list/, empty: ["还没有录入药物。在下面「加一种药」里录入，就会列在这里。", "No medicines entered yet — add one under Add a medicine and it is listed here."],
+    list: ["药单（已存进测试数据库）", "Medication list (saved to the test database)"] },
+  { page: "meds", when: function () { return VIEW.medSub === "labs"; }, btn: "加到安排", kind: "lab_check", who: "zero", file: true, clearAfter: true,
+    target: /^\s*检查安排|^\s*Lab-check schedule/, empty: ["还没有检查安排。在下面「加一项检查」里录入，就会列在这里。", "No lab checks yet — add one under Add a lab check and it is listed here."],
+    list: ["检查安排（已存进测试数据库）", "Lab-check schedule (saved to the test database)"] }
+];
+/* Muse's three phase-1 buttons: label them "sign in first" while signed out. */
+var P2_MUSE_BTNS = [["app", "保存这一天"], ["catchup", "保存补录"]];
+
+function p2RowsFor(cfg) {
+  return p2Rows(function (e) {
+    if (e.kind !== cfg.kind) return false;
+    if (cfg.form && (!e.payload || e.payload.form !== cfg.form)) return false;
+    if (cfg.perPatient && e.patient_id !== p2Patient(cfg.who)) return false;
+    return true;
+  });
+}
+function p2WireForm(cfg) {
+  var btn = p2FindBtn(cfg.btn);
+  if (!btn) return;
+  var cardEl = p2CardOf(btn);
+  if (!cardEl) return;
+  if (!sbMode) { p2NeedSignIn(btn); return; }
+  p2Clean(btn);
+  p2Enable(cardEl);
+  btn.disabled = false;
+  var msgId = "p2-msg-" + cfg.kind + (cfg.form || "");
+  if (!btn._p2) {
+    btn._p2 = true;
+    btn.addEventListener("click", function () {
+      if (btn._p2Saving) return;
+      var fields = p2Collect(cardEl);
+      var text = "";
+      if (cfg.kind === "staff_reply") { var ta = cardEl.querySelector("textarea"); text = ta ? ta.value.trim() : ""; fields = {}; }
+      var fileInp = cfg.file ? cardEl.querySelector('input[type="file"]') : null;
+      var file = fileInp && fileInp.files && fileInp.files[0] ? fileInp.files[0] : null;
+      if (!text && !Object.keys(fields).length && !file) { p2Msg(cardEl, msgId, ["还什么都没填。", "Nothing has been filled in yet."], false); return; }
+      var d = p2DateFrom(fields);
+      btn._p2Saving = true; btn.disabled = true;
+      p2Msg(cardEl, msgId, ["正在保存…", "Saving…"], true);
+      p2Upload(file, d).then(function (up) {
+        if (up && up.error) { btn._p2Saving = false; btn.disabled = false; p2Msg(cardEl, msgId, up.error, false); return; }
+        var h3 = cardEl.querySelector("h3");
+        var payload = { fields: fields, page: cfg.page, patientRef: p2PatientRef(cfg.who) };
+        if (text) payload.text = text;
+        if (cfg.form) { payload.form = cfg.form; payload.formTitle = h3 ? h3.textContent.split(/[—-]/)[0].trim() : cfg.form; }
+        if (cfg.kind === "staff_entry" || cfg.kind === "staff_reply" || cfg.kind === "team_form") payload.staffRole = VIEW.entryRole;
+        if (up) payload.file = up;
+        return sbInsertEntry(cfg.kind, p2Patient(cfg.who), d, payload).then(function (ok) {
+          btn._p2Saving = false; btn.disabled = false;
+          p2Msg(cardEl, msgId, ok ? ["已保存到测试数据库。", "Saved to the test database."] : ["没有保存成功，请检查网络再试一次。", "Saving did not work — please check the connection and try again."], ok);
+          if (ok) {
+            if (cfg.clearAfter) { var tx = cardEl.querySelectorAll('textarea, input[type="text"], input[type="number"], input[type="file"]'); for (var i = 0; i < tx.length; i++) tx[i].value = ""; }
+            p2Run();
+          }
+        });
+      });
+    });
+  }
+  var rows = p2RowsFor(cfg);
+  if (cfg.target) {
+    /* fill the page's own card for this list instead of adding a second one */
+    var secs = document.querySelectorAll("#app section.card"), target = null;
+    for (var i = 0; i < secs.length; i++) { var t = secs[i].querySelector("h3"); if (t && secs[i] !== cardEl && cfg.target.test(t.textContent)) { target = secs[i]; break; } }
+    if (target) {
+      var sig = "s" + rows.map(function (e) { return (e.id || "") + (e.created_at || ""); }).join(";");
+      if (target.getAttribute("data-sig") !== sig) {
+        target.setAttribute("data-sig", sig);
+        var h = target.querySelector("h3");
+        target.innerHTML = (h ? h.outerHTML : "") + p2ListHTML(rows, cfg.empty);
+      }
+      return;
+    }
+  }
+  p2ListCard(cardEl, "p2-list-" + cfg.kind + (cfg.form || ""), cfg.list, rows, ["还没有保存的记录。", "Nothing saved yet."]);
+}
+
+/* Staff entry → Recent entries: everything the team saved for this patient. */
+function p2StaffRecent() {
+  if (VIEW.entSub !== "recent") return;
+  var secs = document.querySelectorAll("#app section.card"), target = null;
+  for (var i = 0; i < secs.length; i++) { var t = secs[i].querySelector("h3"); if (t && /最近录入|Recent entries/.test(t.textContent)) { target = secs[i]; break; } }
+  if (!target) return;
+  var pid = p2Patient("entry");
+  var rows = p2Rows(function (e) {
+    return (e.kind === "staff_entry" || e.kind === "staff_reply" || e.kind === "team_form" || (e.kind === "catchup" && e.payload && e.payload.area === "entry")) && e.patient_id === pid;
+  });
+  var sig = pid + rows.map(function (e) { return (e.id || "") + e.created_at; }).join(";");
+  if (target.getAttribute("data-sig") === sig) return;
+  target.setAttribute("data-sig", sig);
+  var h = target.querySelector("h3");
+  target.innerHTML = (h ? h.outerHTML : "") + p2ListHTML(rows, ["这位患者还没有保存的录入。在「录入表单」或「团队表单」保存后会显示在这里。", "No entries saved for this patient yet — saves from the Entry form or Team forms appear here."]);
+}
+
+/* Medications & Labs → Daily ticks, generated from the saved medicine list. */
+var p2DoseDate = null;
+function p2Meds() {
+  var seen = {}, out = [];
+  p2Rows(function (e) { return e.kind === "med"; }).forEach(function (e) {
+    var f = (e.payload && e.payload.fields) || {}, name = "";
+    for (var k in f) if (/药名|Medicine name/.test(k)) { name = f[k]; break; }
+    if (!name || seen[name]) return; /* newest entry for each medicine wins */
+    seen[name] = true;
+    var active = false;
+    for (var k2 in f) if (/正在吃|Active/.test(k2)) active = f[k2] === true;
+    if (active) out.push({ name: name, f: f });
+  });
+  return out;
+}
+function p2Field(f, re) { for (var k in f) if (re.test(k)) return f[k]; return ""; }
+function p2DoseTicks() {
+  if (VIEW.medSub !== "daily") return;
+  var secs = document.querySelectorAll("#app section.card"), target = null;
+  for (var i = 0; i < secs.length; i++) { var t = secs[i].querySelector("h3"); if (t && /每天吃药打勾|Daily medication ticks/.test(t.textContent)) { target = secs[i]; break; } }
+  if (!target) return;
+  if (!sbMode) return;
+  var d = p2DoseDate || sbTodayStr();
+  var meds = p2Meds();
+  var ticks = p2Rows(function (e) { return e.kind === "dose_tick" && e.entry_date === d; });
+  var sig = d + "|" + meds.map(function (m) { return m.name; }).join(",") + "|" + ticks.map(function (e) { return (e.id || "") + e.created_at; }).join(";");
+  if (target.getAttribute("data-sig") === sig) return;
+  target.setAttribute("data-sig", sig);
+  var h = target.querySelector("h3");
+  var html = (h ? h.outerHTML : "") + '<label class="fl" style="max-width:14rem">日期 Date<input class="inp" type="date" id="p2-dose-date" value="' + p2Esc(d) + '"></label>';
+  if (!meds.length) {
+    html += '<p style="font-size:.92rem;margin:.7rem 0 0">' + p2T("药单还是空的 — 先在「用药清单」里加药（勾上「正在吃」），这里就会每种药一行。", "The list is empty — add a medicine on the Medication list sub-tab (with Active ticked) and each one gets a row here.") + "</p>";
+  } else {
+    html += '<div class="tblwrap" style="margin-top:.7rem"><table class="stack"><thead><tr><th>' + p2T("药", "Medicine") + "</th><th>" + p2T("剂量 · 时间", "Dose · time") + "</th><th>" + p2T("今天", "This day") + "</th><th></th></tr></thead><tbody>";
+    meds.forEach(function (m, ix) {
+      var mine = ticks.filter(function (e) { return e.payload && e.payload.med === m.name; });
+      var last = mine[0];
+      var state = last ? (last.payload.status === "taken"
+        ? "✓ " + p2T("吃了", "Taken")
+        : "✗ " + p2T("漏了", "Missed") + (last.payload.reason ? "（" + p2Esc(last.payload.reason) + "）" : "")) + " · " + p2Esc(last.entered_by_name || "") : p2T("还没打勾", "Not ticked yet");
+      html += "<tr><td data-l=\"药\"><strong>" + p2Esc(m.name) + "</strong></td><td data-l=\"剂量\">" + p2Esc([p2Field(m.f, /剂量|Dose/), p2Field(m.f, /时间|Time of day/)].filter(Boolean).join(" · ")) + "</td><td data-l=\"今天\">" + state + "</td>"
+        + '<td data-l=""><button type="button" class="btn" data-p2dose="taken" data-ix="' + ix + '">' + p2T("吃了 Taken ✓", "Taken ✓") + '</button> <input class="inp" type="text" id="p2-reason-' + ix + '" placeholder="' + p2T("漏了写原因", "Reason if missed") + '" style="width:9rem"> <button type="button" class="btn-ghost" data-p2dose="missed" data-ix="' + ix + '">' + p2T("漏了 Missed", "Missed") + "</button></td></tr>";
+    });
+    html += "</tbody></table></div>";
+  }
+  html += '<p class="small" id="p2-dose-msg" style="margin:.5rem 0 0">' + p2T("每次打勾都记下是谁打的；改药、停药都是医生的决定。", "Every tick records who made it; changing or stopping a medicine is always the doctor's decision.") + "</p>";
+  target.innerHTML = html;
+  var di = document.getElementById("p2-dose-date");
+  if (di) di.addEventListener("change", function () { p2DoseDate = di.value || null; p2Run(); });
+  var bs = target.querySelectorAll("[data-p2dose]");
+  for (var b = 0; b < bs.length; b++) bs[b].addEventListener("click", function () {
+    var m = meds[Number(this.getAttribute("data-ix"))], st = this.getAttribute("data-p2dose");
+    var rin = document.getElementById("p2-reason-" + this.getAttribute("data-ix"));
+    var reason = rin ? rin.value.trim() : "";
+    var msg = document.getElementById("p2-dose-msg");
+    if (st === "missed" && !reason) { if (msg) msg.textContent = p2T("漏了要写原因。", "Please give a reason for a missed dose."); return; }
+    this.disabled = true;
+    sbInsertEntry("dose_tick", null, d, { med: m.name, status: st, reason: st === "missed" ? reason : "", patientRef: "patient-zero" }).then(function (ok) {
+      if (!ok && msg) msg.textContent = p2T("没有保存成功，请再试一次。", "Saving did not work — please try again.");
+      p2Run();
+    });
+  });
+}
+
+/* Catch-up entries: Muse's phase-1 version, plus a real file upload. Replaces sbEnhanceCatchup. */
+sbEnhanceCatchup = function () {
+  var btn = p2FindBtn("保存补录");
+  if (btn) {
+    var cardEl = p2CardOf(btn);
+    if (cardEl) {
+      p2Clean(btn);
+      p2Enable(cardEl);
+      btn.disabled = false;
+      if (!btn._sbBound) {
+        btn._sbBound = true;
+        btn.addEventListener("click", function () {
+          if (btn._p2Saving) return;
+          var sels = cardEl.querySelectorAll("select");
+          var dateInp = cardEl.querySelector('input[type="date"]');
+          var noteInp = cardEl.querySelector('input[type="text"]');
+          var fileInp = cardEl.querySelector('input[type="file"]');
+          var file = fileInp && fileInp.files && fileInp.files[0] ? fileInp.files[0] : null;
+          var patSel = sels[0], typeSel = sels[1], areaSel = sels[2];
+          var patLabel = patSel && patSel.options[patSel.selectedIndex] ? patSel.options[patSel.selectedIndex].textContent : "";
+          var pid = /^P\d{3}$/.test(patLabel) ? patLabel : null;
+          var typeKey = (typeof CATCHUP_TYPES !== "undefined" && typeSel && CATCHUP_TYPES[typeSel.selectedIndex]) ? CATCHUP_TYPES[typeSel.selectedIndex][0] : "other";
+          var areaKey = (typeof CATCHUP_AREAS !== "undefined" && areaSel && CATCHUP_AREAS[areaSel.selectedIndex]) ? CATCHUP_AREAS[areaSel.selectedIndex][0] : "record";
+          var d = dateInp && dateInp.value ? dateInp.value : sbTodayStr();
+          btn._p2Saving = true; btn.disabled = true;
+          p2Msg(cardEl, "sb-catchup-msg", ["正在保存…", "Saving…"], true);
+          p2Upload(file, d).then(function (up) {
+            if (up && up.error) { btn._p2Saving = false; btn.disabled = false; p2Msg(cardEl, "sb-catchup-msg", up.error, false); return; }
+            var payload = {
+              type: typeKey,
+              typeLabel: typeSel && typeSel.options[typeSel.selectedIndex] ? typeSel.options[typeSel.selectedIndex].textContent : "",
+              area: areaKey, note: noteInp ? noteInp.value : "", patientLabel: patLabel,
+              fileAttached: !!up
+            };
+            if (up) payload.file = up;
+            return sbInsertEntry("catchup", pid, d, payload).then(function (ok) {
+              btn._p2Saving = false; btn.disabled = false;
+              p2Msg(cardEl, "sb-catchup-msg", ok ? ["已保存到测试数据库，并显示在下面「最近的补录」里。", "Saved to the test database — it is listed under Recent catch-up entries below."] : ["没有保存成功，请检查网络再试一次。", "Saving did not work — please check the connection and try again."], ok);
+              if (ok) { if (fileInp) fileInp.value = ""; if (noteInp) noteInp.value = ""; p2Run(); }
+            });
+          });
+        });
+      }
+    }
+  }
+  /* Recent catch-up entries, now with the attachment link */
+  var mine = sbEntries.filter(function (e) { return e.kind === "catchup"; });
+  if (!mine.length) return;
+  var secs = document.querySelectorAll("#app section.card"), target = null;
+  for (var i = 0; i < secs.length; i++) { var h3 = secs[i].querySelector("h3"); if (h3 && /最近的补录|Recent catch-up/.test(h3.textContent)) { target = secs[i]; break; } }
+  if (!target) return;
+  var sig = mine.map(function (e) { return (e.id || "") + (e.created_at || ""); }).join(";");
+  if (target.getAttribute("data-sig") === sig) return;
+  target.setAttribute("data-sig", sig);
+  var hh = target.querySelector("h3");
+  target.innerHTML = (hh ? hh.outerHTML : "") + '<ul class="tight" style="font-size:.92rem">' + mine.slice(0, 12).map(function (e) {
+    var pl = e.payload || {};
+    return "<li>" + p2Esc(e.entry_date) + " · " + p2Esc(pl.patientLabel || e.patient_id || "—") + " · " + p2Esc(pl.typeLabel || pl.type || "")
+      + (pl.note ? " · " + p2Esc(pl.note) : "") + p2FileLink(pl.file) + " · " + p2Esc(e.entered_by_name || "") + "</li>";
+  }).join("") + "</ul>";
+};
+
+
+/* Fix for a phase-1 loop (found 2026-12-03): Muse's sbEnhanceToday rewrote the
+   "Done n / 25" counter on every pass even when the number was unchanged; each
+   write is a DOM change, which re-ran the enhancer ~33 times a second while
+   signed in on Today. Same function, except the counter is written only when
+   it changes. */
+sbEnhanceToday = (function (orig) {
+  return function () {
+    var proto = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+    var strongs = document.querySelectorAll("#app strong");
+    var guarded = [];
+    for (var i = 0; i < strongs.length; i++) {
+      (function (el) {
+        Object.defineProperty(el, "textContent", {
+          configurable: true,
+          get: function () { return proto.get.call(el); },
+          set: function (v) { if (proto.get.call(el) !== v) proto.set.call(el, v); }
+        });
+        guarded.push(el);
+      })(strongs[i]);
+    }
+    try { return orig.apply(this, arguments); }
+    finally { guarded.forEach(function (el) { delete el.textContent; }); }
+  };
+})(sbEnhanceToday);
+
+/* The page-level note that replaced "只读副本" (overrides the reference copy's viewOnlyNote). */
+viewOnlyNote = function () {
+  if (sbMode) return '<p class="small" style="margin:0 0 .6rem">' + p2T("测试版 · 只填示例数据 — 不填真实患者或家人的信息（真实数据只放在中国境内的正式系统）。",
+    "Test version · sample data only — never real patient or family information (real data lives only in the production system in China).") + "</p>";
+  return '<div class="note">' + p2T("<strong>测试版：</strong>在页面上方登录后，这一页的表单可以填写、保存到共享的测试数据库。只填示例数据，不填真实患者信息。",
+    "<strong>Test version:</strong> sign in at the top of the page and this page's forms can be filled in and saved to the shared test database. Sample data only — never real patient information.") + "</div>";
+};
+
+/* ---------- run after every render ---------- */
+function p2Run() {
+  if (p2Busy) return;
+  p2Busy = true;
+  try {
+    var page = p2Hash();
+    P2_FORMS.forEach(function (cfg) {
+      if (cfg.page !== page) return;
+      if (cfg.when && !cfg.when()) return;
+      p2WireForm(cfg);
+    });
+    if (!sbMode) P2_MUSE_BTNS.forEach(function (b) { if (b[0] === page) p2NeedSignIn(p2FindBtn(b[1])); });
+    else P2_MUSE_BTNS.forEach(function (b) { if (b[0] === page) p2Clean(p2FindBtn(b[1])); });
+    if (sbMode && page === "entry") p2StaffRecent();
+    if (page === "meds") p2DoseTicks();
+  } catch (e) { /* a wiring hiccup must never break the page */ }
+  p2Busy = false;
+}
+var p2MuseEnhance = sbEnhance;
+sbEnhance = function () {
+  if (sbMode) p2MuseEnhance();
+  p2Run();
+};
+setTimeout(p2Run, 0);
 
 </script>
 </body>
