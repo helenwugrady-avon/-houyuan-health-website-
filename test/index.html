@@ -672,40 +672,42 @@ var ROLES=[
  ["clerk","档案录入员","Records clerk","患者档案与患者管理的录入页、用药与化验、补录中心 Patient Record and Patient Management entry pages, Medications & Labs, Catch-up entries"],
  ["manager","健康管理师","Health manager","团队录入（周追踪/随访）、患者管理、家属端查看 — MDT 召集人 Staff entry (weekly tracking & follow-up), Patient Management, Family Portal view — the MDT convener"],
  ["dietitian","营养师","Dietitian","营养记录、患者档案（查看）Nutrition records, Patient Record (view)"],
- ["exercise","运动康复师","Rehab therapist","运动记录、患者档案（查看）；第 4 周检查点由康复师判定 Exercise records, Patient Record (view); the Week-4 checkpoint is the rehab therapist's call"],
+ ["exercise","运动康复师／运动指导师","Rehab therapist / Exercise trainer","运动记录、患者档案（查看）；第 4 周检查点由康复师判定 Exercise records, Patient Record (view); the Week-4 checkpoint is the rehab therapist's call"],
  ["counselor","心理咨询师","Psychologist","睡眠与动脑记录、患者档案（查看）Sleep and brain-training records, Patient Record (view)"],
- ["aide","生活管家","Care butler","今日打卡与四类记录（运动/营养/睡眠/动脑）；不看价格、不能导出、不上传文件 Today check-in and the four record types (exercise / nutrition / sleep / brain); no pricing, no export, no file uploads"],
+ ["nurse","护士","Nurse","所负责客户的档案、预警、用药与化验、今日清单；AI 随访草稿审批人之一（与健康管理师、医师同列） Assigned clients' files, warnings, Medications & Labs and the Today list; an AI follow-up draft approver (with the care manager and physician)"],
+ ["navigator","生活管家","Lifestyle navigator","今日清单与四类记录（运动/营养/睡眠/动脑）、患者端查看；不看价格、不能导出 Today's checklist and the four record types (exercise / nutrition / sleep / brain), patient-app view; no pricing, no export"],
+ ["aide","护工","Care aide","今日清单与照护计划；只打勾确认，不上传文件；不看价格、不能导出、看不到临床明细 Today's checklist and the care plan; ticks only — no file uploads; no pricing, no export, no clinical detail"],
  ["physician","合作会诊医师","Consulting physician","医师会诊、被邀请会诊患者的档案（查看）、预警复核、处方 Physician consultation, records of patients they are consulted on (view), red-alert review, prescriptions"],
  ["family","家人","Family","所照顾患者的完整情况（家人门户）The complete picture of the patient they look after (Family Portal)"],
  ["patient","患者","Patient","自己的记录 Own record"]
 ];
 function roleInfo(){for(var i=0;i<ROLES.length;i++)if(ROLES[i][0]===VIEW.role)return ROLES[i];return ROLES[0];}
-function canClinical(){return VIEW.role!=="sales"&&VIEW.role!=="aide";}
+function canClinical(){return VIEW.role!=="sales"&&VIEW.role!=="aide"&&VIEW.role!=="navigator";}
 function isPlaceholder(){return false;}
 var TABS=[["home","我的首页","My home"],["alerts","预警中心","Alerts"],["journey","客户旅程","Client journey"],["consult","医师会诊","Physician consultation"],["today","今日","Today"],["dashboard","运营看板","Dashboard"],["patients","患者列表","Patients"],["record","患者档案","Record"],["exercise","运动与认知","Exercise & Brain"],["meds","用药与化验","Medications & Labs"],["entry","团队录入","Staff entry"],["catchup","补录中心","Catch-up entries"],["app","患者端","Patient app"],["public","成果公示","Public outcomes"],["data","数据结构","Data model"],["safety","安全与合规","Safety & Compliance"],["progress","工作进展","Work Progress"],["helper","智能助手","Helper"],["resources","资源","Resources"]];
 /* Which pages each post opens (same table as the live prototype): each view
    opens only its own pages — Sales sees the Dashboard only, and Work
    Progress is the platform lead's alone. */
 var TAB_ACCESS={
- alerts:["lead","manager","physician"],
+ alerts:["lead","manager","nurse","physician"],
  journey:["lead","clerk","manager"],
  consult:["lead","clerk","manager","physician"],
- home:["lead","sales","clerk","manager","dietitian","exercise","counselor","aide","family","patient","physician"],
- today:["lead","manager","aide","family","patient"],
+ home:["lead","sales","clerk","manager","dietitian","exercise","counselor","nurse","navigator","aide","family","patient","physician"],
+ today:["lead","manager","nurse","navigator","aide","family","patient"],
  dashboard:["lead","sales","manager","family"],
- patients:["lead","clerk","manager","family"],
- record:["physician","lead","clerk","manager","dietitian","exercise","counselor","family","patient"],
- exercise:["lead","manager","dietitian","exercise","counselor","aide","family","patient"],
- meds:["physician","lead","clerk","manager","dietitian","exercise","counselor","aide","family","patient"],
+ patients:["lead","clerk","manager","nurse","family"],
+ record:["physician","lead","clerk","manager","nurse","dietitian","exercise","counselor","family","patient"],
+ exercise:["lead","manager","dietitian","exercise","counselor","navigator","aide","family","patient"],
+ meds:["physician","lead","clerk","manager","nurse","dietitian","exercise","counselor","aide","family","patient"],
  entry:["lead","manager"],
- catchup:["lead","clerk","manager","dietitian","exercise","counselor","aide","family","patient"],
- app:["lead","manager","family","patient"],
+ catchup:["lead","clerk","manager","dietitian","exercise","counselor","nurse","navigator","aide","family","patient"],
+ app:["lead","manager","navigator","family","patient"],
  public:["lead","manager","dietitian","exercise","counselor","family","patient"],
  data:["lead","clerk","manager"],
- safety:["physician","lead","clerk","manager","dietitian","exercise","counselor","aide","family","patient"],
+ safety:["physician","lead","clerk","manager","dietitian","exercise","counselor","nurse","navigator","aide","family","patient"],
  progress:["lead"],
- helper:["physician","lead","clerk","manager","dietitian","exercise","counselor","aide","family","patient"],
- resources:["physician","lead","clerk","manager","dietitian","exercise","counselor","aide","family","patient"]
+ helper:["physician","lead","clerk","manager","dietitian","exercise","counselor","nurse","navigator","aide","family","patient"],
+ resources:["physician","lead","clerk","manager","dietitian","exercise","counselor","nurse","navigator","aide","family","patient"]
 };
 function visibleTabs(){return TABS.filter(function(t){return (TAB_ACCESS[t[0]]||[]).indexOf(VIEW.role)>=0;});}
 /* The six pillars of lifestyle medicine — one shared list, same order and same pictures everywhere the pillars appear (header, patient app, screener, resources). */
@@ -770,7 +772,9 @@ var LEAD_TASKS=[[1,"","判红处置 Red status","看首页红名单，当日通�
 var SALES_TASKS=[[1,"","接待签单 Sign-up","接待讲解服务包、签约（价格只用纸质价目，不口头自定价）Present the service packages and sign (prices from the paper list only — never quote your own)",""],[1,"","资料收集 Collect documents","签单当天发《资料收集清单》：体检报告、用药清单、生活方式问卷、知情同意 On signing day, send the document checklist: health-check report, medication list, lifestyle questionnaire, informed consent",""],[2,"","移交建档 Hand over","资料收齐后移交档案录入员；收不齐＝未移交，MDT 不启动 Hand the complete set to the records clerk; an incomplete set is not handed over and the MDT does not start",""],[3,"","预期管理 Expectations","不出任何健康结论与承诺，不碰方案与指标解读 No health conclusions or promises; never touch plans or measure interpretation",""]];
 var CLERK_TASKS=[[1,"","录入建档 File & enter","资料到齐当日完成建档录入（签单后 2 个工作日内）Enter and file on the day the documents arrive (within 2 working days of signing)",""],[1,"",["字段核对","Check fields"],["逐项核对 12 项关键指标（体重 / 血压 / 糖化等）；缺项标「待补」退回销售，绝不估填","Check the 12 key measures field by field (weight / BP / HbA1c…); mark gaps 待补 and return them to Sales — never estimate a value"],""],[2,"","报告转录 Transcribe reports","化验报告、医师书面会诊意见转录归档（文件在「补录中心」上传）Transcribe and file lab reports and the physician's written opinions (files are uploaded under Catch-up entries)",""],[3,"","档案维护 Upkeep","档案日常维护与字段勘误（勘误留痕备注）Routine file upkeep and field corrections (corrections leave a note)",""]];
 var MANAGER_TASKS=[[1,"","判红复评 Red review","看板出现红灯：48 小时内初判并组织 MDT 复评 A red status on the board: first review and an MDT re-assessment within 48 hours",""],[1,"","周追踪 Weekly tracking","每周五在「团队录入 → 团队表单」录周追踪，周小结自动生成 Every Friday, enter the weekly tracking under Staff entry → Team forms; the weekly summary is generated from it",""],[2,"","随访 Follow-up","跟进到期的化验和未完成的随访 Follow up due lab checks and open follow-ups",""],[2,"","周报 Weekly report","周六前用家属端周小结向家人同步（只讲数，不讲疗效）Before Saturday, update the family with the weekly summary (numbers only, no outcome promises)",""]];
-var AIDE_TASKS=[[1,"","照护清单 Care checklist","完成「今日」清单里生活管家负责的项目，当场勾，不攒到下班补勾 Complete the care-butler items on today's checklist, ticking each as it is done — not in a batch at the end of the day",""],[1,"","喂药打勾 Dose ticks","喂药后在「用药与化验」里打勾（生活管家只打勾，不上传文件）Tick off each dose under Medications & Labs after giving it (the care butler ticks only — no file uploads)",""],[2,"","训练前检查 Pre-training check","训练前量血压、脉搏、血氧，超标不练 Take BP, pulse and SpO2 before training; skip if over the limits",""],[2,"","四类记录 Four records","运动 / 营养 / 睡眠 / 动脑四类记录下班前录完；漏了次日晨补并备注 Finish the four record types (exercise / nutrition / sleep / brain) before the shift ends; make up a miss next morning with a note",""]];
+var AIDE_TASKS=[[1,"","照护清单 Care checklist","完成「今日」清单里护工负责的项目，当场勾，不攒到下班补勾 Complete the care-aide items on today's checklist, ticking each as it is done — not in a batch at the end of the day",""],[1,"","喂药打勾 Dose ticks","喂药后在「用药与化验」里打勾（护工只打勾，不上传文件）Tick off each dose under Medications & Labs after giving it (the care aide ticks only — no file uploads)",""],[2,"","训练前检查 Pre-training check","训练前量血压、脉搏、血氧，超标不练 Take BP, pulse and SpO2 before training; skip if over the limits",""],[2,"","异常上报 Report problems","发现异常情况（身体不适、跌倒、拒食等）马上报健康管理师 Report anything unusual (discomfort, a fall, refusing food) to the care manager at once",""]];
+var NURSE_TASKS=[[1,"","体征复核 Vitals review","复核所负责客户的血压、血糖、血氧等监测数值 Review BP, glucose and SpO2 readings for assigned clients",""],[1,"","用药核对 Medication check","照处方核对药单，跟进漏服 Check the medication list against the prescription; follow up missed doses",""],[2,"","判红初筛 Red screening","判红先初筛，需要时转医师 First screening of red statuses; escalate to the physician when needed",""],[2,"","随访草稿审批 AI drafts","审批 AI 随访草稿（与健康管理师、医师同列）Approve AI follow-up drafts (with the care manager and physician)",""]];
+var NAVIGATOR_TASKS=[[1,"","四类记录跟进 Four records","引导客户完成运动 / 营养 / 睡眠 / 动脑四类记录，漏打卡先联系 Guide the four record types (exercise / nutrition / sleep / brain); contact clients who missed a check-in first",""],[2,"","每周督导 Weekly supervision","居家客户每周一次督导（电话或上门）One weekly supervision contact for home clients (call or visit)",""],[2,"","带练 Lead exercise","带练运动动作（运动康复师／运动指导师培训，每季度复训）Lead exercise movements (trained by the rehab therapist / exercise trainer, quarterly refreshers)",""],[3,"","异常上报 Report problems","发现异常马上报健康管理师 Report anything unusual to the care manager at once",""]];
 var FAMILY_TASKS=[[1,"","家人观察 Family observation","查看所照顾患者今天的清单完成情况 Check your patient\'s checklist for today",""],[2,"","上传 Upload","有新的处方或化验报告时上传（照片 / PDF / Excel）Upload any new prescription or lab report (photo / PDF / Excel)",""],[2,"","夜间照护 Night care","夜间巡查与晨间护理（见「今日」的家人视图）Night checks and morning care (see the Family view in Today)",""]];
 var PATIENT_TASKS=[[1,"","每日记录 Daily log","填写「记录我的一天」Fill in Log my day",""],[3,"","目标 Goals","看一眼本周目标进度 Check this week\'s goal progress",""]];
 function roleTasks(roleKey){
@@ -780,6 +784,8 @@ function roleTasks(roleKey){
  if(roleKey==="clerk")return CLERK_TASKS;
  if(roleKey==="manager")return MANAGER_TASKS;
  if(roleKey==="aide")return AIDE_TASKS;
+ if(roleKey==="nurse")return NURSE_TASKS;
+ if(roleKey==="navigator")return NAVIGATOR_TASKS;
  if(roleKey==="family")return FAMILY_TASKS;
  if(roleKey==="patient")return PATIENT_TASKS;
  if(roleKey==="dietitian")return[[1,"P001","饮食点评 Food review","加餐照片待点评（主食 95%）Snack photo waiting for review","2026-11-23"],[2,"P009","饮食点评 Food review","一张饮食照片待点评 One food photo waiting for review","2026-11-23"],[2,"P003","营养复查 Nutrition check","复查饮食记录与主食量 Review food log and staple portions","2026-11-24"],[3,"P006","目标 Goals","减重目标：主食减量进度 Weight-loss goal: staple reduction","2026-11-25"]];
@@ -793,17 +799,19 @@ var ROLE_DUTIES={
  lead:[["方案终审签发（查合规红线：不承诺疗效、无诊疗用语）","Final review and sign-off of plans (compliance red lines: no outcome promises, no treatment language)"],["导出、价格与套餐、成果公示口径 — 唯一审批人","Sole approver for exports, pricing and what public outcomes may say"],["判红处置监督（48 小时时效）与操作留痕抽查","Supervise red-status handling (48-hour clock) and spot-check the audit trail"],["数据备份与账号管理","Data backup and account management"]],
  sales:[["接待讲解、签单、收费衔接（价格只用纸质价目）","Present, sign and hand over payment (prices from the paper list only)"],["签单当天发《资料收集清单》，3 个工作日内收齐（体检报告 / 用药清单 / 问卷 / 知情同意）","Send the document checklist on signing day and collect it within 3 working days (health-check report / medication list / questionnaire / consent)"],["客户预期管理 — 不出健康结论、不承诺疗效","Manage expectations — no health conclusions, no outcome promises"],["每 90 天凭阶段报告谈续期（不设结束时间）","Every 90 days, discuss renewal from the cycle report (no end date)"]],
  clerk:[["资料到齐当日建档录入（签单后 2 个工作日内）","Enter and file on the day documents arrive (within 2 working days of signing)"],["逐项核对 12 项关键指标；缺项标「待补」退回销售 — 绝不估填","Check the 12 key measures field by field; mark gaps 待补 and return them to Sales — never estimate"],["化验报告、医师书面会诊意见转录归档","Transcribe and file lab reports and the physician's written opinions"],["档案日常维护与字段勘误（勘误留痕）","Routine file upkeep and corrections (each correction leaves a trace)"]],
- manager:[["MDT 召集人：建档后召集首评，汇总各师板块成总方案","MDT convener: call the first review after filing and assemble the overall plan"],["每周五周追踪录入，生成周小结","Enter the weekly tracking every Friday; the weekly summary is generated from it"],["判红 48 小时内初判并组织复评；每 90 天阶段报告起草","First review of a red status within 48 hours and convene the re-assessment; draft the 90-day cycle report"],["兼家属联络人；督导生活管家的执行质量","Act as family contact; supervise the care butler's work"]],
+ manager:[["MDT 召集人：建档后召集首评，汇总各师板块成总方案","MDT convener: call the first review after filing and assemble the overall plan"],["每周五周追踪录入，生成周小结","Enter the weekly tracking every Friday; the weekly summary is generated from it"],["判红 48 小时内初判并组织复评；每 90 天阶段报告起草","First review of a red status within 48 hours and convene the re-assessment; draft the 90-day cycle report"],["兼家属联络人；督导生活管家与护工的执行质量","Act as family contact; supervise the lifestyle navigator's and care aide's work"]],
  dietitian:[["营养评估与方案：7 天食谱、蛋白饮搭配","Nutrition assessment and plan: 7-day menu, protein-drink pairing"],["营养计算器结果解读，落到食谱","Interpret the nutrition calculation and land it in the menu"],["按复测结果调整方案；家属侧饮食口径把关","Adjust the plan after re-tests; own the family's food guidance wording"]],
- exercise:[["运动处方：坐位 A/B 组、站立进阶，强度判定","Exercise prescription: seated A/B groups, standing progression, intensity calls"],["第 4 周站立进阶检查点 — 过了才进下一阶段","The Week-4 standing checkpoint — the next stage starts only when passed"],["训练前血压 ≥150/95 停练规则的执行监督","Supervise the pre-training BP ≥150/95 stop rule"],["培训生活管家带练动作（每季度复训）","Train the care butler in leading exercises (quarterly refreshers)"]],
+ exercise:[["运动处方：坐位 A/B 组、站立进阶，强度判定","Exercise prescription: seated A/B groups, standing progression, intensity calls"],["第 4 周站立进阶检查点 — 过了才进下一阶段","The Week-4 standing checkpoint — the next stage starts only when passed"],["训练前血压 ≥150/95 停练规则的执行监督","Supervise the pre-training BP ≥150/95 stop rule"],["培训生活管家带练动作（每季度复训）","Train the lifestyle navigator in leading exercises (quarterly refreshers)"]],
  counselor:[["睡眠与情绪方案、睡眠常规、动脑训练内容设计","Sleep and emotion plan, sleep routine, brain-training content design"],["PHQ-9 / GAD-7 高分跟进计划与量表复测解读","Follow-up plans for high PHQ-9 / GAD-7 scores; interpret re-test scales"],["PHQ-9 ≥20 的客户 24 小时内出具转介医师意见","For PHQ-9 ≥20, issue a physician-referral opinion within 24 hours"]],
- aide:[["每日打卡清单逐项执行、当场勾选（不攒到下班补勾）","Work the daily check-in list item by item, ticking as done (never in a batch at shift end)"],["训练前测血压脉搏，≥150/95 停训并即报","Measure BP and pulse before training; stop and report at once at ≥150/95"],["运动 / 营养 / 睡眠 / 动脑四类记录当日录入；异常即时报","Enter the four record types the same day; report anything unusual at once"],["居家客户每周一次督导（电话或上门）","One weekly supervision contact for home clients (call or visit)"]],
+ nurse:[["体征与居家监测数值复核（血压、血糖、血氧等）","Review vitals and home-monitoring values (BP, glucose, SpO2)"],["用药核对：照处方核对药单，漏服跟进","Check the medication list against the prescription; follow up missed doses"],["判红初筛，需要时转医师","First screening of red statuses; escalate to the physician when needed"],["指导、督导护工的照护操作","Guide and supervise the care aide's care work"],["AI 随访草稿审批（与健康管理师、医师同列）","Approve AI follow-up drafts (with the care manager and physician)"]],
+ navigator:[["引导客户每天把四类记录做下去（运动 / 营养 / 睡眠 / 动脑），当日跟进","Guide clients to keep up the four daily record types (exercise / nutrition / sleep / brain) and follow up the same day"],["居家客户每周一次督导（电话或上门）","One weekly supervision contact for home clients (call or visit)"],["漏打卡、「安静下来」的客户先联系；异常即报健康管理师","Contact clients who missed check-ins or went quiet first; report anything unusual to the care manager at once"],["带练运动动作（由运动康复师／运动指导师培训，每季度复训）","Lead exercise movements (trained by the rehab therapist / exercise trainer, quarterly refreshers)"]],
+ aide:[["每日打卡清单逐项执行、当场勾选（不攒到下班补勾）","Work the daily check-in list item by item, ticking as done (never in a batch at shift end)"],["喂药后打勾确认","Tick each dose after giving it"],["训练前测血压脉搏，≥150/95 停训并即报","Measure BP and pulse before training; stop and report at once at ≥150/95"],["异常情况即时上报","Report anything unusual at once"]],
  family:[["夜间巡查与晨间护理（见「今日」的家人视图）","Night checks and morning care (see the Family view in Today)"],["上传处方与化验报告；漏了去「补录中心」补","Upload prescriptions and lab reports; file anything missed under Catch-up entries"],["记录家人观察，写进每日小结","Record family observations in the daily note"]],
  patient:[["按方案完成每日打卡与「记录我的一天」","Follow the plan: daily check-ins and Log my day"],["每周看一次周小结，有问题随时留言","Read the weekly summary; message any time with questions"]]
 };
 /* Which roles are on Patient Zero's team (the org chart's structure);
    P001–P014 start with none chosen, exactly as in the live prototype. */
-var PZ_TEAM_ROLES=["family","manager","dietitian","exercise","counselor","aide","physician"];
+var PZ_TEAM_ROLES=["family","manager","nurse","dietitian","exercise","counselor","navigator","aide","physician"];
 function servedPatients(roleKey){
  var out=[];
  function add(pid){if(out.indexOf(pid)<0)out.push(pid);}
@@ -1085,7 +1093,7 @@ function renderEntry(){
    file, and it is filed under its service/area — the same single record
    then shows in its proper place (Medications & Labs, Exercise & Brain,
    Today, Record, Staff entry). Family and care-team roles upload; the
-   care butler and the patient view only. In this review-only copy the
+   care aide and the patient view only. In this review-only copy the
    whole page is visible and readable, but every control is disabled —
    nothing can be uploaded or saved. */
 var CATCHUP_TYPES=[
@@ -1103,7 +1111,7 @@ var CATCHUP_UPLOAD_ROLES=["lead","clerk","manager","dietitian","exercise","couns
 function renderCatchup(){
  var canUpload=CATCHUP_UPLOAD_ROLES.indexOf(VIEW.role)>=0;
  var h='<h2 class="page">'+T("补录中心","Catch-up entries")+"</h2>";
- h+=dis("catchupintro",'<div class="dismiss-pad" style="font-size:.92rem"><p style="margin:.2rem 0">'+T("漏录了、或者文件晚到了，来这一页补 — 不用再去各个页面里找入口。选患者、选这是什么、选它属于哪一天（可以选过去的日期），传上文件，它就会归到对应的服务页面里，在那边也能看到。","Missed an entry, or a file arrived late? File it here instead of hunting through the tabs. Pick the patient, what it is, and the date it belongs to (a past date is fine), upload the file, and it is filed under its service page — where it shows up as well.")+'</p><p style="margin:.2rem 0">'+T("只有一条记录，两个入口：在这里补的，在它自己的页面里是同一条，不会变成两份。生活管家的漏录按规矩次日早晨在记录页里补并备注，所以这一页生活管家只看、不上传；医师的书面会诊意见由档案录入员在这里上传归档。","One record, two doors: what you file here is the same single entry on its own page, never a duplicate. The care butler's missed records are made up the next morning in the record pages, with a note — so on this page the care butler views only and does not upload. The consulting physician's written opinions are uploaded and filed here by the records clerk.")+"</p></div>");
+ h+=dis("catchupintro",'<div class="dismiss-pad" style="font-size:.92rem"><p style="margin:.2rem 0">'+T("漏录了、或者文件晚到了，来这一页补 — 不用再去各个页面里找入口。选患者、选这是什么、选它属于哪一天（可以选过去的日期），传上文件，它就会归到对应的服务页面里，在那边也能看到。","Missed an entry, or a file arrived late? File it here instead of hunting through the tabs. Pick the patient, what it is, and the date it belongs to (a past date is fine), upload the file, and it is filed under its service page — where it shows up as well.")+'</p><p style="margin:.2rem 0">'+T("只有一条记录，两个入口：在这里补的，在它自己的页面里是同一条，不会变成两份。护工的漏录按规矩次日早晨在记录页里补并备注，所以这一页护工只看、不上传；医师的书面会诊意见由档案录入员在这里上传归档。","One record, two doors: what you file here is the same single entry on its own page, never a duplicate. The care aide's missed records are made up the next morning in the record pages, with a note — so on this page the care aide views only and does not upload. The consulting physician's written opinions are uploaded and filed here by the records clerk.")+"</p></div>");
  h+=viewOnlyNote();
  if(canUpload){
   var form='<div class="fgrid">'
@@ -1118,7 +1126,7 @@ function renderCatchup(){
   h+=card("补一条 File a catch-up entry",form);
  } else {
   h+=card("",'<p style="font-size:.92rem;margin:0">'+(VIEW.role==="aide"
-   ?T("生活管家在这一页只查看：漏掉的记录按规矩次日早晨在记录页里补上并写备注；文件上传由家人或团队成员来做。","The care butler views only on this page: a missed record is made up the next morning in the record pages, with a note; file uploads are done by family or a care team member.")
+   ?T("护工在这一页只查看：漏掉的记录按规矩次日早晨在记录页里补上并写备注；文件上传由家人或团队成员来做。","The care aide views only on this page: a missed record is made up the next morning in the record pages, with a note; file uploads are done by family or a care team member.")
    :T("这个身份在这一页只查看 — 上传由家人或团队成员来做。","This view is read-only on this page — uploads are done by family or a care team member."))+"</p>");
  }
  h+=card("最近的补录 Recent catch-up entries",'<p style="font-size:.92rem">'+T("还没有补录。在上面补一条，就会显示在这里，也会同时出现在它该在的页面里。","No catch-up entries yet — file one above and it will appear here, and on the page it belongs to.")+"</p>");
@@ -1479,9 +1487,9 @@ function renderSafety(){
  var h='<h2 class="page">'+T("安全与合规","Safety &amp; Compliance")+'</h2><p class="sub">'+T("为含医疗健康信息的平台设计的安全功能","Safety features for a platform holding health data")+"</p>";
  h+=subtabs("Safety and compliance sections",[["access","访问与登录","Access & sign-in"],["consent","同意与审计","Consent & audit"],["privacy","隐私与临床安全","Privacy & clinical safety"],["checklist","中国上线清单","China checklist"]],VIEW.safeSub,"safesub");
  if(VIEW.safeSub==="access"){
-  h+=card("基于角色的访问 Role-based access（最小必要 Need-to-know）",'<p style="font-size:.92rem">'+T("当前查看身份：","Viewing as: ")+"<strong>"+T(ri[1],ri[2])+"</strong> — "+L(ri[3])+"。"+T("在页面顶部切换身份，即可看到每个岗位能打开的页面随之变化。","Switch the viewer at the top of the page: each post opens only its own pages — Sales sees the Dashboard only, the care butler sees no pricing and uploads nothing, and Work Progress is the platform lead's alone.")+"</p>"
+  h+=card("基于角色的访问 Role-based access（最小必要 Need-to-know）",'<p style="font-size:.92rem">'+T("当前查看身份：","Viewing as: ")+"<strong>"+T(ri[1],ri[2])+"</strong> — "+L(ri[3])+"。"+T("在页面顶部切换身份，即可看到每个岗位能打开的页面随之变化。","Switch the viewer at the top of the page: each post opens only its own pages — Sales sees the Dashboard only, the care aide sees no pricing and uploads nothing, and Work Progress is the platform lead's alone.")+"</p>"
    +'<div class="tblwrap"><table class="stack"><thead><tr><th>角色 Role</th><th>可见范围 Sees</th></tr></thead><tbody>'+ROLES.map(function(v){return '<tr'+(v[0]===VIEW.role?' style="background:var(--accent-light)"':"")+'><td data-l="角色"><strong>'+T(v[1],v[2])+"</strong></td><td data-l=\"可见范围\">"+L(v[3])+"</td></tr>";}).join("")+"</tbody></table></div>"
-   +'<p style="background:var(--surface-alt);border-radius:10px;padding:.7rem .9rem;font-size:.92rem;margin:.7rem 0 0">'+T("合作会诊医师（德阳德善居医院）不在上表里：他是外部合作方，不登录系统、不直接操作平台。医学指标的书面会诊意见、判红复核意见，以文件形式由档案录入员在「补录中心」上传，归到患者档案里。","The consulting physician (Deyang Deshanju Hospital) is not in the table above: an external partner who does not log in or operate the platform. Their written opinions on medical measures and red-status reviews arrive as documents, uploaded by the records clerk under Catch-up entries and filed in the patient's record.")+"</p>");
+   +'<p style="background:var(--surface-alt);border-radius:10px;padding:.7rem .9rem;font-size:.92rem;margin:.7rem 0 0">'+T("合作会诊医师（德阳德善居医院）不在上表里：他是外部合作方，可以登录系统核对、审批，只看受邀会诊的患者；不登录时，医学指标的书面会诊意见、判红复核意见以文件形式由档案录入员在「补录中心」上传，归到患者档案里。","The consulting physician (Deyang Deshanju Hospital) is not in the table above: an external partner who can log in to verify and approve, seeing only the patients they are invited to consult on. If they do not log in, their written opinions on medical measures and red-status reviews arrive as documents, uploaded by the records clerk under Catch-up entries and filed in the patient's record.")+"</p>");
   h+=card("登录 Sign-in",viewOnlyNote()+'<div class="fgrid"><label class="fl">手机号 Phone<input class="inp" type="text" placeholder="138…" disabled></label><label class="fl">短信验证码 SMS code<input class="inp" type="text" placeholder="6位数字 6 digits" disabled></label><label class="fl">&nbsp;<button type="button" class="btn" disabled style="width:100%">登录 Sign in — 测试版暂未开放</button></label></div>'
    +'<ul class="tight small"><li>会话超时：无操作30分钟自动退出。Session timeout: signed out after 30 minutes idle.</li><li>密码策略（管理员账号）：至少12位，含大小写字母、数字与符号；禁止复用最近5个密码。Password policy (admin accounts): 12+ characters; no reuse of the last 5.</li><li>登录失败5次锁定账号并通知管理员。Five failed attempts lock the account and alert the admin.</li></ul>');
  }
@@ -1631,12 +1639,14 @@ var PEOPLE=[
  {name:"爸爸 Dad",role:"patient",roleZh:"患者 Patient",patient:"patient-zero",note:"Patient Zero · 第一位患者 First patient"},
  {name:"",role:"lead",roleZh:"平台总负责人 Platform lead",patient:"",note:"运营负责人本人 · 在岗 The operations lead · In post"},
  {name:"",role:"sales",roleZh:"销售顾问 Sales consultant",patient:"",note:"运营负责人兼 · 待补 Held by the operations lead for now · Vacant"},
- {name:"",role:"clerk",roleZh:"档案录入员 Records clerk",patient:"",note:"生活管家兼 · 待补 Covered by the care butler for now · Vacant"},
+ {name:"",role:"clerk",roleZh:"档案录入员 Records clerk",patient:"",note:"生活管家兼 · 待补 Covered by the lifestyle navigator for now · Vacant"},
  {name:"",role:"manager",roleZh:"健康管理师 Health manager",patient:"",note:"虚位待补 Vacant — to fill in"},
  {name:"",role:"dietitian",roleZh:"营养师 Dietitian",patient:"",note:"虚位待补（可兼职）Vacant — to fill in (part-time possible)"},
- {name:"",role:"exercise",roleZh:"运动康复师 Rehab therapist",patient:"",note:"虚位待补（可兼职）Vacant — to fill in (part-time possible)"},
+ {name:"",role:"exercise",roleZh:"运动康复师／运动指导师 Rehab therapist / Exercise trainer",patient:"",note:"虚位待补（可兼职）Vacant — to fill in (part-time possible)"},
  {name:"",role:"counselor",roleZh:"心理咨询师 Psychologist",patient:"",note:"虚位待补（可兼职）Vacant — to fill in (part-time possible)"},
- {name:"",role:"aide",roleZh:"生活管家 Care butler",patient:"",note:"虚位待补 Vacant — to fill in"},
+ {name:"",role:"nurse",roleZh:"护士 Nurse",patient:"",note:"虚位待补 Vacant — to fill in"},
+ {name:"",role:"navigator",roleZh:"生活管家 Lifestyle navigator",patient:"",note:"虚位待补 Vacant — to fill in"},
+ {name:"",role:"aide",roleZh:"护工 Care aide",patient:"",note:"虚位待补 Vacant — to fill in"},
  {name:"",role:"physician",spec:"endo",roleZh:"合作会诊医师 · 内分泌科 Consulting physician · Endocrinology",patient:"",note:"德阳德善居医院 Deyang Deshanju Hospital"},
  {name:"",role:"physician",spec:"cardio",roleZh:"合作会诊医师 · 心血管内科 Consulting physician · Cardiology",patient:"",note:"德阳德善居医院 Deyang Deshanju Hospital"},
  {name:"",role:"physician",spec:"geri",roleZh:"合作会诊医师 · 老年医学科 Consulting physician · Geriatrics",patient:"",note:"德阳德善居医院 Deyang Deshanju Hospital"},
@@ -1690,13 +1700,13 @@ var CARE_ITEMS=[
 ];
 var CARE_GROUPS=[
  ["晨间 · 家人 Morning · family",["morning-care","protein-drink","breakfast-prep"]],
- ["白天 · 生活管家 Daytime · care butler (7:30–17:30)",["get-up","breakfast","breathing","exercise-a","water-relief","cognitive-1","sunlight","lunch","nap","wake-water","exercise-b","cognitive-2","social","snack"]],
+ ["白天 · 护工 Daytime · care aide (7:30–17:30)",["get-up","breakfast","breathing","exercise-a","water-relief","cognitive-1","sunlight","lunch","nap","wake-water","exercise-b","cognitive-2","social","snack"]],
  ["晚间 · 家人 Evening · family",["light-chores","evening-activity","dinner-prep","dinner","wash-relax","bed-check"]],
  ["夜间 · 家人 Night · family",["night-1","night-2"]]
 ];
 function careItem(key){for(var i=0;i<CARE_ITEMS.length;i++)if(CARE_ITEMS[i][0]===key)return CARE_ITEMS[i];return null;}
 function careRowHTML(it){
- return '<div class="care"><span class="tm">'+it[1]+'</span><div class="bd"><p style="margin:0;font-size:.95rem"><strong>'+T(it[2],it[3])+"</strong></p>"+(it[5]?'<p class="small" style="margin:.1rem 0 0">'+it[5]+"</p>":"")+'</div><span class="tag">'+(it[4]==="aide"?T("生活管家","Care butler"):T("家人","Family"))+'</span><input type="checkbox" class="chk" disabled aria-label="'+T("完成","Done")+": "+it[2]+'"></div>';
+ return '<div class="care"><span class="tm">'+it[1]+'</span><div class="bd"><p style="margin:0;font-size:.95rem"><strong>'+T(it[2],it[3])+"</strong></p>"+(it[5]?'<p class="small" style="margin:.1rem 0 0">'+it[5]+"</p>":"")+'</div><span class="tag">'+(it[4]==="aide"?T("护工","Care aide"):T("家人","Family"))+'</span><input type="checkbox" class="chk" disabled aria-label="'+T("完成","Done")+": "+it[2]+'"></div>';
 }
 function careGroupHTML(keys){return keys.map(function(k){var it=careItem(k);return it?careRowHTML(it):"";}).join("");}
 function eveningCheckinHTML(){
@@ -1713,7 +1723,7 @@ function eveningCheckinHTML(){
  +'<label class="fl">哪里不舒服 Any discomfort<input class="inp" type="text" disabled placeholder="例如：右腿有点胀 e.g. leg feels swollen"></label>'
  +'<label class="fl">大小便 Bowels & urine<input class="inp" type="text" disabled placeholder="如：大便 1 次，小便正常"></label>'
  +'<label class="fl">皮肤异常部位 Skin problem area<input class="inp" type="text" disabled placeholder="没有异常就留空 Leave blank if fine"></label>'
- +'<label class="fl">填写人 Filled by<select class="inp" disabled><option>生活管家 Care butler</option><option>家人 Family</option></select></label></div>'
+ +'<label class="fl">填写人 Filled by<select class="inp" disabled><option>护工 Care aide</option><option>家人 Family</option></select></label></div>'
  +'<div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:.7rem;font-size:.92rem"><label><input type="checkbox" disabled> 皮肤已查 Skin checked</label><label><input type="checkbox" disabled> 训练完成 A 组 Group A done</label><label><input type="checkbox" disabled> 训练完成 B 组 Group B done</label></div>'
  +'<label class="fl" style="margin-top:.7rem">异常事件 Abnormal events（写清时间＋现象）<textarea class="inp" rows="2" disabled placeholder="没有就留空。None — leave blank."></textarea></label>'
  +'<p style="margin:.7rem 0 0"><button type="button" class="btn" disabled>保存打卡 Save check-in — 测试版暂未开放</button></p>';
@@ -1722,22 +1732,22 @@ function eveningCheckinHTML(){
   +'<p class="note" style="font-size:.88rem">'+T("这一份打卡和「患者端 → 每日打卡」是<strong>同一份记录</strong>：在一处填好，另一处也能看到，不用填两遍。","This check-in and the Patient app\'s Daily check-in are the same record — fill it in once and it shows in both places.")+'</p>'+f);
 }
 function renderToday(){
- var h='<h2 class="page">'+T("今日 — 24 小时照护清单","Today — 24-hour care checklist")+'</h2><p class="sub">'+T("一天从 06:00 开始：时间 / 事项 / 谁负责（只有生活管家和家人两类）· 正式版中逐项打勾、即时保存","The day runs from 06:00 — time / task / who (care butler or family only); in the live version each item is ticked and saved at once")+"</p>";
+ var h='<h2 class="page">'+T("今日 — 24 小时照护清单","Today — 24-hour care checklist")+'</h2><p class="sub">'+T("一天从 06:00 开始：时间 / 事项 / 谁负责（只有护工和家人两类）· 正式版中逐项打勾、即时保存","The day runs from 06:00 — time / task / who (care aide or family only); in the live version each item is ticked and saved at once")+"</p>";
  h+=viewOnlyNote();
  h+=redFlagsHTML();
  h+=card("",'<div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:end">'
   +'<label class="fl">日期 Date<input class="inp" type="date" disabled></label>'
-  +'<label class="fl">生活管家 Care butler<input class="inp" type="text" disabled placeholder="今天当班的生活管家名字"></label>'
+  +'<label class="fl">护工 Care aide<input class="inp" type="text" disabled placeholder="今天当班的护工名字"></label>'
   +'<label class="fl">家人 Family<input class="inp" type="text" disabled placeholder="今晚照护的家人名字"></label>'
   +'<p style="font-size:.95rem;margin:0 0 .4rem"><strong style="color:var(--teal)">'+T("已完成","Done")+" 0 / "+CARE_ITEMS.length+'</strong> <span class="small">'+T("（登录后，打勾会存进测试数据库）","(Once signed in, ticks save to the test database)")+"</span></p></div>"
   +'<label class="fl" style="margin-top:.7rem">今日小结与备注 Notes for today<textarea class="inp" rows="2" disabled placeholder="今天有什么特别情况，写在这里。Anything unusual today — write it here."></textarea></label>'
   +'<p style="margin:.6rem 0 0"><button type="button" class="btn" disabled>'+T("保存当班人与备注 — 测试版暂未开放","Save names & note — not yet in the test version")+"</button></p>");
- h+=subtabs("Today sections",[["full","全天清单","Full day"],["aide","生活管家视图","Care butler view"],["night","家人视图（夜间）","Family night view"],["evening","晚上打卡","Evening check-in"]],VIEW.todaySub,"todaysub");
+ h+=subtabs("Today sections",[["full","全天清单","Full day"],["aide","护工视图","Care aide view"],["night","家人视图（夜间）","Family night view"],["evening","晚上打卡","Evening check-in"]],VIEW.todaySub,"todaysub");
  if(VIEW.todaySub==="full"){
   CARE_GROUPS.forEach(function(g){h+=card(g[0],careGroupHTML(g[1]));});
  }
  if(VIEW.todaySub==="aide"){
-  h+=card("生活管家日间工作表（7:30–17:30）Care butler's day sheet (7:30–17:30)",dis("aideintro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("白天由生活管家做：做完一项点一下。运动中出现胸口闷痛、明显心慌、气短加重、头晕、面色发白、出冷汗，立即停止当日训练并记录；发热（≥37.3℃）全日停训。","The care butler's daytime work — tap each item as it is done. Stop the day's training at once on any stop signal; no training at all on a fever day.")+"</p>")+careGroupHTML(CARE_GROUPS[1][1]));
+  h+=card("护工日间工作表（7:30–17:30）Care aide's day sheet (7:30–17:30)",dis("aideintro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("白天由护工做：做完一项点一下。运动中出现胸口闷痛、明显心慌、气短加重、头晕、面色发白、出冷汗，立即停止当日训练并记录；发热（≥37.3℃）全日停训。","The care aide's daytime work — tap each item as it is done. Stop the day's training at once on any stop signal; no training at all on a fever day.")+"</p>")+careGroupHTML(CARE_GROUPS[1][1]));
  }
  if(VIEW.todaySub==="night"){
   h+=card("夜间照护 Night care — 家人 Family (23:00–07:30)",dis("nightintro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("晚上和清晨由家人做：23:00、03:00 各巡查一次，查排尿/尿布、翻身一次；皮肤发红或异常，早上告诉健康管理师。","Family cover the night and early morning: checks at 23:00 and 03:00, one turn each time; report any skin redness in the morning.")+"</p>")+careGroupHTML(CARE_GROUPS[3][1].concat(CARE_GROUPS[0][1])));
@@ -1797,7 +1807,7 @@ function renderExercise(){
  if(VIEW.exSub==="seated"){
   h+=card("每日训练打卡 Daily training check-in — 先量，再练 Measure first, then train",
    '<label class="fl" style="max-width:14rem">日期 Date<input class="inp" type="date" disabled></label>'
-   +'<p style="font-weight:700;color:var(--teal);font-size:.92rem;margin:.8rem 0 .3rem">训练前先量 Measure before training — 生活管家 / 家人填 Filled by the care butler or family</p>'
+   +'<p style="font-weight:700;color:var(--teal);font-size:.92rem;margin:.8rem 0 .3rem">训练前先量 Measure before training — 护工 / 家人填 Filled by the care aide or family</p>'
    +'<div class="fgrid"><label class="fl">收缩压 Systolic (mmHg)<input class="inp" type="number" disabled></label><label class="fl">舒张压 Diastolic (mmHg)<input class="inp" type="number" disabled></label><label class="fl">脉搏 Pulse（次/分）<input class="inp" type="number" disabled></label><label class="fl">血氧 SpO2 (%)<input class="inp" type="number" disabled></label><label class="fl">今天发热 Fever today?<select class="inp" disabled><option>没有 No</option><option>有 Yes — 今天不练 No training today</option></select></label></div>'
    +'<p class="note" style="font-size:.88rem;margin-top:.7rem">正式版会自动判断：血压 ≥ 160/100、血氧 &lt; 92% 或发热 ≥ 37.3℃，任何一条都会显示「今天不练」和原因，今天的训练就停。<br><span class="small">In the live version this is checked automatically: BP ≥ 160/100, SpO2 &lt; 92% or fever ≥ 37.3 °C — any one shows “No training today” with the reason, and training stops for the day.</span></p>'
    +actionTableHTML("A 组 · 上午 Group A · morning","分 3 小节，每节 8 分钟，节间休息 5 分钟。In 3 blocks of 8 minutes, 5 minutes rest between.",ACTIONS_A)
@@ -1838,7 +1848,7 @@ function uploadSpotHTML(heading,hint){
  var body='<div style="border:1px dashed var(--border);border-radius:10px;padding:.8rem;background:var(--surface-alt);margin-top:.7rem"><p style="margin:0;font-size:.9rem;font-weight:600">'+heading+'</p>'
  +'<p class="small" style="margin:.3rem 0 0">一条记录只有一个附件位置。三种方式选一种：① 照片（JPG/PNG — 拍纸质的，或拍屏幕上的 PDF）② PDF 文件 ③ Excel 文件（.xls / .xlsx）。传好后附件就留在这条记录旁边，可以移除、可以重传。<br>One attachment spot per entry — pick one of three ways: a photo (JPG/PNG — of the paper, or of the PDF on screen), the PDF file itself, or an Excel file (.xls/.xlsx). The file stays attached to the entry and can be removed and replaced.</p>';
  if(isAide){
-  body+='<p class="note" style="font-size:.88rem;margin:.6rem 0 0">生活管家不上传文件 — 生活管家只负责每日照护和喂药打勾；处方和报告由家人或团队成员（健康管理师、营养师、康复师、心理咨询师、档案录入员）上传。当前查看身份是生活管家，所以这里不能上传。<br><span class="small">The care butler does not upload files — the care butler ticks off daily care and doses. Uploads are done by family or a care team member (health manager, dietitian, rehab therapist, psychologist, records clerk). You are viewing as the care butler, so uploading is off here.</span></p>';
+  body+='<p class="note" style="font-size:.88rem;margin:.6rem 0 0">护工不上传文件 — 护工只负责每日照护和喂药打勾；处方和报告由家人或团队成员（健康管理师、护士、营养师、康复师、心理咨询师、档案录入员）上传。当前查看身份是护工，所以这里不能上传。<br><span class="small">The care aide does not upload files — the care aide ticks off daily care and doses. Uploads are done by family or a care team member (health manager, nurse, dietitian, rehab therapist, psychologist, records clerk). You are viewing as the care aide, so uploading is off here.</span></p>';
  } else {
   body+='<p style="margin:.6rem 0 0"><input type="file" disabled aria-label="'+esc(heading)+'"> <button type="button" class="btn-ghost" disabled>移除附件 Remove attachment</button></p><p class="small" style="margin:.3rem 0 0">登录后可以上传（只传示例文件）。Sign in to upload — sample files only.</p>';
  }
@@ -1848,7 +1858,7 @@ function uploadSpotHTML(heading,hint){
 function renderMeds(){
  var h='<h2 class="page">'+T("用药与化验","Medications &amp; Labs")+'</h2>'+dis("medsintro",'<p class="sub dismiss-pad" style="margin:0 0 .8rem">'+T("药单在这一页维护，每天的吃药打勾从这里生成到「今日」。检查安排（比如年度大血检、每月血检）也在这里，到期会提醒。","The medication list lives here; each day's taken-ticks flow from it. Lab checks — a full blood check yearly, blood work monthly — are scheduled here too, with due-date reminders.")+"</p>");
  h+=viewOnlyNote();
- h+='<div class="note" style="border:2px solid var(--amber)"><p style="margin:0;font-size:.92rem"><strong>'+T("这个网站只记录：医生开了什么药、药吃没吃。","This site only records what was prescribed and whether each dose was taken.")+"</strong>"+T("改药、停药、加药，都是医生的决定。分工：家人或团队成员（健康管理师、营养师、康复师、心理咨询师、档案录入员）把处方传上来（照片、PDF 或 Excel 都行，生活管家不传文件）；档案录入员照着附件把药单录清楚，健康管理师复核；喂药的人（生活管家或家人）每次喂完在「每日打勾」里点一下，每条记录都写清是谁录的。漏服怎么办，按医嘱事先写好，不临场决定。"," Changing, stopping or adding a medicine is always the doctor's decision. Who does what: family or a care team member (health manager, dietitian, rehab therapist, psychologist, records clerk) uploads the prescription (photo, PDF or Excel — the care butler does not upload); the records clerk reads it and types the list in, and the health manager checks it; whoever gives the medicine (care butler or family) ticks it off under Daily ticks, and every entry records who did it. What to do about a missed dose is written down in advance, from the doctor's instructions.")+"</p></div>";
+ h+='<div class="note" style="border:2px solid var(--amber)"><p style="margin:0;font-size:.92rem"><strong>'+T("这个网站只记录：医生开了什么药、药吃没吃。","This site only records what was prescribed and whether each dose was taken.")+"</strong>"+T("改药、停药、加药，都是医生的决定。分工：家人或团队成员（健康管理师、护士、营养师、康复师、心理咨询师、档案录入员）把处方传上来（照片、PDF 或 Excel 都行，护工不传文件）；档案录入员照着附件把药单录清楚，健康管理师复核；喂药的人（护工或家人）每次喂完在「每日打勾」里点一下，每条记录都写清是谁录的。漏服怎么办，按医嘱事先写好，不临场决定。"," Changing, stopping or adding a medicine is always the doctor's decision. Who does what: family or a care team member (health manager, nurse, dietitian, rehab therapist, psychologist, records clerk) uploads the prescription (photo, PDF or Excel — the care aide does not upload); the records clerk reads it and types the list in, and the health manager checks it; whoever gives the medicine (care aide or family) ticks it off under Daily ticks, and every entry records who did it. What to do about a missed dose is written down in advance, from the doctor's instructions.")+"</p></div>";
  h+=subtabs("Medications and labs sections",[["list","用药清单","Medication list",0],["rx","处方","Prescriptions"],["daily","每日打勾","Daily ticks"],["labs","检查安排","Lab checks",0]],VIEW.medSub,"medsub");
  if(VIEW.medSub==="rx"){h+=rxSection();}
  if(VIEW.medSub==="list"){
@@ -1892,20 +1902,22 @@ function renderMeds(){
    from the decided price list （价格待定 where none — never invented). */
 var MEMBER_ROLE_LABELS={
  lead:["平台总负责人","Platform lead"],sales:["销售顾问","Sales consultant"],clerk:["档案录入员","Records clerk"],
- manager:["健康管理师","Health manager"],dietitian:["营养师","Dietitian"],exercise:["运动康复师","Rehab therapist"],
- counselor:["心理咨询师","Psychologist"],physician:["合作会诊医师（外部）","Consulting physician (external)"],
- aide:["生活管家","Care butler"],family:["家人","Family"],patient:["患者","Patient"]
+ manager:["健康管理师","Health manager"],dietitian:["营养师","Dietitian"],exercise:["运动康复师／运动指导师","Rehab therapist / Exercise trainer"],
+ counselor:["心理咨询师","Psychologist"],physician:["合作会诊医师","Consulting physician"],
+ nurse:["护士","Nurse"],navigator:["生活管家","Lifestyle navigator"],aide:["护工","Care aide"],family:["家人","Family"],patient:["患者","Patient"]
 };
 function memberRoleLabel(rk){var r=MEMBER_ROLE_LABELS[rk];return r?T(r[0],r[1]):rk;}
-var TEAM_ROLE_OPTIONS=["family","manager","dietitian","exercise","counselor","aide","physician"];
+var TEAM_ROLE_OPTIONS=["family","manager","nurse","dietitian","exercise","counselor","navigator","aide","physician"];
 var ROLE_TEAM_TASKS={
  family:[["夜间巡查与晨间护理","Night checks and morning care"],["上传处方与化验报告（照片 / PDF / Excel），漏了去「补录中心」补","Upload prescriptions and lab reports (photo / PDF / Excel); file anything missed under Catch-up entries"],["记录家人观察，写进每日小结","Add family observations to the daily note"]],
- physician:[["外部合作岗（德阳德善居医院）— 不登录系统","External post (Deyang Deshanju Hospital) — does not log in"],["医学指标书面会诊意见、判红复核、阶段报告医学部分复核","Written opinions on medical measures, red-status reviews, the medical part of the cycle report"],["书面意见由档案录入员上传归档（补录中心 → 医师书面意见）","Written opinions are uploaded and filed by the records clerk (Catch-up entries → Physician's written opinion)"]],
+ physician:[["合作会诊（德阳德善居医院）：受邀登录，只看受邀会诊的客户，可核对、审批","Consulting physician (Deyang Deshanju Hospital): logs in by invitation, sees only the clients they are invited to consult on, and can verify and approve"],["医学指标会诊意见、判红复核、阶段报告医学部分复核","Consultation opinions on medical measures, red-status reviews, the medical part of the cycle report"],["不登录的医师：书面意见由档案录入员上传归档（补录中心 → 医师书面意见）","A physician who does not log in: written opinions are uploaded and filed by the records clerk (Catch-up entries → Physician's written opinion)"]],
  dietitian:[["营养方案与 7 天食谱、蛋白饮搭配","Nutrition plan, 7-day menu, protein-drink pairing"],["营养计算结果解读，落到食谱","Interpret the nutrition calculation and land it in the menu"],["每周饮食复盘，确认后发给患者","Weekly food review, confirmed before it goes to the patient"]],
  exercise:[["运动处方（坐位 A/B 组、站立进阶）与强度判定","Exercise prescription (seated A/B, standing progression) and intensity calls"],["第 4 周站立进阶检查点 — 过了才进下一阶段","The Week-4 standing checkpoint — the next stage starts only when it is passed"],["训练前血压 ≥150/95 停练规则的执行监督","Supervise the pre-training BP ≥150/95 stop rule"]],
  counselor:[["睡眠方案与睡眠常规","Sleep plan and sleep routine"],["动脑训练内容设计","Design the brain-training content"],["PHQ-9 / GAD-7 高分跟进；PHQ-9 ≥20 必须转介医师","Follow up high PHQ-9 / GAD-7 scores; PHQ-9 ≥20 must be referred to a physician"]],
- manager:[["召集 MDT 首评，汇总总方案","Convene the first MDT review and assemble the overall plan"],["每周五周追踪录入；判红 48 小时内组织复评","Weekly tracking entry every Friday; a red status gets an MDT review within 48 hours"],["周小结发给家人；督导生活管家执行质量","Send the weekly summary to the family; supervise the care butler's work"]],
- aide:[["每日照护清单（白天时段）与四类记录当日录入","Daily care checklist (daytime) and the four record types, entered the same day"],["喂药后打勾 — 只打勾，不上传文件","Tick off doses after giving them — ticks only, no file uploads"],["漏录次日晨补录并备注（在记录页补，不在补录中心上传）","Make up a missed record the next morning with a note (in the record pages, not by uploading)"]]
+ nurse:[["体征与居家监测数值复核","Review vitals and home-monitoring values"],["照处方核对药单、跟进漏服","Check the medication list against the prescription; follow up missed doses"],["判红初筛；AI 随访草稿审批（与健康管理师、医师同列）","First screening of red statuses; approve AI follow-up drafts (with the care manager and physician)"]],
+ navigator:[["四类记录当日跟进：漏打卡、「安静下来」的客户先联系","Follow up the four record types the same day; contact clients who missed check-ins or went quiet first"],["居家客户每周一次督导（电话或上门）","One weekly supervision contact for home clients (call or visit)"],["带练运动动作（运动康复师／运动指导师培训）","Lead exercise movements (trained by the rehab therapist / exercise trainer)"]],
+ manager:[["召集 MDT 首评，汇总总方案","Convene the first MDT review and assemble the overall plan"],["每周五周追踪录入；判红 48 小时内组织复评","Weekly tracking entry every Friday; a red status gets an MDT review within 48 hours"],["周小结发给家人；督导生活管家与护工执行质量","Send the weekly summary to the family; supervise the lifestyle navigator's and care aide's work"]],
+ aide:[["每日照护清单（白天时段）逐项执行、当场勾选","Work the daily care checklist (daytime) item by item, ticking as done"],["喂药后打勾 — 只打勾，不上传文件","Tick off doses after giving them — ticks only, no file uploads"],["漏录次日晨补录并备注（在记录页补，不在补录中心上传）","Make up a missed record the next morning with a note (in the record pages, not by uploading)"]]
 };
 /* Which MDT post delivers each priced service (packages excluded) — the
    same map as the live prototype's price table, so the link runs both
@@ -1968,7 +1980,7 @@ function recordTeamHTML(p){
   +card("团队职责与服务 — 按角色 Team duties & services — by role",patientTeamServicesHTML(p.id,[]));
 }
 function teamMembersHTML(){
- var h=card("团队成员 Team members — 每个人一条 One entry per person",dis("teammembers",'<p class="dismiss-pad" style="font-size:.92rem">'+T("岗位按 MDT 组织架构（YH-PLAT-ORG-001）来：平台总负责人、销售顾问、档案录入员、健康管理师、营养师、运动康复师、心理咨询师、生活管家，加上家人。每个人都是单独一条：一个名字、一个角色、负责一位患者，能看什么、能填什么、能不能上传文件，都按角色来；不同患者可以有不同的团队成员。组织表上标「待补」的岗位先留空缺（名字空着），之后填真名 — 不编名字。合作会诊医师是外部岗（德阳德善居医院），不登录系统：他的书面意见由档案录入员在「补录中心」上传归档。家人也是角色之一：Helen、姐姐、哥哥是爸爸（Patient Zero）的家人角色，在家人门户里看爸爸的完整情况。下一步：每人独立登录 — 现在先用页面顶部的名单切换查看身份（外部医师不在切换名单里）。","Posts follow the MDT org chart (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, dietitian, rehab therapist, psychologist, care butler — plus family. Each person is their own entry: one name, one role, one patient they serve — what they see, enter and upload follows their role, and different patients can have different team members. Posts the org chart marks vacant （待补） start as empty slots (name left blank), to fill in with real names later — never invented. The consulting physician is an external post (Deyang Deshanju Hospital) and does not log in: their written opinions are uploaded and filed by the records clerk under Catch-up entries. Family is one of the roles: Helen, her sister and her brother hold the family role for their dad (Patient Zero) and see his complete picture through the Family Portal. Next step: per-person logins — for now, use the people switcher at the top of the page to view as each person (the external physician is not in the switcher).")+"</p>"));
+ var h=card("团队成员 Team members — 每个人一条 One entry per person",dis("teammembers",'<p class="dismiss-pad" style="font-size:.92rem">'+T("岗位按 MDT 组织架构（YH-PLAT-ORG-001）来：平台总负责人、销售顾问、档案录入员、健康管理师、护士、营养师、运动康复师／运动指导师、心理咨询师、生活管家、护工，加上家人。每个人都是单独一条：一个名字、一个角色、负责一位患者，能看什么、能填什么、能不能上传文件，都按角色来；不同患者可以有不同的团队成员。组织表上标「待补」的岗位先留空缺（名字空着），之后填真名 — 不编名字。合作会诊医师（德阳德善居医院）可以登录，只看受邀会诊的患者；不登录的医师，书面意见由档案录入员在「补录中心」上传归档。家人也是角色之一：Helen、姐姐、哥哥是爸爸（Patient Zero）的家人角色，在家人门户里看爸爸的完整情况。下一步：每人独立登录 — 现在先用页面顶部的名单切换查看身份（合作会诊医师也在切换名单里）。","Posts follow the MDT org chart (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, nurse, dietitian, rehab therapist / exercise trainer, psychologist, lifestyle navigator, care aide — plus family. Each person is their own entry: one name, one role, one patient they serve — what they see, enter and upload follows their role, and different patients can have different team members. Posts the org chart marks vacant （待补） start as empty slots (name left blank), to fill in with real names later — never invented. The consulting physician (Deyang Deshanju Hospital) can log in and sees only the patients they are invited to consult on; a physician who does not log in can still have written opinions uploaded and filed by the records clerk under Catch-up entries. Family is one of the roles: Helen, her sister and her brother hold the family role for their dad (Patient Zero) and see his complete picture through the Family Portal. Next step: per-person logins — for now, use the people switcher at the top of the page to view as each person (the consulting physician is in the switcher too).")+"</p>"));
  h+=card("Patient Zero 的团队角色 Team roles for Patient Zero",teamRolesDisplay("patient-zero",PZ_TEAM_ROLES));
  h+=card("Patient Zero 的团队职责与服务 — 按角色 Patient Zero — team duties & services by role",patientTeamServicesHTML("patient-zero",PZ_TEAM_ROLES));
  function personRow(p){
@@ -2112,14 +2124,14 @@ function teamFormsHTML(){
 }
 /* ================= Forms map 表单对照 (Data model sub-tab) ================= */
 var FORM_MAP_ROWS=[
- ["24 小时清单 · 24 小时总览（06:00 起）","今日 Today → 全天清单","生活管家（白天）/ 家人（晚间）"],
- ["24 小时清单 · 护工日间工作表","今日 Today → 生活管家视图","生活管家"],
+ ["24 小时清单 · 24 小时总览（06:00 起）","今日 Today → 全天清单","护工（白天）/ 家人（晚间）"],
+ ["24 小时清单 · 护工日间工作表","今日 Today → 护工视图","护工"],
  ["24 小时清单 · 夜间照护（家人）","今日 Today → 家人视图（夜间）","家人"],
- ["24 小时清单 · 每日健康打卡","今日 Today → 晚上打卡；患者端 → 每日打卡（同一份记录）","家人 / 生活管家 / 患者本人"],
- ["1125 运动表 · 坐位 A 组（上午）/ B 组（下午）＋ 每日训练打卡","运动与认知 → 坐位 A/B 组（训练前先量血压、脉搏、血氧）","生活管家 / 家人"],
+ ["24 小时清单 · 每日健康打卡","今日 Today → 晚上打卡；患者端 → 每日打卡（同一份记录）","家人 / 护工 / 患者本人"],
+ ["1125 运动表 · 坐位 A 组（上午）/ B 组（下午）＋ 每日训练打卡","运动与认知 → 坐位 A/B 组（训练前先量血压、脉搏、血氧）","护工 / 家人"],
  ["V2 客户版 · 站立进阶训练（8 周 4 阶段）","运动与认知 → 站立进阶","家人 / 生活管家执行；康复师判定进阶"],
- ["V2 客户版 · 营养饮食计划（每日三餐）","今日清单里的吃饭行；目标克数来自团队录入 → 营养计算","家人 / 生活管家打勾"],
- ["1125 认知表 ＋ V2 客户版 · 认知与语言菜单","运动与认知 → 动脑训练（上午 / 下午各一段）","生活管家 / 家人"],
+ ["V2 客户版 · 营养饮食计划（每日三餐）","今日清单里的吃饭行；目标克数来自团队录入 → 营养计算","家人 / 护工打勾"],
+ ["1125 认知表 ＋ V2 客户版 · 认知与语言菜单","运动与认知 → 动脑训练（上午 / 下午各一段）","护工 / 家人"],
  ["V2 客户版 · 常规睡眠","资源 → 睡眠；睡眠小时记在每日打卡里","家人 / 患者"],
  ["T02 客户版（7 表 · 通用模板）","患者端 → 家属门户（今日清单的母版，以后新患者照此）","家属、患者"],
  ["V2 团队版 · 站立进阶监测（8 周）","团队录入 → 团队表单 → 站立进阶监测","康复治疗师（每周）"],
@@ -2129,13 +2141,13 @@ var FORM_MAP_ROWS=[
  ["站立进阶 · 第 4 周检查点","团队录入 → 团队表单 → 第 4 周检查点","康复治疗师判定"],
  ["检测录入：3D 体测、LIFE、化验、体征、体能","团队录入 → 录入表单","技师 / 护士 / 运动师（第 0 / 12 / 24 周）"],
  ["团队记录（医生、营养、运动、心理、教练、护士）","团队录入 → 录入表单（先选角色）","各角色（每次接触）"],
- ["用药清单（新增）","用药与化验 → 用药清单；每天打勾在 用药与化验 → 每日打勾","医师开单后由档案录入员录入；家人 / 生活管家打勾"],
+ ["用药清单（新增）","用药与化验 → 用药清单；每天打勾在 用药与化验 → 每日打勾","医师开单后由档案录入员录入；家人 / 护工打勾"],
  ["检查安排（新增：年度大血检、每月血检）","用药与化验 → 检查安排","团队 / 医生"],
  ["生活方式医学筛查表（ACLM / Loma Linda 简版，中国版）","患者端 → 问卷（手机里的第二个标签）","患者 / 咨询师"],
  ["登记与同意；外院资料","患者列表（入组信息）；安全与合规 → 同意与审计","前台（入组时）"],
  ["数据来源一页纸（10 类来源 ＋ 4 条统一规则）","数据结构 → 数据来源","团队"],
- ["漏录补录（处方、化验报告、四类记录、评估表、医师书面意见等文件）","补录中心 — 选患者、选类型、选它属于的日期，上传后自动归到对应页面","家人 / 团队成员（生活管家只查看，不上传）"],
- ["MDT 组织架构与岗位职责（YH-PLAT-ORG-001 / 002）","顶部查看身份（9 个岗位＋家属）与各角色能打开的页面；安全与合规 → 访问与登录","平台总负责人定岗"]
+ ["漏录补录（处方、化验报告、四类记录、评估表、医师书面意见等文件）","补录中心 — 选患者、选类型、选它属于的日期，上传后自动归到对应页面","家人 / 团队成员（护工只查看，不上传）"],
+ ["MDT 组织架构与岗位职责（YH-PLAT-ORG-001 / 002）","顶部查看身份（13 个角色）与各角色能打开的页面；安全与合规 → 访问与登录","平台总负责人定岗"]
 ];
 function formsMapHTML(){
  return card("表单对照 Forms map — 每张表变成哪个页面",
@@ -2266,7 +2278,7 @@ function renderHeaderText(){
   +"<li>"+T("「团队录入 → 价格」可以给客户选套餐和单项服务、看合计；正式版中还能保存客户的选择。","Staff entry → Pricing: choose a package and services for a client and see the total; the live version also saves the choice.")+"</li>"
   +"<li>"+T("「资源」页按六大支柱整理了患者教育内容；「工作进展」是整个项目的共享进度。","Resources holds patient education by the six pillars; Work Progress tracks the whole project.")+"</li>"
   +"<li>"+T("顶部按人名切换查看身份；「患者列表 → 团队成员」里每个人分一个角色、负责一位患者，在患者档案里勾选团队角色就会带来那个角色的任务。","Switch the viewer by person at the top; under Patients → Team members each person holds one role for one patient, and ticking a patient's team roles brings that role's tasks.")+"</li>"
-  +"<li>"+T("岗位按 MDT 架构走：每个身份只打开它该看的页面 — 销售只看运营看板（只读），「工作进展」和价格页只有平台总负责人能看；合作会诊医师是外部岗，不登录。","Posts follow the MDT structure: each view opens only its own pages — Sales sees the Dashboard only (read-only), and Work Progress plus the pricing pages are the platform lead's alone; the consulting physician is external and does not log in.")+"</li>"
+  +"<li>"+T("岗位按 MDT 架构走：每个身份只打开它该看的页面 — 销售只看运营看板（只读），「工作进展」和价格页只有平台总负责人能看；合作会诊医师是外部合作方，受邀登录，只看受邀会诊的患者。","Posts follow the MDT structure: each view opens only its own pages — Sales sees the Dashboard only (read-only), and Work Progress plus the pricing pages are the platform lead's alone; the consulting physician is an external partner who logs in by invitation and sees only the patients they are consulted on.")+"</li>"
   +"<li>"+T("漏录了去「补录中心」：选患者、选类型、选它属于的日期，传上文件，它会自动归到该去的页面。测试版中登录后可以上传、保存（只用示例文件）。","Missed an entry? Use Catch-up entries: pick the patient, the type and the date it belongs to, upload the file, and it is filed onto the page it belongs to. In the test version, sign in to upload and save (sample files only).")+"</li>"
   +"<li>"+T("这是测试版：登录后，已接上数据库的页面可以录入、保存（只用示例数据）；其余按钮标着「测试版暂未开放」。","This is the test version: once signed in, the pages wired to the database can be filled in and saved (sample data only); other buttons are marked “not yet in the test version”.")+"</li></ul>";
  var wc=document.getElementById("welcome-close"); if(wc){ wc.textContent=T("关闭","Close")+" ✕"; wc.setAttribute("aria-label",T("关闭欢迎说明","Dismiss welcome")); }
@@ -2319,7 +2331,7 @@ var JOURNEY_STEPS=[
  [3,"录入建档","Create file","档案录入员","Records clerk","签单后 ≤2 个工作日","≤2 working days after sign-up"],
  [4,"MDT 首评","First MDT review","健康管理师","Health manager","建档后 1 个工作日内召集，60 分钟","Convened within 1 working day, 60 minutes"],
  [5,"方案编制","Write plan","各师＋医师＋负责人","Specialists, physician, lead","签单后 5 个工作日上线","Live within 5 working days"],
- [6,"执行落地","Carry out","生活管家","Care butler","每日打卡 ≥90%","Daily check-in ≥90%"],
+ [6,"执行落地","Carry out","护工","Care aide","每日打卡 ≥90%","Daily check-in ≥90%"],
  [7,"追踪复评","Track & review","健康管理师","Health manager","每周五追踪；判红 48h / 72h","Friday tracking; red 48 h / 72 h"],
  [8,"长期管理·周期复评","Ongoing care & review","健管师＋医师＋负责人＋销售","Manager, physician, lead, sales","每 90 天阶段报告，回到第 6 步；不设结束时间","Report every 90 days, back to step 6 — no end date"]
 ];
@@ -2349,19 +2361,19 @@ function renderJourney(){
   return '<section class="kcol"><header><span class="kn">'+s[0]+"</span><div><b>"+T(s[1],s[2])+"</b><small>"+T(s[3],s[4])+'</small></div></header><p class="kt">⏱ '+T(s[5],s[6])+"</p>"
    +(cards.length?cards.map(function(c){return '<div class="kcard '+c.state+'">'+(c.isNew?"<strong>"+c.id+"</strong>":'<button type="button" class="linkbtn" data-gorecord="'+c.id+'">'+c.id+"</button>")+' <span class="small">'+c.sub+'</span><div class="kno">'+c.note+"</div></div>";}).join(""):'<p class="small kempty">'+T("暂无","None")+"</p>")+"</section>";
  }).join("")+"</div>";
- var rows=[["D1","销售顾问","Sales consultant","签单、发资料清单、预约定档","Sign, send the checklist, book filing","3 天收不齐→健管师决定缓启动","Not complete in 3 days → manager decides to delay"],["D2","档案录入员","Records clerk","资料到齐当日建档、核对字段","File the same day, check the fields","缺项标「待补」退回，不得估填","Missing items returned; never estimate"],["D3","健康管理师","Health manager","召集 MDT 首评（60 分钟）","Convene the first MDT review","档期冲突→书面征询","Conflict → written input"],["D4","各师＋医师","Specialists + physician","各板块方案录入；医学指标送医师书面确认","Plans entered; medical items to the physician","医师 24h 未复→方案不发","No reply in 24 h → plan not released"],["D5","平台总负责人","Platform lead","终审签发；生活管家排期","Final sign-off; butler scheduled","终审不过→当日退改","Fails → returned the same day"]];
+ var rows=[["D1","销售顾问","Sales consultant","签单、发资料清单、预约定档","Sign, send the checklist, book filing","3 天收不齐→健管师决定缓启动","Not complete in 3 days → manager decides to delay"],["D2","档案录入员","Records clerk","资料到齐当日建档、核对字段","File the same day, check the fields","缺项标「待补」退回，不得估填","Missing items returned; never estimate"],["D3","健康管理师","Health manager","召集 MDT 首评（60 分钟）","Convene the first MDT review","档期冲突→书面征询","Conflict → written input"],["D4","各师＋医师","Specialists + physician","各板块方案录入；医学指标送医师书面确认","Plans entered; medical items to the physician","医师 24h 未复→方案不发","No reply in 24 h → plan not released"],["D5","平台总负责人","Platform lead","终审签发；护工排期","Final sign-off; care aide scheduled","终审不过→当日退改","Fails → returned the same day"]];
  h+=card(T("流程 A：签单到方案上线（5 个工作日）","Workflow A: sign-up to live plan (5 working days)"),'<div class="tblwrap"><table class="stack"><thead><tr><th>'+T("天","Day")+"</th><th>"+T("谁","Who")+"</th><th>"+T("做什么","What")+"</th><th>"+T("过不去怎么办","If it stalls")+"</th></tr></thead><tbody>"+rows.map(function(r){return '<tr><td data-l="'+T("天","Day")+'"><strong>'+r[0]+'</strong></td><td data-l="'+T("谁","Who")+'">'+T(r[1],r[2])+'</td><td data-l="'+T("做什么","What")+'">'+T(r[3],r[4])+'</td><td data-l="'+T("过不去怎么办","If it stalls")+'">'+T(r[5],r[6])+"</td></tr>";}).join("")+"</tbody></table></div>");
  return h;
 }
 function signoffCard(pid){
  var n=parseInt(String(pid).replace(/\D/g,""),10)%4;
- var spec=[["营养师","Dietitian",n!==3],["运动康复师","Rehab therapist",true],["心理咨询师","Psychologist",true]];
+ var spec=[["营养师","Dietitian",n!==3],["运动康复师／运动指导师","Rehab therapist / Exercise trainer",true],["心理咨询师","Psychologist",true]];
  var lv=[{t:T("① 专业把关","① Specialists"),s:T("各师出各自板块","Each writes their own part"),ok:n!==3,items:spec},
   {t:T("② 医学把关","② Physician"),s:T("血压/血糖/用药相关表述由合作医师书面会诊确认（24h），录入员归档；见「医师会诊」","Written consultation by the consulting physician confirms medical items (24 h), filed by the clerk — see Physician consultation"),ok:n===0||n===1},
   {t:T("③ 终审签发","③ Platform lead"),s:T("查合规红线：不承诺疗效、无诊疗用语","Compliance check: no promised results, no clinical-treatment wording"),ok:n===0}];
  var cur=n===0?3:n===1?2:n===2?1:0;
  var status=n===0?'<span class="pill g">'+T("已签发","Signed off")+"</span>":'<span class="pill a">'+T("等待：","Waiting: ")+[["",""],["终审","lead"],["医师确认","physician"],["专业板块","specialist"]][n][LANG==="zh"?0:1]+"</span>";
- return '<section class="card"><h3>'+T("方案签发","Plan sign-off")+" "+status+'</h3><p class="small" style="margin:-.3rem 0 .8rem">'+T("三级全部完成后，方案才发给生活管家执行。","The plan goes to the care butler only after all three levels.")+'</p><div class="signoff">'
+ return '<section class="card"><h3>'+T("方案签发","Plan sign-off")+" "+status+'</h3><p class="small" style="margin:-.3rem 0 .8rem">'+T("三级全部完成后，方案才发给护工执行。","The plan goes to the care aide only after all three levels.")+'</p><div class="signoff">'
   +lv.map(function(l,i){return '<div class="lv '+(l.ok?"done":i===cur?"now":"")+'"><div class="lvh"><span class="ck">'+(l.ok?"✓":i+1)+"</span><b>"+l.t+'</b></div><p class="small">'+l.s+"</p>"+(l.items?'<div class="chips">'+l.items.map(function(x){return '<span class="tag'+(x[2]?"":" wait")+'">'+(x[2]?"✓ ":"⏳ ")+T(x[0],x[1])+"</span>";}).join("")+"</div>":"")+"</div>";}).join("")+"</div></section>";
 }
 var GLANCE=[["weightKg","体重","Weight","kg",-1,null],["waistCm","腰围","Waist","cm",-1,null],["hba1cPct","糖化血红蛋白","HbA1c","%",-1,5.7],["fastingGlucose","空腹血糖","Fasting glucose","mmol/L",-1,6.1],["systolic","收缩压","Systolic BP","mmHg",-1,130],["skeletalMuscleKg","骨骼肌量","Skeletal muscle","kg",1,null]];
@@ -2381,7 +2393,7 @@ function rxSection(){
  var h=card(T("处方功能（可选）","Prescription feature (optional)"),'<div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><p style="flex:1;min-width:14rem;margin:0;font-size:.92rem">'+T("是否启用，按当地法规与合作医院协议决定。关闭后只隐藏处方记录与附件，药单、每日打勾和化验不受影响。（本页开关只作演示，不保存。）","Whether this is used depends on local rules and the partner-hospital agreement. Turning it off hides only prescription records and attachments; the medication list, daily ticks and labs keep working. (The switch here is a demo — nothing is saved.)")+"</p>"+sw+"</div>");
  if(!VIEW.rxOn)return h+'<div class="note">'+T("处方功能已关闭。","Prescriptions are switched off.")+"</div>";
  h+=card(T("处方记录","Prescription records"),'<div class="tblwrap"><table class="stack"><thead><tr><th>'+T("日期","Date")+"</th><th>"+T("开方医师","Prescriber")+"</th><th>"+T("机构","Hospital")+"</th><th>"+T("附件","Attachment")+"</th><th>"+T("录入 / 核对","Entered / checked")+'</th></tr></thead><tbody><tr><td class="plain" colspan="5"><span class="small">'+T("暂无处方。第一份处方提供后在这里登记，药单照处方录入。","No prescriptions yet — the first one is registered here and the medication list is entered from it.")+"</span></td></tr></tbody></table></div>");
- h+=card(T("谁能做什么","Who can do what"),'<div class="grid2"><div><p style="margin:0 0 .3rem;font-weight:700">'+T("可以上传","Can upload")+'</p><p class="small" style="margin:0">'+T("家人、健康管理师、档案录入员、合作会诊医师","Family, health manager, records clerk, consulting physician")+'</p><p style="margin:.7rem 0 .3rem;font-weight:700">'+T("转录药单","Types up the list")+'</p><p class="small" style="margin:0">'+T("档案录入员（留痕）","Records clerk — every entry signed")+'</p></div><div><p style="margin:0 0 .3rem;font-weight:700">'+T("可以查看","Can view")+'</p><p class="small" style="margin:0">'+T("合作会诊医师、健康管理师、家人、平台总负责人、档案录入员","Consulting physician, health manager, family, platform lead, records clerk")+'</p><p style="margin:.7rem 0 .3rem;font-weight:700">'+T("看不到","Cannot see")+'</p><p class="small" style="margin:0">'+T("销售顾问；生活管家只看每日喂药打勾","Sales consultant; the care butler sees dose ticks only")+"</p></div></div>");
+ h+=card(T("谁能做什么","Who can do what"),'<div class="grid2"><div><p style="margin:0 0 .3rem;font-weight:700">'+T("可以上传","Can upload")+'</p><p class="small" style="margin:0">'+T("家人、健康管理师、护士、档案录入员、合作会诊医师","Family, health manager, nurse, records clerk, consulting physician")+'</p><p style="margin:.7rem 0 .3rem;font-weight:700">'+T("转录药单","Types up the list")+'</p><p class="small" style="margin:0">'+T("档案录入员（留痕）","Records clerk — every entry signed")+'</p></div><div><p style="margin:0 0 .3rem;font-weight:700">'+T("可以查看","Can view")+'</p><p class="small" style="margin:0">'+T("合作会诊医师、健康管理师、护士、家人、平台总负责人、档案录入员","Consulting physician, health manager, nurse, family, platform lead, records clerk")+'</p><p style="margin:.7rem 0 .3rem;font-weight:700">'+T("看不到","Cannot see")+'</p><p class="small" style="margin:0">'+T("销售顾问；护工只看每日喂药打勾","Sales consultant; the care aide sees dose ticks only")+"</p></div></div>");
  return h;
 }
 /* ===== Claude layer: 医师会诊 Physician consultation (all consultation types) ===== */
@@ -2844,7 +2856,7 @@ var TECHDOC_SUMMARY = [
 "10 data sources (device/body-composition measures, labs, home monitoring, patient logs, staff entry, and more) unified by 4 rules. See the Data Structure document (v4) and the Database Diagram for the full field lists.",
 "",
 "5. Roles & permissions",
-"10 roles from the MDT organisation files: platform lead (平台总负责人), health manager / case manager (健康管理师), sales consultant (销售顾问), records clerk (档案录入员), dietitian (营养师), exercise rehabilitation therapist (运动康复师), counsellor (心理咨询师), consulting physician (合作会诊医师 — external, never logs in; the records clerk files their written opinions), life butler (生活管家), and family (家属). Need-to-know visibility: each role sees only what its work requires. Every entry records who did it. The life butler ticks off daily care and doses but does not upload files; family and care-team members can upload prescriptions and lab reports (photo, PDF, or Excel — one attachment spot per entry).",
+"13 roles from the MDT role table (v2): platform lead (平台总负责人), sales consultant (销售顾问), records clerk (档案录入员), care manager (健康管理师), nurse (护士), dietitian (营养师), rehab therapist / exercise trainer (运动康复师／运动指导师), psychologist (心理咨询师), lifestyle navigator (生活管家), care aide (护工), consulting physician (合作会诊医师 — can log in and sees only the patients they are invited to consult on; a physician who does not log in can still have written opinions filed by the records clerk), family (家属), and client (客户). The MDT team is assembled per client and can be customized (B2/B3). Need-to-know visibility: each role sees only what its work requires. Every entry records who did it. The care aide ticks off daily care and doses but does not upload files; the lifestyle navigator follows up the four daily record types and may upload like other team members; family and care-team members can upload prescriptions and lab reports (photo, PDF, or Excel — one attachment spot per entry).",
 "",
 "6. Key workflows",
 "Patient joins with consent → team and roles assigned → daily care and logging → weekly summary for the health manager (Sunday night) → follow-up and plan adjustment → reports (daily view, weekly summary, standing progress, medications & labs, visit reports, public outcomes). A red-status patient is reviewed by the MDT within 48 hours.",
