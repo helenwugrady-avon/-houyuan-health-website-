@@ -4642,5 +4642,349 @@ sbEnhance = function () {
 setTimeout(p2Run, 0);
 
 </script>
+<style>
+/* 小青提醒 panel (rm) — self-contained styles, rm- prefixed */
+#rm-panel .rm-h{font-weight:700;color:var(--teal);margin:.95rem 0 .4rem;font-size:1rem}
+#rm-panel .rm-freq{display:flex;flex-wrap:wrap;gap:.55rem}
+#rm-panel .rm-freq button{border:2px solid var(--teal);background:transparent;color:var(--teal);border-radius:999px;padding:.55rem 1.15rem;font-weight:700;cursor:pointer;font-size:.95rem;min-height:2.75rem}
+#rm-panel .rm-freq button.on{background:var(--teal);color:#fff}
+#rm-panel .rm-bigbtn{min-height:2.75rem;padding:.55rem 1.15rem;font-size:.95rem}
+#rm-panel .rm-msg{margin:.45rem 0 0;font-weight:600;min-height:1.2em}
+#rm-panel .rm-msg.ok{color:var(--teal)}
+#rm-panel .rm-msg.bad{color:#b3261e}
+</style>
+<script>
+/* ---------- 小青提醒 · 提醒与助手 reminders & talk helper (2026-12-04) ----------
+   Helen's design: (1) an end-of-day list of what is still not done,
+   with Xiao Qing's suggestion of what to do first; (2) reminder
+   frequency for a patient, chosen by the family, saved as an entry of
+   kind "reminder_setting"; (3) talk to Xiao Qing about today's tasks —
+   words (typed or dictated) become a DRAFT, and only the person's own
+   tap on 确认提交 saves them, as an entry of kind "task_talk";
+   (4) talking is only ever an extra choice: the 在线填写 button takes
+   the person to the usual form, and typing always works.
+   Appended as one self-contained block, in the same enhancement style
+   as the Supabase / dictation / phase-2 blocks above: it only runs on
+   the Today page, rebuilds itself after each render, refreshes its
+   dynamic parts only when the underlying data changes, and never
+   touches the draft box on refresh — a draft is never lost. */
+(function rmInit() {
+  var FREQ = [
+    ["daily", "每天", "Every day"],
+    ["twice_week", "一周两次", "Twice a week"],
+    ["weekly", "一周一次", "Once a week"],
+    ["none", "不用提醒", "No reminders"]
+  ];
+  var rmState = { patient: "patient-zero", draft: "" };
+  var rmSig = null, rmBusy = false, rmRec = null;
+
+  function rmT(zh, en) { return typeof T === "function" ? T(zh, en) : zh; }
+  function rmEsc(s) { return typeof esc === "function" ? esc(s) : String(s == null ? "" : s); }
+  function rmMode() { return typeof sbMode !== "undefined" && !!sbMode && typeof sbInsertEntry === "function"; }
+  function rmPid() { return rmState.patient === "patient-zero" ? null : rmState.patient; }
+  function rmRef() { return rmState.patient === "patient-zero" ? "patient-zero" : ""; }
+  function rmMatch(e) {
+    if (rmState.patient === "patient-zero") return e.patient_id == null && !!e.payload && e.payload.patientRef === "patient-zero";
+    return e.patient_id === rmState.patient;
+  }
+  function rmFreqLabel(f) { for (var i = 0; i < FREQ.length; i++) if (FREQ[i][0] === f) return rmT(FREQ[i][1], FREQ[i][2]); return ""; }
+  function rmCurrentFreq() {
+    if (typeof sbEntries === "undefined") return "";
+    for (var i = 0; i < sbEntries.length; i++) {
+      var e = sbEntries[i];
+      if (e.kind === "reminder_setting" && rmMatch(e) && e.payload && e.payload.freq) return e.payload.freq;
+    }
+    return "";
+  }
+  /* Patient Zero's still-unticked checklist items for today (real tick data). */
+  function rmOpenCare() {
+    var out = [];
+    if (typeof CARE_ITEMS === "undefined" || typeof sbTodayTicks !== "function" || typeof sbTickKey !== "function") return out;
+    var ticks = sbTodayTicks(), today = sbTodayStr();
+    CARE_ITEMS.forEach(function (it) {
+      if (!ticks[sbTickKey(today, it[0])]) {
+        var note = it[5] || "";
+        out.push({ time: it[1], zh: it[2], en: it[3], who: it[4],
+          med: it[2].indexOf("药") >= 0,
+          safety: it[0] === "get-up" || it[0] === "night-1" || it[0] === "night-2" || note.indexOf("锁刹车") >= 0 || note.indexOf("翻身") >= 0 });
+      }
+    });
+    return out;
+  }
+  function rmProposal(open) {
+    var med = null, safety = null;
+    open.forEach(function (o) { if (!med && o.med) med = o; if (!safety && o.safety) safety = o; });
+    var s = rmT("小青建议：还有 ", "Xiao Qing suggests: ") + open.length + rmT(" 项没做。", " things still to do. ");
+    if (med) s += rmT("先做和吃药有关的：「", "Do the medicine one first: “") + rmEsc(rmT(med.zh, med.en)) + rmT("」。", "”. ");
+    if (safety && safety !== med) s += rmT("再做和安全有关的：「", "Then the safety one: “") + rmEsc(rmT(safety.zh, safety.en)) + rmT("」。", "”. ");
+    s += (med || safety) ? rmT("其余的一件一件来，不着急。", "Then the rest, one at a time — no rush.")
+                         : rmT("从最上面一项开始，一件一件来，不着急。", "Start from the top, one at a time — no rush.");
+    return s;
+  }
+  function rmRoleTasksFor(pid) {
+    if (typeof roleTasks !== "function" || typeof VIEW === "undefined") return [];
+    var t = [];
+    try { t = roleTasks(VIEW.role) || []; } catch (e) { t = []; }
+    return t.filter(function (x) { return x[1] === pid; });
+  }
+  function rmOpenHTML() {
+    if (!rmMode()) return '<p class="small" style="margin:.2rem 0">' + rmT("登录后，这里会列出今天还没做完的事。", "Sign in, and what is still open today shows here.") + "</p>";
+    var h = "";
+    if (rmState.patient === "patient-zero") {
+      var open = rmOpenCare();
+      if (!open.length) {
+        h += '<p style="font-size:1rem;margin:.2rem 0">🎉 ' + rmT("今天的清单都做完了，做得很好，辛苦了。", "Everything on today's list is done — well done, and thank you.") + "</p>";
+      } else {
+        h += '<ul class="tight" style="font-size:.95rem">' + open.map(function (o) {
+          return "<li><strong>" + rmEsc(o.time) + "</strong> " + rmEsc(rmT(o.zh, o.en)) + ' <span class="tag">' + (o.who === "care_aide" ? rmT("护工", "Care aide") : rmT("家人", "Family")) + "</span></li>";
+        }).join("") + "</ul>";
+        h += '<p class="note" style="margin:.55rem 0 0">' + rmProposal(open) + "</p>";
+      }
+    } else {
+      var tasks = rmRoleTasksFor(rmState.patient);
+      if (!tasks.length) {
+        h += '<p style="font-size:.95rem;margin:.2rem 0">' + rmT("今天没有挂在您岗位名下、关于这位患者的待办。", "No open tasks under your role for this patient today.") + "</p>";
+      } else {
+        h += '<ul class="tight" style="font-size:.95rem">' + tasks.map(function (x) {
+          return "<li><strong>" + rmEsc(x[2]) + '</strong><br><span class="small">' + rmEsc(x[3]) + "</span></li>";
+        }).join("") + "</ul>";
+        h += '<p class="note" style="margin:.55rem 0 0">' + rmT("小青建议：先处理排在最前面的一件，一件一件来。", "Xiao Qing suggests: start with the first one, one thing at a time.") + "</p>";
+      }
+    }
+    return h;
+  }
+  function rmFreqNowHTML() {
+    if (!rmMode()) return rmT("登录后可以保存这个选择。", "Sign in to save this choice.");
+    var f = rmCurrentFreq();
+    return f ? rmT("现在选的是：", "Current setting: ") + "<strong>" + rmEsc(rmFreqLabel(f)) + "</strong>"
+             : rmT("还没有选过——家人可以在这里选一个。", "Not chosen yet — the family can pick one here.");
+  }
+  function rmTalkListHTML() {
+    if (!rmMode() || typeof sbEntries === "undefined") return "";
+    var today = sbTodayStr();
+    var rows = sbEntries.filter(function (e) { return e.kind === "task_talk" && e.entry_date === today && rmMatch(e); });
+    if (!rows.length) return '<p class="small" style="margin:.55rem 0 0">' + rmT("今天还没有用说话记下的事。", "Nothing noted by talking yet today.") + "</p>";
+    return '<p class="small" style="margin:.6rem 0 .2rem;font-weight:700">' + rmT("今天已经记下的：", "Noted today:") + '</p><ul class="tight" style="font-size:.92rem">' + rows.map(function (e) {
+      return "<li>" + rmEsc(e.payload && e.payload.text ? e.payload.text : "") + ' <span class="small">· ' + rmEsc(e.entered_by_name || "") + "</span></li>";
+    }).join("") + "</ul>";
+  }
+  function rmMsg(id, text, ok) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = "small rm-msg " + (ok ? "ok" : "bad");
+  }
+  function rmDraft() {
+    var d = document.getElementById("rm-draft");
+    if (!d) return;
+    var t = (rmState.draft || "").trim();
+    d.textContent = t ? t : rmT("（您的话会先到这里，确认没问题再提交）", "(Your words land here first — check them, then submit)");
+  }
+  function rmSaveFreq(f) {
+    if (!rmMode()) { rmMsg("rm-freq-msg", rmT("请先在页面上方登录，登录后就能保存。", "Please sign in at the top of the page first."), false); return; }
+    rmMsg("rm-freq-msg", rmT("正在保存…", "Saving…"), true);
+    sbInsertEntry("reminder_setting", rmPid(), sbTodayStr(), { freq: f, patientRef: rmRef(), setByRole: typeof VIEW !== "undefined" ? VIEW.role : "" }).then(function (ok) {
+      rmMsg("rm-freq-msg", ok ? rmT("记好了：提醒频率是「", "Saved: reminders are ") + rmFreqLabel(f) + rmT("」。", ".")
+                              : rmT("没有保存成功，请检查网络再试一次。", "Saving did not work — please check the connection and try again."), ok);
+      rmSig = null; rmRefresh(true);
+    });
+  }
+  function rmSubmit() {
+    var txt = (rmState.draft || "").trim();
+    if (!txt) { rmMsg("rm-talk-msg", rmT("还没有草稿。先打字，或者点麦克风说一句话。", "No draft yet — type something, or tap the microphone and talk."), false); return; }
+    if (!rmMode()) { rmMsg("rm-talk-msg", rmT("请先在页面上方登录，登录后确认提交就能存进去。", "Please sign in at the top of the page first."), false); return; }
+    rmMsg("rm-talk-msg", rmT("正在提交…", "Submitting…"), true);
+    sbInsertEntry("task_talk", rmPid(), sbTodayStr(), { text: txt, patientRef: rmRef(), role: typeof VIEW !== "undefined" ? VIEW.role : "", via: "talk" }).then(function (ok) {
+      if (ok) {
+        rmState.draft = "";
+        var t = document.getElementById("rm-talk");
+        if (t) t.value = "";
+        rmDraft();
+        rmMsg("rm-talk-msg", rmT("已提交，存好了。", "Submitted and saved."), true);
+      } else {
+        rmMsg("rm-talk-msg", rmT("没有提交成功，请检查网络再试一次。草稿还在，没有丢。", "Submitting did not work — please check the connection and try again. Your draft is still here."), false);
+      }
+      rmSig = null; rmRefresh(true);
+    });
+  }
+  function rmOnline() {
+    var all = document.querySelectorAll("#app textarea"), target = null;
+    for (var i = 0; i < all.length; i++) {
+      var ph = all[i].getAttribute("placeholder") || "";
+      if (ph.indexOf("今天有什么特别情况") >= 0) { target = all[i]; break; }
+    }
+    if (target) {
+      try { target.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { target.scrollIntoView(); }
+      try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) {} }
+      rmMsg("rm-talk-msg", rmT("这就是平时的表格，在这里打字填也一样。", "That is the usual form — typing there works just the same."), true);
+    } else { location.hash = "entry"; }
+  }
+  /* Dictation, same pattern as the page's own dictation above: the
+     phone's built-in service, nothing recorded by this site. */
+  function rmToggleMic(field, btn) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    if (!SR || !field) return;
+    if (rmRec) { try { rmRec.stop(); } catch (e) {} return; }
+    var rec = null;
+    try { rec = new SR(); } catch (e) { return; }
+    rec.lang = (typeof LANG !== "undefined" && LANG === "en") ? "en-US" : "zh-CN";
+    rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
+    rmRec = rec;
+    btn.textContent = rmT("正在听… 再点一下停", "Listening… tap again to stop");
+    btn.setAttribute("aria-pressed", "true");
+    rec.onresult = function (ev) {
+      var txt = "", start = ev && typeof ev.resultIndex === "number" ? ev.resultIndex : 0, results = ev && ev.results ? ev.results : [];
+      for (var i = start; i < results.length; i++) if (results[i] && results[i][0] && results[i][0].transcript) txt += results[i][0].transcript;
+      if (!txt) return;
+      var cur = field.value || "";
+      field.value = cur ? cur + txt : txt;
+      rmState.draft = field.value;
+      rmDraft();
+    };
+    var done = function () {
+      if (rmRec === rec) rmRec = null;
+      btn.textContent = rmT("🎤 说出来", "🎤 Speak it");
+      btn.setAttribute("aria-pressed", "false");
+    };
+    rec.onend = done; rec.onerror = done;
+    try { rec.start(); } catch (e) { done(); }
+  }
+  function rmWire(sec) {
+    var sel = sec.querySelector("#rm-patient");
+    if (sel) sel.addEventListener("change", function () { rmState.patient = this.value; rmRefresh(true); });
+    var freq = sec.querySelector("#rm-freq");
+    if (freq) freq.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest("button[data-freq]") : null;
+      if (b) rmSaveFreq(b.getAttribute("data-freq"));
+    });
+    var ta = sec.querySelector("#rm-talk");
+    if (ta) ta.addEventListener("input", function () { rmState.draft = ta.value; rmDraft(); });
+    var mic = sec.querySelector("#rm-mic");
+    if (mic && ta) mic.addEventListener("click", function () { rmToggleMic(ta, mic); });
+    var sub = sec.querySelector("#rm-submit");
+    if (sub) sub.addEventListener("click", rmSubmit);
+    var clr = sec.querySelector("#rm-clear");
+    if (clr) clr.addEventListener("click", function () {
+      rmState.draft = "";
+      var t = document.getElementById("rm-talk");
+      if (t) t.value = "";
+      rmDraft();
+      rmMsg("rm-talk-msg", rmT("草稿清除了，没有提交。", "Draft cleared — nothing was submitted."), true);
+    });
+    var onl = sec.querySelector("#rm-online");
+    if (onl) onl.addEventListener("click", rmOnline);
+  }
+  function rmBuild() {
+    var app = document.getElementById("app");
+    if (!app) return;
+    var sec = document.createElement("section");
+    sec.className = "card"; sec.id = "rm-panel";
+    var opts = ['<option value="patient-zero"' + (rmState.patient === "patient-zero" ? " selected" : "") + ">" + rmT("Patient Zero · 爸爸", "Patient Zero · Dad") + "</option>"];
+    if (typeof PATIENTS !== "undefined") PATIENTS.forEach(function (p) {
+      opts.push('<option value="' + rmEsc(p.id) + '"' + (rmState.patient === p.id ? " selected" : "") + ">" + rmEsc(p.id) + "</option>");
+    });
+    var srOK = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    sec.innerHTML =
+      "<h3>" + rmT("小青提醒", "Xiao Qing reminders") + ' <span class="small" style="font-weight:400">' + rmT("提醒与助手", "Reminders &amp; helper") + "</span></h3>"
+      + '<p class="small" style="margin:.1rem 0 .6rem">' + rmT("小青陪您把今天的事一件件办好：没做完的在最上面，提醒由家人来定，有话可以直接说给小青听。", "Xiao Qing helps you finish today's things one by one: what is still open is at the top, the family sets the reminders, and you can just talk to Xiao Qing.") + "</p>"
+      + '<label class="fl">' + rmT("患者", "Patient") + ' <select class="inp" id="rm-patient">' + opts.join("") + "</select></label>"
+      + '<p class="rm-h">' + rmT("今天还没做完", "Still to do today") + "</p>"
+      + '<div id="rm-open"></div>'
+      + '<p class="rm-h">' + rmT("提醒频率（家人来定）", "How often to remind (the family decides)") + "</p>"
+      + '<div class="rm-freq" id="rm-freq">' + FREQ.map(function (f) { return '<button type="button" data-freq="' + f[0] + '" aria-pressed="false">' + rmEsc(rmT(f[1], f[2])) + "</button>"; }).join("") + "</div>"
+      + '<p class="small" id="rm-freq-now" style="margin:.5rem 0 0"></p>'
+      + '<p class="small rm-msg" id="rm-freq-msg" role="status"></p>'
+      + '<p class="rm-h">' + rmT("和小青说说今天的任务", "Tell Xiao Qing about today's tasks") + "</p>"
+      + '<p class="small" style="margin:.1rem 0 .45rem">' + rmT("可以打字，也可以点麦克风说话。小青先把您的话写成草稿，您看过、点了「确认提交」，才存进去。", "Type, or tap the microphone and talk. Xiao Qing turns your words into a draft first — nothing is saved until you check it and tap Confirm.") + "</p>"
+      + '<textarea class="inp" id="rm-talk" rows="3" placeholder="' + rmT("例如：下午陪爸爸做 B 组运动，做完记得在清单上打勾", "e.g. Do the Group B exercises with Dad this afternoon, then tick the list") + '"></textarea>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.55rem">'
+      + (srOK ? '<button type="button" class="btn-ghost rm-bigbtn" id="rm-mic" aria-pressed="false">' + rmT("🎤 说出来", "🎤 Speak it") + "</button>" : "")
+      + '<button type="button" class="btn-ghost rm-bigbtn" id="rm-online">' + rmT("在线填写（去今日小结）", "Finish online (go to today's note)") + "</button>"
+      + "</div>"
+      + (srOK ? "" : '<p class="small" style="margin:.4rem 0 0">' + rmT("这部手机暂时不能听写，可以在上面的框里打字。", "This phone cannot take dictation right now — you can type in the box above.") + "</p>")
+      + '<p class="small" style="margin:.7rem 0 .25rem;font-weight:700">' + rmT("草稿（还没提交）：", "Draft (not submitted yet):") + "</p>"
+      + '<div class="note" id="rm-draft" style="margin:0"></div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.55rem">'
+      + '<button type="button" class="btn rm-bigbtn" id="rm-submit">' + rmT("确认提交", "Confirm &amp; submit") + "</button>"
+      + '<button type="button" class="btn-ghost rm-bigbtn" id="rm-clear">' + rmT("清除草稿", "Clear draft") + "</button>"
+      + "</div>"
+      + '<p class="small rm-msg" id="rm-talk-msg" role="status"></p>'
+      + '<div id="rm-talk-list"></div>';
+    var anchor = app.querySelector(".subtabs");
+    if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(sec, anchor.nextSibling);
+    else app.appendChild(sec);
+    rmWire(sec);
+    var ta = document.getElementById("rm-talk");
+    if (ta && rmState.draft) ta.value = rmState.draft;
+    rmSig = null;
+    rmRefresh(true);
+  }
+  function rmSignature() {
+    var parts = [rmState.patient, typeof LANG !== "undefined" ? LANG : "", rmMode() ? "in" : "out",
+      typeof VIEW !== "undefined" ? VIEW.role : "", typeof sbEntries !== "undefined" ? sbEntries.length : -1];
+    if (typeof sbTodayTicks === "function" && typeof sbTodayStr === "function") {
+      var ticks = sbTodayTicks(), today = sbTodayStr(), n = 0, k;
+      for (k in ticks) if (k.indexOf(today + "|") === 0) n++;
+      parts.push(n);
+    }
+    if (typeof sbEntries !== "undefined") {
+      var c = 0, latest = "";
+      for (var i = 0; i < sbEntries.length; i++) {
+        if (sbEntries[i].kind === "task_talk") c++;
+        if (sbEntries[i].kind === "reminder_setting" && !latest) latest = sbEntries[i].created_at || "1";
+      }
+      parts.push(c, latest);
+    }
+    return parts.join("|");
+  }
+  function rmRefresh(force) {
+    var panel = document.getElementById("rm-panel");
+    if (!panel) return;
+    var sig = rmSignature();
+    if (!force && sig === rmSig) return;
+    rmSig = sig;
+    var open = document.getElementById("rm-open");
+    if (open) open.innerHTML = rmOpenHTML();
+    var now = document.getElementById("rm-freq-now");
+    if (now) now.innerHTML = rmFreqNowHTML();
+    var cur = rmCurrentFreq();
+    var btns = panel.querySelectorAll("#rm-freq button[data-freq]");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-freq") === cur;
+      if (on) btns[i].classList.add("on"); else btns[i].classList.remove("on");
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    rmDraft();
+    var list = document.getElementById("rm-talk-list");
+    if (list) list.innerHTML = rmTalkListHTML();
+  }
+  function rmRun() {
+    if (rmBusy) return;
+    if ((location.hash || "").replace("#", "") !== "today") return;
+    rmBusy = true;
+    try {
+      if (!document.getElementById("rm-panel")) rmBuild();
+      else rmRefresh(false);
+    } catch (e) { /* the panel must never break the page */ }
+    rmBusy = false;
+  }
+  /* Run after every render, the same way the phase-2 block does:
+     chain onto sbEnhance, plus a throttled observer as a back-up. */
+  if (typeof sbEnhance === "function") {
+    var rmPrevEnhance = sbEnhance;
+    sbEnhance = function () { rmPrevEnhance(); rmRun(); };
+  }
+  var rmApp = document.getElementById("app");
+  if (rmApp && window.MutationObserver) {
+    var rmTmr = null;
+    new MutationObserver(function () {
+      if (rmTmr) return;
+      rmTmr = setTimeout(function () { rmTmr = null; rmRun(); }, 40);
+    }).observe(rmApp, { childList: true, subtree: true });
+  }
+  setTimeout(rmRun, 0);
+})();
+</script>
+
 </body>
 </html>
