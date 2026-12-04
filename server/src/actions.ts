@@ -1147,7 +1147,7 @@ export const Actions = {
   }),
 
   listTeamMembers: defineAction({
-    description: "Lists the Team members (Patient Management): each real person assigned to one role and to the patient they serve in that role. Roles follow the MDT structure (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, dietitian, rehab therapist, psychologist, care butler, family — plus the consulting physician from the partner hospital 德阳德善居医院， an external contributor who does not log in. The first call seeds the people Helen has named — Helen, her sister and her brother as the family role for her dad (Patient Zero), and her dad as Patient Zero — plus empty slots for the MDT posts the org chart marks vacant （待补）; names are never invented. On later calls, any MDT slot that is missing entirely is added once, empty. Different patients can have different members.",
+    description: "Lists the Team members (Patient Management): each real person assigned to one role and to the patient they serve in that role. Roles follow the MDT structure (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, dietitian, rehab therapist, psychologist, care butler, family — plus the consulting physician from the partner hospital 德阳德善居医院， an external contributor who does not log in. The first call seeds a fictional sample family — 示例家属甲/乙/丙 (Sample family A/B/C) as the family role for the fictional sample client 方示范 Fang Shifan (id patient-zero), and the sample client — plus empty slots for the MDT posts the org chart marks vacant （待补）; names are never invented. On later calls, any MDT slot that is missing entirely is added once, empty. Different patients can have different members.",
     request: z.object({}),
     response: z.object({
       members: z.array(z.object({
@@ -1170,10 +1170,10 @@ export const Actions = {
       const existing = await db.select().from(schema.teamMembers).orderBy(asc(schema.teamMembers.id));
       if (existing.length === 0) {
         const seed: { name: string; roleKey: string; patientId: string; note: string }[] = [
-          { name: "Helen", roleKey: "family", patientId: "patient-zero", note: "家人 Family" },
-          { name: "姐姐 Sister", roleKey: "family", patientId: "patient-zero", note: "家人 Family — 真名待填 Real name to fill in" },
-          { name: "哥哥 Brother", roleKey: "family", patientId: "patient-zero", note: "家人 Family — 真名待填 Real name to fill in" },
-          { name: "爸爸 Dad", roleKey: "patient", patientId: "patient-zero", note: "Patient Zero · 第一位患者 First patient" },
+          { name: "示例家属甲 Sample family A", roleKey: "family", patientId: "patient-zero", note: "示例数据 Sample data" },
+          { name: "示例家属乙 Sample family B", roleKey: "family", patientId: "patient-zero", note: "示例数据 Sample data" },
+          { name: "示例家属丙 Sample family C", roleKey: "family", patientId: "patient-zero", note: "示例数据 Sample data" },
+          { name: "方示范 Fang Shifan", roleKey: "patient", patientId: "patient-zero", note: "示例客户 Sample client" },
           ...mdtSlots,
         ];
         for (const s of seed) { await db.insert(schema.teamMembers).values(s); }
@@ -1192,7 +1192,7 @@ export const Actions = {
   }),
 
   saveTeamMember: defineAction({
-    description: "Adds a team member, or updates one when an id is given: the person's name (blank means an empty slot to fill in later), the ONE role they are assigned to, and the patient they serve in that role (a patient id, 'patient-zero' for Helen's dad, or blank for not assigned yet).",
+    description: "Adds a team member, or updates one when an id is given: the person's name (blank means an empty slot to fill in later), the ONE role they are assigned to, and the patient they serve in that role (a patient id, 'patient-zero' for the fictional sample client 方示范, or blank for not assigned yet).",
     request: z.object({
       id: z.number().int().positive().optional(),
       name: z.string().max(80).default(""),
@@ -1228,7 +1228,7 @@ export const Actions = {
   }),
 
   listPatientTeamRoles: defineAction({
-    description: "Lists which roles are on each patient's team (patient_id + role_key pairs). Choosing a role for a patient brings that role's task list for that patient. Patient Zero starts with the MDT roles from the org chart (family, health manager, dietitian, rehab therapist, psychologist, care butler, consulting physician) — the structure of his care plan; other patients start with none chosen. On an existing database, the psychologist and consulting-physician roles are added to Patient Zero's team once if neither is there yet.",
+    description: "Lists which roles are on each patient's team (patient_id + role_key pairs). Choosing a role for a patient brings that role's task list for that patient. The sample client (id patient-zero) starts with the MDT roles from the org chart (family, health manager, dietitian, rehab therapist, psychologist, care butler, consulting physician) — a sample team structure; other patients start with none chosen. On an existing database, the psychologist and consulting-physician roles are added to the sample client's team once if neither is there yet.",
     request: z.object({}),
     response: z.object({
       pairs: z.array(z.object({ patientId: z.string(), roleKey: z.string() })),

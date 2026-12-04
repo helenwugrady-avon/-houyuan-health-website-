@@ -7694,7 +7694,7 @@ var Actions = {
     }
   }),
   listTeamMembers: defineAction({
-    description: "Lists the Team members (Patient Management): each real person assigned to one role and to the patient they serve in that role. Roles follow the MDT structure (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, dietitian, rehab therapist, psychologist, care butler, family \u2014 plus the consulting physician from the partner hospital \u5FB7\u9633\u5FB7\u5584\u5C45\u533B\u9662\uFF0C an external contributor who does not log in. The first call seeds the people Helen has named \u2014 Helen, her sister and her brother as the family role for her dad (Patient Zero), and her dad as Patient Zero \u2014 plus empty slots for the MDT posts the org chart marks vacant \uFF08\u5F85\u8865\uFF09; names are never invented. On later calls, any MDT slot that is missing entirely is added once, empty. Different patients can have different members.",
+    description: "Lists the Team members (Patient Management): each real person assigned to one role and to the patient they serve in that role. Roles follow the MDT structure (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, dietitian, rehab therapist, psychologist, care butler, family \u2014 plus the consulting physician from the partner hospital \u5FB7\u9633\u5FB7\u5584\u5C45\u533B\u9662\uFF0C an external contributor who does not log in. The first call seeds a fictional sample family \u2014 \u793A\u4F8B\u5BB6\u5C5E\u7532/\u4E59/\u4E19 (Sample family A/B/C) as the family role for the fictional sample client \u65B9\u793A\u8303 Fang Shifan (id patient-zero), and the sample client \u2014 plus empty slots for the MDT posts the org chart marks vacant \uFF08\u5F85\u8865\uFF09; names are never invented. On later calls, any MDT slot that is missing entirely is added once, empty. Different patients can have different members.",
     request: object({}),
     response: object({
       members: array(object({
@@ -7721,10 +7721,10 @@ var Actions = {
       const existing = await db.select().from(teamMembers).orderBy(asc(teamMembers.id));
       if (existing.length === 0) {
         const seed = [
-          { name: "Helen", roleKey: "family", patientId: "patient-zero", note: "\u5BB6\u4EBA Family" },
-          { name: "\u59D0\u59D0 Sister", roleKey: "family", patientId: "patient-zero", note: "\u5BB6\u4EBA Family \u2014 \u771F\u540D\u5F85\u586B Real name to fill in" },
-          { name: "\u54E5\u54E5 Brother", roleKey: "family", patientId: "patient-zero", note: "\u5BB6\u4EBA Family \u2014 \u771F\u540D\u5F85\u586B Real name to fill in" },
-          { name: "\u7238\u7238 Dad", roleKey: "patient", patientId: "patient-zero", note: "Patient Zero \xB7 \u7B2C\u4E00\u4F4D\u60A3\u8005 First patient" },
+          { name: "\u793A\u4F8B\u5BB6\u5C5E\u7532 Sample family A", roleKey: "family", patientId: "patient-zero", note: "\u793A\u4F8B\u6570\u636E Sample data" },
+          { name: "\u793A\u4F8B\u5BB6\u5C5E\u4E59 Sample family B", roleKey: "family", patientId: "patient-zero", note: "\u793A\u4F8B\u6570\u636E Sample data" },
+          { name: "\u793A\u4F8B\u5BB6\u5C5E\u4E19 Sample family C", roleKey: "family", patientId: "patient-zero", note: "\u793A\u4F8B\u6570\u636E Sample data" },
+          { name: "\u65B9\u793A\u8303 Fang Shifan", roleKey: "patient", patientId: "patient-zero", note: "\u793A\u4F8B\u5BA2\u6237 Sample client" },
           ...mdtSlots
         ];
         for (const s of seed) {
@@ -7746,7 +7746,7 @@ var Actions = {
     }
   }),
   saveTeamMember: defineAction({
-    description: "Adds a team member, or updates one when an id is given: the person's name (blank means an empty slot to fill in later), the ONE role they are assigned to, and the patient they serve in that role (a patient id, 'patient-zero' for Helen's dad, or blank for not assigned yet).",
+    description: "Adds a team member, or updates one when an id is given: the person's name (blank means an empty slot to fill in later), the ONE role they are assigned to, and the patient they serve in that role (a patient id, 'patient-zero' for the fictional sample client \u65B9\u793A\u8303, or blank for not assigned yet).",
     request: object({
       id: number2().int().positive().optional(),
       name: string2().max(80).default(""),
@@ -7780,7 +7780,7 @@ var Actions = {
     }
   }),
   listPatientTeamRoles: defineAction({
-    description: "Lists which roles are on each patient's team (patient_id + role_key pairs). Choosing a role for a patient brings that role's task list for that patient. Patient Zero starts with the MDT roles from the org chart (family, health manager, dietitian, rehab therapist, psychologist, care butler, consulting physician) \u2014 the structure of his care plan; other patients start with none chosen. On an existing database, the psychologist and consulting-physician roles are added to Patient Zero's team once if neither is there yet.",
+    description: "Lists which roles are on each patient's team (patient_id + role_key pairs). Choosing a role for a patient brings that role's task list for that patient. The sample client (id patient-zero) starts with the MDT roles from the org chart (family, health manager, dietitian, rehab therapist, psychologist, care butler, consulting physician) \u2014 a sample team structure; other patients start with none chosen. On an existing database, the psychologist and consulting-physician roles are added to the sample client's team once if neither is there yet.",
     request: object({}),
     response: object({
       pairs: array(object({ patientId: string2(), roleKey: string2() }))

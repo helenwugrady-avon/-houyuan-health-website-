@@ -511,7 +511,7 @@ const MEMBER_ROLES: { key: string; zh: string; en: string }[] = [
 function memberRoleLabel(roleKey: string) { const r = MEMBER_ROLES.find((x) => x.key === roleKey); return r ? T(r.zh, r.en) : roleKey; }
 type TeamMemberRow = { id: number; name: string; roleKey: string; patientId: string; note: string };
 function personLabel(m: TeamMemberRow) { return m.name ? `${m.name} · ${memberRoleLabel(m.roleKey)}` : `${memberRoleLabel(m.roleKey)} · ${T("待填名字", "Name to fill in")}`; }
-function memberPatientLabel(patientId: string) { return patientId === "patient-zero" ? T("Patient Zero · 爸爸", "Patient Zero · Dad") : patientId === "" ? T("未分配", "Not assigned yet") : patientId; }
+function memberPatientLabel(patientId: string) { return patientId === "patient-zero" ? T("示例客户 · 方示范", "Sample client · Fang Shifan") : patientId === "" ? T("未分配", "Not assigned yet") : patientId; }
 
 const TEAM_ROLE_OPTIONS = ["family", "manager", "dietitian", "exercise", "counselor", "aide", "physician"];
 const ROLE_TEAM_TASKS: Record<string, { zh: string; en: string }[]> = {
@@ -650,7 +650,7 @@ function RoleDutiesClients({ viewerRole, goRecord }: { viewerRole: ViewerRole; g
         {servedList.length > 0 ? (
           <div className="mt-1.5 flex flex-wrap gap-2">
             {servedList.map((pid) => pid === "patient-zero" ? (
-              <span key={pid} className="rounded-full bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">{T("Patient Zero · 爸爸", "Patient Zero · Dad")}</span>
+              <span key={pid} className="rounded-full bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">{T("示例客户 · 方示范", "Sample client · Fang Shifan")}</span>
             ) : /^P\d{3}$/.test(pid) ? (
               <button key={pid} type="button" className="rounded-full px-3 py-1.5 text-sm font-semibold text-white" style={{ background: TEAL }} onClick={() => goRecord(pid)}>{pid}</button>
             ) : (
@@ -781,7 +781,7 @@ function TeamMembersPanel({ patients }: { patients: Patient[] }) {
   });
   const groups: { key: string; label: string; items: TeamMemberRow[] }[] = [];
   const pz = members.filter((m) => m.patientId === "patient-zero");
-  if (pz.length > 0) groups.push({ key: "patient-zero", label: T("Patient Zero · 爸爸的团队", "Patient Zero · Dad's team"), items: pz });
+  if (pz.length > 0) groups.push({ key: "patient-zero", label: T("示例客户 · 方示范的团队", "Sample client · Fang Shifan's team"), items: pz });
   for (const p of patients) { const items = members.filter((m) => m.patientId === p.id); if (items.length > 0) groups.push({ key: p.id, label: T(`${p.id} 的团队`, `${p.id} team`), items }); }
   const others = members.filter((m) => m.patientId !== "" && m.patientId !== "patient-zero" && !patients.some((p) => p.id === m.patientId));
   if (others.length > 0) groups.push({ key: "other", label: T("其他患者", "Other patients"), items: others });
@@ -790,12 +790,12 @@ function TeamMembersPanel({ patients }: { patients: Patient[] }) {
   return (
     <div className="space-y-4">
       <Card title={T("团队成员 — 每个人一条", "Team members — one entry per person")}>
-        <Dismissible className="pr-8"><p className="text-sm">{T("岗位按 MDT 组织架构（YH-PLAT-ORG-001）来：平台总负责人、销售顾问、档案录入员、健康管理师、营养师、运动康复师、心理咨询师、生活管家，加上家人。每个人都是单独一条：一个名字、一个角色、负责一位患者，能看什么、能填什么、能不能上传文件，都按角色来；不同患者可以有不同的团队成员。组织表上标「待补」的岗位先留空缺（名字空着），之后填真名 — 不编名字。合作会诊医师是外部岗（德阳德善居医院），不登录系统：他的书面意见由档案录入员在「补录中心」上传归档。家人也是角色之一：Helen、姐姐、哥哥是爸爸（Patient Zero）的家人角色，在家人门户里看爸爸的完整情况。下一步：每人独立登录 — 现在先用页面顶部的名单切换查看身份（外部医师不在切换名单里）。", "Posts follow the MDT org chart (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, dietitian, rehab therapist, psychologist, care butler — plus family. Each person is their own entry: one name, one role, one patient they serve — what they see, enter and upload follows their role, and different patients can have different team members. Posts the org chart marks vacant （待补） start as empty slots (name left blank), to fill in with real names later — never invented. The consulting physician is an external post (Deyang Deshanju Hospital) and does not log in: their written opinions are uploaded and filed by the records clerk under Catch-up entries. Family is one of the roles: Helen, her sister and her brother hold the family role for their dad (Patient Zero) and see his complete picture through the Family Portal. Next step: per-person logins — for now, use the people switcher at the top of the page to view as each person (the external physician is not in the switcher).")}</p></Dismissible>
+        <Dismissible className="pr-8"><p className="text-sm">{T("岗位按 MDT 组织架构（YH-PLAT-ORG-001）来：平台总负责人、销售顾问、档案录入员、健康管理师、营养师、运动康复师、心理咨询师、生活管家，加上家人。每个人都是单独一条：一个名字、一个角色、负责一位患者，能看什么、能填什么、能不能上传文件，都按角色来；不同患者可以有不同的团队成员。组织表上标「待补」的岗位先留空缺（名字空着），之后填真名 — 不编名字。合作会诊医师是外部岗（德阳德善居医院），不登录系统：他的书面意见由档案录入员在「补录中心」上传归档。家人也是角色之一：示例家属甲、乙、丙（虚构）是示例客户方示范的家人角色，在家人门户里看方示范的完整情况。下一步：每人独立登录 — 现在先用页面顶部的名单切换查看身份（外部医师不在切换名单里）。", "Posts follow the MDT org chart (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, dietitian, rehab therapist, psychologist, care butler — plus family. Each person is their own entry: one name, one role, one patient they serve — what they see, enter and upload follows their role, and different patients can have different team members. Posts the org chart marks vacant （待补） start as empty slots (name left blank), to fill in with real names later — never invented. The consulting physician is an external post (Deyang Deshanju Hospital) and does not log in: their written opinions are uploaded and filed by the records clerk under Catch-up entries. Family is one of the roles: sample family members A, B and C (fictional) hold the family role for the sample client Fang Shifan and see the client's complete picture through the Family Portal. Next step: per-person logins — for now, use the people switcher at the top of the page to view as each person (the external physician is not in the switcher).")}</p></Dismissible>
       </Card>
-      <Card title={T("Patient Zero 的团队角色", "Team roles for Patient Zero")}>
+      <Card title={T("示例客户 · 方示范的团队角色", "Team roles for the sample client")}>
         <PatientTeamRolesEditor patientId="patient-zero" />
       </Card>
-      <Card title={T("Patient Zero 的团队职责与服务 — 按角色", "Patient Zero — team duties & services by role")}>
+      <Card title={T("示例客户 · 方示范的团队职责与服务 — 按角色", "Sample client · Fang Shifan — team duties & services by role")}>
         <PatientTeamServices patientId="patient-zero" />
       </Card>
       {groups.map((g) => (
@@ -820,7 +820,7 @@ function TeamMembersPanel({ patients }: { patients: Patient[] }) {
         <Card title={form.id ? T("编辑成员", "Edit member") : T("加一位成员", "Add a member")}>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm">{T("姓名（空缺就留空）", "Name (leave blank for an empty slot)")}
-              <input {...FIELDS.saveTeamMember.name} aria-label="Member name" className="mt-1 w-full rounded-lg border border-[var(--border)] px-2 py-1.5 text-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={T("例如 Helen", "e.g. Helen")} />
+              <input {...FIELDS.saveTeamMember.name} aria-label="Member name" className="mt-1 w-full rounded-lg border border-[var(--border)] px-2 py-1.5 text-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={T("例如 示例家属甲", "e.g. Sample family A")} />
             </label>
             <label className="text-sm">{T("角色（一个人一个角色）", "Role (one role per person)")}
               <select aria-label="Member role" className="mt-1 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1.5 text-sm" value={form.roleKey} onChange={(e) => setForm({ ...form, roleKey: e.target.value })}>
@@ -830,7 +830,7 @@ function TeamMembersPanel({ patients }: { patients: Patient[] }) {
             <label className="text-sm">{T("负责的患者", "Patient they serve")}
               <select aria-label="Member patient" className="mt-1 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1.5 text-sm" value={form.patientId} onChange={(e) => setForm({ ...form, patientId: e.target.value })}>
                 <option value="">{T("未分配", "Not assigned yet")}</option>
-                <option value="patient-zero">{T("Patient Zero · 爸爸", "Patient Zero · Dad")}</option>
+                <option value="patient-zero">{T("示例客户 · 方示范", "Sample client · Fang Shifan")}</option>
                 {patients.map((p) => (<option key={p.id} value={p.id}>{p.id}</option>))}
               </select>
             </label>
@@ -4510,7 +4510,7 @@ function CatchupTab({ patients, viewerRole, viewerName, go }: { patients: Patien
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <label className="block text-sm">{T("患者", "Patient")}
               <select aria-label="Catch-up patient" className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm" value={patientId} onChange={(e) => setPatientId(e.target.value)}>
-                <option value="patient-zero">{T("Patient Zero · 爸爸", "Patient Zero · Dad")}</option>
+                <option value="patient-zero">{T("示例客户 · 方示范", "Sample client · Fang Shifan")}</option>
                 {patients.map((p) => (<option key={p.id} value={p.id}>{p.id}</option>))}
                 <option value="">{T("未指定患者", "No patient specified")}</option>
               </select>
@@ -4616,7 +4616,7 @@ const TECHDOC_SUMMARY = [
   "Full document: YH-TECH-001 v1.3, 44 pages (Word) — in Google Drive, folder \"Jiang → Handover files\", file: Houyuan Health Technical Documentation_MUSE.docx",
   "",
   "1. What the system is",
-  "A chronic-disease management data platform for Houyuan Health, built around lifestyle medicine's six pillars: nutrition, physical activity, sleep, stress management, social connectedness, and avoiding risky substances. A senior-care module uses the same structure, with Helen's father as Patient Zero (the first example patient).",
+  "A chronic-disease management data platform for Houyuan Health, built around lifestyle medicine's six pillars: nutrition, physical activity, sleep, stress management, social connectedness, and avoiding risky substances. A senior-care module uses the same structure, with a sample elderly client, 方示范 (Fang Shifan), as the first example patient (fictional).",
   "",
   "2. Architecture",
   "- Patient app (planned as a WeChat mini-program for China) for daily logging and check-ins.",
@@ -4644,7 +4644,7 @@ const TECHDOC_SUMMARY = [
   "150-minute weekly activity goal (moderate + vigorous minutes, talk test for intensity); AHA added-sugar limits (women/children ≤25 g/day, men ≤36 g/day); AHA sodium (~2,300 mg/day general, <1,500 mg/day for chronic disease / hypertension); protein per kg of body weight. Note: a source sheet's figure 'protein energy 6,820 kcal' is a known error — 84 g protein × 4 kcal/g = 336 kcal; the website calculator uses the correct formula.",
   "",
   "9. Still open (next steps)",
-  "- Helen's father's medication list and blood-work schedule — to be provided.",
+  "- Sample client medication list and blood-work schedule — fictional, to be filled with demo values.",
   "- Week 1 start date for the 26-week roadmap — to be filled in.",
   "- Day 0 baseline measurements — to be measured.",
   "- Care-team names — empty slots to fill in.",
@@ -4669,8 +4669,8 @@ const HANDOVER_CHECKLIST = [
   "[ ] Roadmap Tracker spreadsheet — folder \"Management\"; fill in the Week 1 start date in cell B1.",
   "",
   "Waiting on Helen / the family:",
-  "[ ] Father's medication list.",
-  "[ ] Father's blood-work schedule.",
+  "[ ] Sample client's medication list (fictional demo values).",
+  "[ ] Sample client's blood-work schedule (fictional demo values).",
   "[ ] Week 1 start date.",
   "[ ] Day 0 baseline measurements.",
   "[ ] Care-team names for the empty slots.",

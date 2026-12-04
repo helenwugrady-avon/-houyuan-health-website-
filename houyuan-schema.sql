@@ -84,7 +84,7 @@ create table if not exists public.patients (
 --                 later without changing the table)
 --   patient_id = the patient code (P001 …), or NULL when the
 --                entry is not about one of the listed patients —
---                e.g. Today ticks are for "Patient Zero" and
+--                e.g. Today ticks are for the sample client (id patient-zero, 方示范 / Fang Shifan) and
 --                catch-up entries may have no patient picked;
 --                the label the tester saw is kept in payload.
 --                (Plain text on purpose, no foreign key, so
