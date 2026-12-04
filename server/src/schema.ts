@@ -332,7 +332,7 @@ export const pricingSelections = sqliteTable("pricing_selections", {
    a role brings that role's task list for that patient. Family is a role
    like any other; family members linked to a patient see that patient's
    complete picture (the Family Portal). patient_id "patient-zero" is
-   Helen's dad; "" means not assigned to a patient yet. */
+   the fictional sample client 方示范 (Fang Shifan); "" means not assigned to a patient yet. */
 export const teamMembers = sqliteTable("team_members", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull().default(""),

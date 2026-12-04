@@ -83,16 +83,16 @@ function numOrNull(s: string): number | null {
 function strOr(v: number | null | undefined): string { return v == null ? "" : String(v); }
 
 /* ---------- Red flags — always visible on Today and Exercise ----------
-   From the 24-hour checklist's red box and the care plan's stop signals:
-   what to stop for, and what must be reported the same day. */
+   Generic sample safety for the fictional sample client 方示范:
+   when to stop, and what to report the same day. */
 export function RedFlagBox() {
   return (
     <div className="rounded-xl border-2 p-4" style={{ borderColor: RED, background: "#fdeceb", color: "#57231e" }}>
       <p className="text-base font-bold" style={{ color: RED }}>{T("红色提醒 — 出现任何一条，立即停下", "Red flags — if any of these appear, stop at once")}</p>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm">
-        <li><strong>{T("运动中立即停止并记录：", "Stop exercise at once and note it down: ")}</strong>{T("胸口闷痛/压迫感 · 明显心慌 · 气短比平时加重 · 头晕 · 面色发白 · 出冷汗 · 说话断句变短。站立时面色发白/发紫、腿发抖、撑不住、膝盖刺痛，马上扶住坐下。", "chest pain or pressure, strong palpitations, worse breathlessness, dizziness, pale face, cold sweat, speech breaking into short phrases. When standing: face turning pale or blue, legs shaking, cannot hold on, sharp knee pain — help them sit down immediately.")}</li>
+        <li><strong>{T("运动中立即停止并记录：", "Stop exercise at once and note it down: ")}</strong>{T("头晕、气短、胸口不舒服或哪里疼，马上停下，扶着坐下休息（示例）。", "dizziness, shortness of breath, chest discomfort or any pain — help them sit down and rest (sample).")}</li>
         <li><strong>{T("发热不练：", "Fever means no training: ")}</strong>{T("当日发热（体温 ≥ 37.3℃）或任何感染症状，全日停训并就医评估。", "Fever (≥ 37.3 °C) or any infection signs that day: no training at all; get assessed.")}</li>
-        <li><strong>{T("当天上报健康管理师/医生：", "Tell the health manager / doctor the same day: ")}</strong>{T("任何一次跌倒或差点跌倒（即使没受伤）；皮肤发红 30 分钟不退、破损、水泡；呛咳不止、声音变哑、进食量突然减半。", "any fall or near-fall (even unhurt); skin redness not fading within 30 minutes, broken skin or a blister; persistent choking cough, a hoarse voice, or eating suddenly halved.")}</li>
+        <li><strong>{T("当天上报健康管理师/医生：", "Tell the health manager / doctor the same day: ")}</strong>{T("任何一次跌倒或差点跌倒（即使没受伤）；或者看起来和平时明显不一样（示例）。", "any fall or near-fall (even unhurt), or anything that seems clearly different from usual (sample).")}</li>
         <li><strong>{T("紧急情况先打电话，不要等网站回复。", "In an emergency, phone first — never wait for a website reply.")}</strong></li>
       </ul>
     </div>
@@ -105,31 +105,31 @@ export function RedFlagBox() {
    from the checklist; each family's times can differ in the real system. */
 type CareItem = { key: string; time: string; zh: string; en: string; who: "aide" | "family"; note?: string };
 const CARE_ITEMS: CareItem[] = [
-  { key: "morning-care", time: "06:00–07:30", zh: "晨间护理", en: "Morning care", who: "family", note: "全身擦洗（温水＋淡酒精）＋刷牙；换干净衣服；查皮肤" },
-  { key: "protein-drink", time: "06:30–07:30", zh: "晨间营养饮", en: "Morning nutrition drink", who: "family", note: "医生开的蛋白营养饮：1 份＋双倍水，冲淡了喝" },
-  { key: "breakfast-prep", time: "07:00–07:30", zh: "备早餐", en: "Prepare breakfast", who: "family", note: "备早餐，8:00 准时开饭" },
-  { key: "get-up", time: "07:30–08:00", zh: "起床·穿衣", en: "Get up & dress", who: "aide", note: "三步起床，每步停 30 秒；锁刹车" },
-  { key: "breakfast", time: "08:00–08:45", zh: "早餐·晨药", en: "Breakfast & morning medicine", who: "aide", note: "坐位 90°，小口慢咽；干稀分开；进食不说话" },
-  { key: "breathing", time: "08:45–09:15", zh: "餐后呼吸训练", en: "Breathing exercises", who: "aide", note: "腹式＋缩唇呼吸：吸 3 秒、呼 6 秒" },
-  { key: "exercise-a", time: "09:15–10:00", zh: "上午运动 A 组", en: "Morning exercise — Group A", who: "aide", note: "分 3 小节，每节 8 分钟，节间休息 5 分钟；动作见「运动与认知」页" },
-  { key: "water-relief", time: "10:00–10:30", zh: "饮水·减压", en: "Water & pressure relief", who: "aide", note: "喝水；前倾/侧倾各 30 秒；查坐骨皮肤" },
-  { key: "cognitive-1", time: "10:30–11:10", zh: "认知训练 ①", en: "Brain training 1", who: "aide", note: "怀旧相册＋手指操；不考记忆" },
-  { key: "sunlight", time: "11:10–12:00", zh: "日光·自由活动", en: "Sunlight & free time", who: "aide", note: "晒太阳 15–20 分钟；避强光、保暖" },
-  { key: "lunch", time: "12:00–13:00", zh: "午餐", en: "Lunch", who: "aide", note: "同早餐标准；餐后坐 30 分钟再午休" },
-  { key: "nap", time: "13:00–14:30", zh: "午休", en: "Midday rest", who: "aide", note: "睡前排尿；醒后先坐 30 秒再起身" },
-  { key: "wake-water", time: "14:30–15:00", zh: "起床·饮水", en: "Wake up & water", who: "aide", note: "温水 150–200ml；查皮肤（骶尾、足跟）" },
-  { key: "exercise-b", time: "15:00–15:40", zh: "下午运动 B 组", en: "Afternoon exercise — Group B", who: "aide", note: "轻拉伸约 15 分钟；比上午更轻" },
-  { key: "cognitive-2", time: "15:40–16:10", zh: "认知训练 ②", en: "Brain training 2", who: "aide", note: "音乐/算题/拼图；与上午不同" },
-  { key: "social", time: "16:10–17:00", zh: "社交时段", en: "Social time", who: "aide", note: "聊天/视频/讲故事；多听不打断" },
-  { key: "snack", time: "17:00–17:30", zh: "加餐", en: "Afternoon snack", who: "aide", note: "酸奶/软水果，少量；同正餐防护" },
-  { key: "light-chores", time: "17:30–18:00", zh: "轻家务·自由", en: "Light chores & free time", who: "family" },
-  { key: "evening-activity", time: "18:00–18:50", zh: "晚间活动", en: "Evening activity", who: "family", note: "活动 40–50 分钟" },
-  { key: "dinner-prep", time: "19:00–20:00", zh: "休息·做晚饭", en: "Rest & make dinner", who: "family" },
-  { key: "dinner", time: "20:00–20:30", zh: "晚餐", en: "Dinner", who: "family", note: "七分饱，减少夜里负担" },
-  { key: "wash-relax", time: "20:30–21:00", zh: "洗漱·放松", en: "Wash & relax", who: "family", note: "轻清洁＋刷牙" },
-  { key: "bed-check", time: "21:00–21:30", zh: "上床·睡前检查", en: "Bed & bedtime check", who: "family" },
-  { key: "night-1", time: "23:00", zh: "夜间巡查 ①", en: "Night check 1", who: "family", note: "查排尿/尿布，湿了就换；翻身一次" },
-  { key: "night-2", time: "03:00", zh: "夜间巡查 ②", en: "Night check 2", who: "family", note: "同第一次；翻身一次" },
+  { key: "morning-care", time: "07:00–07:30", zh: "起床洗漱", en: "Get up and wash", who: "family", note: "洗脸、刷牙、换白天的衣服（示例）" },
+  { key: "protein-drink", time: "07:30", zh: "晨间温饮", en: "Morning warm drink", who: "family", note: "一杯温水或普通热饮（示例，非处方营养品）" },
+  { key: "breakfast-prep", time: "07:30–08:00", zh: "备早餐", en: "Prepare breakfast", who: "family", note: "准备普通早餐（示例）" },
+  { key: "get-up", time: "08:00", zh: "到客厅坐坐", en: "Get ready for the sitting room", who: "aide", note: "换好衣服，到客厅坐下（示例）" },
+  { key: "breakfast", time: "08:00–08:45", zh: "早餐", en: "Breakfast", who: "aide", note: "普通软食，例如粥、蛋、蔬菜（示例）" },
+  { key: "breathing", time: "09:00", zh: "饭后休息", en: "Rest after breakfast", who: "aide", note: "坐着休息，看看报纸或电视（示例）" },
+  { key: "exercise-a", time: "09:30", zh: "室内慢走", en: "Indoor walk", who: "aide", note: "助行架走约 10 分钟，累了就停（示例）；细节见「运动与认知」" },
+  { key: "water-relief", time: "10:30", zh: "休息饮水", en: "Rest and water", who: "aide", note: "喝一杯水，坐下歇一歇（示例）" },
+  { key: "cognitive-1", time: "11:00", zh: "益智活动", en: "Puzzle or photo album", who: "aide", note: "简单拼图或翻翻相册（示例）" },
+  { key: "sunlight", time: "11:30", zh: "窗边坐一坐", en: "Sit by a window", who: "aide", note: "在窗边坐一会儿（示例）" },
+  { key: "lunch", time: "12:00", zh: "午餐", en: "Lunch", who: "aide", note: "普通午餐（示例）" },
+  { key: "nap", time: "13:00–14:30", zh: "午休", en: "Midday rest", who: "aide", note: "午睡一会儿（示例）" },
+  { key: "wake-water", time: "14:30", zh: "起床饮水", en: "Wake and drink water", who: "aide", note: "喝一杯温水（示例）" },
+  { key: "exercise-b", time: "15:00", zh: "坐位活动", en: "Seated exercises", who: "aide", note: "耸肩、脚踝画圈（示例）；细节见「运动与认知」" },
+  { key: "cognitive-2", time: "15:40", zh: "音乐或分类", en: "Music or sorting", who: "aide", note: "听喜欢的音乐，或把卡片分分类（示例）" },
+  { key: "social", time: "16:10", zh: "聊天时间", en: "Chat time", who: "aide", note: "给家人打个电话或聊会天（示例）" },
+  { key: "snack", time: "17:00", zh: "茶点", en: "Afternoon tea", who: "aide", note: "一点水果或点心（示例）" },
+  { key: "light-chores", time: "17:30", zh: "轻家务", en: "Light chores", who: "family" },
+  { key: "evening-activity", time: "18:00", zh: "晚间活动", en: "Evening activity", who: "family", note: "看电视或散步（示例）" },
+  { key: "dinner-prep", time: "18:00–18:30", zh: "做晚饭", en: "Make dinner", who: "family" },
+  { key: "dinner", time: "18:30", zh: "晚餐", en: "Dinner", who: "family", note: "普通晚餐（示例）" },
+  { key: "wash-relax", time: "20:00", zh: "洗漱", en: "Wash", who: "family", note: "洗漱、准备睡觉（示例）" },
+  { key: "bed-check", time: "21:00", zh: "上床", en: "Bedtime", who: "family" },
+  { key: "night-1", time: "夜间", zh: "夜间平安查看 ①", en: "Night safety check 1", who: "family", note: "看一眼是否安睡（示例）Look in to check they are sleeping (sample)" },
+  { key: "night-2", time: "清晨", zh: "夜间平安查看 ②", en: "Night safety check 2", who: "family", note: "看一眼是否安睡（示例）Look in to check they are sleeping (sample)" },
 ];
 const CARE_GROUPS: { titleZh: string; titleEn: string; keys: string[] }[] = [
   { titleZh: "晨间 · 家人", titleEn: "Morning · family", keys: ["morning-care", "protein-drink", "breakfast-prep"] },
@@ -247,8 +247,8 @@ export function TodayTab() {
         </SCard>
       ) : null}
       {sub === "night" ? (
-        <SCard title={T("夜间照护 — 家人（23:00–07:30）", "Night care — family (23:00–07:30)")}>
-          <Dismissible className="pr-8"><p className="mb-1 text-sm text-[var(--dim)]">{T("晚上和清晨由家人做：23:00、03:00 各巡查一次，查排尿/尿布、翻身一次；皮肤发红或异常，早上告诉健康管理师。", "Family cover the night and early morning: checks at 23:00 and 03:00, one turn each time; report any skin redness in the morning.")}</p></Dismissible>
+        <SCard title={T("夜间照护 — 家人（示例）", "Night care — family (sample)")}>
+          <Dismissible className="pr-8"><p className="mb-1 text-sm text-[var(--dim)]">{T("晚上由家人照看：睡前和夜里各看一眼是否安睡（示例）；有任何异常，早上告诉团队。", "Family cover the night: look in once or twice to check they are sleeping (sample); tell the team in the morning about anything unusual.")}</p></Dismissible>
           {renderGroup([...CARE_GROUPS[3]!.keys, ...CARE_GROUPS[0]!.keys])}
         </SCard>
       ) : null}
@@ -362,31 +362,31 @@ function EveningCheckinForm({ date }: { date: string }) {
    SpO2 and fever decide whether today is a training day at all. */
 type ExAction = { key: string; zh: string; en: string; how: string; prescribed: string; caution: string };
 const ACTIONS_A: ExAction[] = [
-  { key: "a1", zh: "腹式呼吸", en: "Diaphragmatic breathing", how: "坐位，手放腹部，吸气鼓腹、呼气收腹", prescribed: "10 次 × 2 组", caution: "呼气比吸气长；头晕即停" },
-  { key: "a2", zh: "坐位伸腿", en: "Seated leg extension", how: "坐稳，一条腿缓慢伸直悬空 5 秒，放下，换腿", prescribed: "8 次/侧", caution: "膝盖不甩；僵硬的腿幅度以不痛为准" },
-  { key: "a3", zh: "坐位抬腿", en: "Seated leg lift", how: "大腿抬起离椅面 5 厘米停 3 秒", prescribed: "6 次/侧", caution: "身体不后仰借力" },
-  { key: "a4", zh: "骨盆前后倾", en: "Pelvic tilts", how: "缓慢弓背—挺腰交替", prescribed: "8 次", caution: "动作幅度小、速度慢" },
-  { key: "a5", zh: "上肢举瓶", en: "Arm raises with bottles", how: "双手各握 0.5kg 水瓶，前举—放下", prescribed: "8 次 × 2 组", caution: "肩痛即停；不用弹力带高强度" },
-  { key: "a6", zh: "手指操", en: "Finger exercises", how: "握拳—张开，对指捏", prescribed: "10 次", caution: "配合计数，兼做认知" },
+  { key: "a1", zh: "肩部环绕", en: "Shoulder rolls", how: "坐稳，双肩慢慢向后画圈", prescribed: "10 次", caution: "慢慢做；不舒服就停（示例）" },
+  { key: "a2", zh: "坐位踏步", en: "Seated marching", how: "坐稳，左右脚轮流抬起、放下", prescribed: "20 次", caution: "扶好椅子（示例）" },
+  { key: "a3", zh: "脚踝画圈", en: "Ankle circles", how: "脚尖慢慢画圈，左右脚各做", prescribed: "每侧 10 圈", caution: "动作轻柔（示例）" },
+  { key: "a4", zh: "双手上举", en: "Arm raises", how: "双手慢慢举过头，再放下", prescribed: "8 次", caution: "肩膀不舒服就停（示例）" },
+  { key: "a5", zh: "坐位转身", en: "Seated twist", how: "双手放膝上，慢慢左右转", prescribed: "每侧 5 次", caution: "幅度小（示例）" },
+  { key: "a6", zh: "手指操", en: "Finger exercises", how: "握拳—张开", prescribed: "10 次", caution: "配合数数（示例）" },
 ];
 const ACTIONS_B: ExAction[] = [
-  { key: "b1", zh: "颈肩环绕", en: "Neck & shoulder rolls", how: "缓慢耸肩、转头", prescribed: "各 8 次", caution: "速度极慢" },
-  { key: "b2", zh: "踝泵", en: "Ankle pumps", how: "脚尖上勾—下踩交替（家属可辅助）", prescribed: "15 次/侧", caution: "促进回流，防血栓" },
-  { key: "b3", zh: "僵硬腿轻柔拉伸", en: "Gentle stretch of the stiff leg", how: "家属托住小腿缓慢活动膝关节，不弹振", prescribed: "5 次", caution: "痉挛时立即停住，等它自己松开，绝不硬掰" },
-  { key: "b4", zh: "坐位转体", en: "Seated trunk rotation", how: "双手抱肩，缓慢左右转", prescribed: "5 次/侧", caution: "幅度减半" },
+  { key: "b1", zh: "深呼吸", en: "Deep breathing", how: "坐稳，慢慢吸气、慢慢呼气", prescribed: "5 次", caution: "头晕就停（示例）" },
+  { key: "b2", zh: "坐站练习", en: "Sit-to-stand practice", how: "扶着椅子扶手站起、坐下", prescribed: "5 次", caution: "旁边有人看着（示例）" },
+  { key: "b3", zh: "伸展手臂", en: "Arm stretch", how: "双手向前伸直，停 5 秒", prescribed: "5 次", caution: "不用力拉（示例）" },
+  { key: "b4", zh: "室内慢走", en: "Short indoor walk", how: "有人陪着在室内慢走", prescribed: "约 5 分钟", caution: "累了就坐下休息（示例）" },
 ];
 
 const STANDING_PHASES: { title: string; goal: string; items: string[]; advance: string; checkpoint?: boolean }[] = [
-  { title: "第 0 天 Day 0", goal: "先测一次基线 Take the baseline first", items: ["量体重、膝能弯多少度、扶着能站几秒、血压 / 脉搏 / 血氧、一天痉挛几次，全部实测填入（团队在「团队录入 → 团队表单 → 站立进阶监测」记录）", "没有基线，后面的进步就没有得比 — 不猜、不编。"], advance: "基线测完，填好，才开始第 1 周。" },
-  { title: "第 1–2 周 Weeks 1–2", goal: "关节松开、腿不抽 Loosen the joints, calm the spasms", items: ["热敷按摩僵硬的腿 10 分钟", "被动屈膝 12 次 × 2 组", "踝泵 15 次 × 2 组", "臀桥 6 次 × 2 组", "腹式呼吸 10 次 × 2 组（坐稳，吸气鼓肚子、慢慢呼气）", "股四头肌等长收缩 6 次 × 2 组（膝下垫毛巾卷，膝盖往下压、大腿绷紧 5 秒）", "坐位平衡 5 次（坐稳不扶手，左右轻轻倾斜，坚持 10 秒）"], advance: "进阶判据：痉挛减少、被动屈膝角度比基线增大。" },
-  { title: "第 3–4 周 Weeks 3–4", goal: "坐稳、脚能踩地 Sit steadily, feet flat on the floor", items: ["接着做第 1–2 周全部动作", "坐姿伸膝 8 次 × 2 组（勾脚慢慢伸直停 5 秒）", "坐位抬腿 6 次/侧", "床边踩地：坐床边，双脚踩地感受承重（有人扶），每次 30 秒 × 3", "站立床 / 踩秤：须康复治疗师在场，家属不自行操作"], advance: "★ 第 4 周检查点（见下）：达标才进下一阶段；未达标重复本阶段，不进扶站。", checkpoint: true },
-  { title: "第 5–6 周 Weeks 5–6", goal: "扶着能站住 Stand with support", items: ["继续前面动作", "扶手坐站训练（坐下—站起）10 次 × 3 组", "原地踏步 10 次", "扶站：双手扶助行器或牢固扶手站立，从 5 分钟起，全程有人搀扶在旁，5–10 分钟", "站立床角度 45°→70°，按治疗师定的角度，不自己调高"], advance: "进阶判据：连续 1 周扶站稳定且无停止信号。" },
-  { title: "第 7–8 周 Weeks 7–8", goal: "站稳、能挪小步 Stand steadily, take small steps", items: ["扶站时间延到 10–15 分钟", "站着左右挪重心", "扶着原地小步走", "室内辅助移步：治疗师评估允许后，扶助行器在室内走 5–10 米，每周 2–3 次", "每周测量一次：扶站秒数、膝角度、痉挛次数，交给健康管理师"], advance: "按治疗师判定进阶，不按固定天数。4 周版做到第 4 周检查点即为完整一疗程；8 周版走完四阶段。" },
+  { title: "第 0 天 Day 0", goal: "先记一下起点 Note the starting point（示例）", items: ["记下今天能慢走几分钟、坐着能做几个动作（示例数据；团队在「团队录入 → 团队表单 → 站立进阶监测」记录）", "没有起点，后面的进步就没有得比 — 不猜、不编。"], advance: "记好起点，再开始第 1 周（示例）。" },
+  { title: "第 1–2 周 Weeks 1–2", goal: "先活动开 Get moving gently", items: ["耸肩 10 次", "坐位踏步 20 次", "脚踝画圈 每侧 10 圈", "双手举过头 5 次", "深呼吸 5 次", "坐着转头 左右各 5 次", "室内慢走 5 分钟（示例）"], advance: "感觉轻松就进入下一阶段（示例）。" },
+  { title: "第 3–4 周 Weeks 3–4", goal: "多走一点 Walk a little more", items: ["接着做第 1–2 周的动作", "室内慢走延到 10 分钟", "坐站练习 5 次（扶着椅子扶手）", "听音乐时跟着拍手 2 分钟", "每周记一次能走几分钟"], advance: "★ 第 4 周检查点（见下）：觉得轻松再进下一阶段；不轻松就继续本阶段（示例）。", checkpoint: true },
+  { title: "第 5–6 周 Weeks 5–6", goal: "保持节奏 Keep the rhythm", items: ["继续前面的动作", "室内慢走 10–15 分钟", "坐站练习 8 次", "原地踏步 20 次", "有人陪着在走廊或院子里走一走"], advance: "连续一周都觉得轻松再进阶（示例）。" },
+  { title: "第 7–8 周 Weeks 7–8", goal: "养成习惯 Make it a habit", items: ["每天固定时间慢走", "慢走后坐下喝水休息", "和家人一起散步", "每周记一次能走几分钟，交给健康管理师", "累了就停，不和别人比"], advance: "这是示例进度；真实客户按团队评估决定（示例）。" },
 ];
 
 const COG_MENU: { cat: string; en: string; what: string; how: string; mins: string }[] = [
-  { cat: "语言·对话", en: "Conversation", what: "聊今天做了什么", how: "开放式提问，不考记忆；说不完整就等着，不替他说", mins: "10 分钟" },
-  { cat: "语言·命名", en: "Naming", what: "认常见物品", how: "指着杯子、毛巾问“这是什么”，答不上就告诉他", mins: "5 分钟" },
+  { cat: "语言·对话", en: "Conversation", what: "聊今天做了什么", how: "开放式提问，不考记忆；说不完整就等着，不替示例客户说", mins: "10 分钟" },
+  { cat: "语言·命名", en: "Naming", what: "认常见物品", how: "指着杯子、毛巾问“这是什么”，答不上就告诉示例客户", mins: "5 分钟" },
   { cat: "语言·复述", en: "Repetition", what: "短句跟读", how: "慢慢重复一遍，不纠正口齿", mins: "5 分钟" },
   { cat: "怀旧回忆", en: "Reminiscing", what: "翻老照片讲过去", how: "只问开放式问题（“这是在哪拍的？”），不考记忆", mins: "15–20 分钟" },
   { cat: "手指精细", en: "Fine finger skills", what: "握拳张开、数豆子、拧瓶盖、叠毛巾", how: "顺带完成轻家务", mins: "10 分钟" },
@@ -708,7 +708,7 @@ export function ExerciseBrainTab() {
     <div className="space-y-4">
       <div>
         <h2 className="text-xl font-bold" style={{ color: TEAL }}>{T("运动与认知", "Exercise & Brain")}</h2>
-        <Dismissible className="pr-8"><p className="text-sm text-[var(--dim)]">{T("站立进阶是核心，坐位 A/B 组照常做，动脑每天两段。练之前先量血压、脉搏、血氧；站立床、助行器站立、负重必须有康复治疗师在场，家属只做床上和坐位的安全动作。", "The standing progression is the core plan, the seated A/B groups run alongside, and brain training happens twice a day. Measure BP, pulse and SpO2 before training; standing-bed, walker-standing and weight-bearing work only ever happens with the rehab therapist present.")}</p></Dismissible>
+        <Dismissible className="pr-8"><p className="text-sm text-[var(--dim)]">{T("示例方案：坐位 A/B 组加一段室内慢走（活动进阶），动脑每天两段。练之前先量血压和脉搏；身体不舒服的日子就休息。", "Sample plan: seated A/B groups plus a short indoor walk (the activity steps), and brain training twice a day. Measure BP and pulse before training; rest on days they feel unwell.")}</p></Dismissible>
       </div>
       <div className="rounded-xl border-2 p-4" style={{ borderColor: AMBER, background: "#fdf6dd", color: "#5c4a10" }}>
         <p className="font-bold">{T("练之前先过这一关", "Before any training, pass this check")}</p>
@@ -728,7 +728,7 @@ export function ExerciseBrainTab() {
                 {p.items.map((it) => (<li key={it}>{it}</li>))}
               </ul>
               <p className="mt-2 rounded-lg p-3 text-sm font-semibold" style={p.checkpoint ? { background: "#fbf3d9", color: "#7a5b12" } : { background: "#e3efec", color: TEAL }}>{p.advance}</p>
-              {p.checkpoint ? <p className="mt-2 text-sm text-[var(--dim)]">{T("检查点由康复治疗师判定，在「团队录入 → 团队表单 → 第 4 周检查点」里记录：膝角度比第 0 天增大、痉挛减少、坐位稳、双脚能踩地。", "The therapist records the verdict under Staff entry → Team forms → Week-4 checkpoint: knee angle up from Day 0, fewer spasms, steady sitting, feet flat on the floor.")}</p> : null}
+              {p.checkpoint ? <p className="mt-2 text-sm text-[var(--dim)]">{T("检查点由团队判定，在「团队录入 → 团队表单 → 第 4 周检查点」里记录（示例）。", "The team records the verdict under Staff entry → Team forms → Week-4 checkpoint (sample).")}</p> : null}
             </SCard>
           ))}
           <RedFlagBox />
@@ -804,8 +804,8 @@ export function ExerciseBrainTab() {
 
 /* ================= Medications & Labs 用药与化验 =================
    Two brand-new screens from the sitemap. The medication list and the lab
-   schedule start EMPTY — Helen will provide the real prescription and the
-   blood-work schedule later; nothing is invented here. */
+   schedule start EMPTY — demo values for the fictional sample client
+   (方示范) may be added later; nothing is invented here. */
 const MED_FREQUENCIES = ["每天一次 Once a day", "每天两次 Twice a day", "每天三次 Three times a day", "每隔一天 Every other day", "每周一次 Once a week", "每月一次 Once a month", "每两个月一次 Every two months", "按需 When needed"];
 const MED_TIMES = ["早上（早餐时）Morning, with breakfast", "中午（午餐时）Midday, with lunch", "晚上（晚餐时）Evening, with dinner", "睡前 Bedtime", "早上＋晚上 Morning & evening"];
 const LAB_FREQUENCIES = ["每周 Weekly", "每月 Monthly", "每季度 Every 3 months", "每年 Yearly", "按需 When arranged"];
@@ -1047,7 +1047,7 @@ export function catchupAreaLabel(key: string): string {
   return a ? T(a.zh, a.en) : key;
 }
 export function catchupPatientLabel(patientId: string): string {
-  if (patientId === "patient-zero") return T("Patient Zero · 爸爸", "Patient Zero · Dad");
+  if (patientId === "patient-zero") return T("示例客户 · 方示范", "Sample client · Fang Shifan");
   if (patientId === "") return T("未指定患者", "No patient specified");
   return patientId;
 }
