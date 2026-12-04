@@ -800,7 +800,7 @@ var ROLE_DUTIES={
  family:[["夜间巡查与晨间护理（见「今日」的家人视图）","Night checks and morning care (see the Family view in Today)"],["上传处方与化验报告；漏了去「补录中心」补","Upload prescriptions and lab reports; file anything missed under Catch-up entries"],["记录家人观察，写进每日小结","Record family observations in the daily note"]],
  patient:[["按方案完成每日打卡与「记录我的一天」","Follow the plan: daily check-ins and Log my day"],["每周看一次周小结，有问题随时留言","Read the weekly summary; message any time with questions"]]
 };
-/* Which roles are on Patient Zero's team (the org chart's structure);
+/* Which roles are on the sample client's team (方示范, id patient-zero) (the org chart's structure);
    P001–P014 start with none chosen, exactly as in the live prototype. */
 var PZ_TEAM_ROLES=["family","manager","dietitian","exercise","counselor","aide","physician"];
 function servedPatients(roleKey){
@@ -820,7 +820,7 @@ function roleDutiesClientsHTML(){
   +'</div><div><p style="margin:0;font-weight:700;color:var(--teal);font-size:.92rem">'+T("我服务的患者","Clients I serve")+"</p>";
  if(served.length){
   b+='<div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem">'+served.map(function(pid){
-   if(pid==="patient-zero")return '<span class="tag" style="padding:.35rem .7rem;font-size:.85rem">'+T("Patient Zero · 爸爸","Patient Zero · Dad")+"</span>";
+   if(pid==="patient-zero")return '<span class="tag" style="padding:.35rem .7rem;font-size:.85rem">'+T("示例客户 · 方示范","Sample client · Fang Shifan")+"</span>";
    if(/^P\d{3}$/.test(pid))return '<button type="button" class="btn" style="min-height:2rem;padding:.3rem .8rem" data-gorecord="'+pid+'">'+pid+"</button>";
    return '<span class="tag" style="padding:.35rem .7rem;font-size:.85rem">'+esc(pid)+"</span>";
   }).join("")+"</div>";
@@ -1106,7 +1106,7 @@ function renderCatchup(){
  h+=viewOnlyNote();
  if(canUpload){
   var form='<div class="fgrid">'
-   +'<label class="fl">'+T("患者","Patient")+'<select class="inp" disabled aria-label="Catch-up patient"><option>'+T("Patient Zero · 爸爸","Patient Zero · Dad")+"</option>"+PATIENTS.map(function(p){return "<option>"+p.id+"</option>";}).join("")+"<option>"+T("未指定患者","No patient specified")+"</option></select></label>"
+   +'<label class="fl">'+T("患者","Patient")+'<select class="inp" disabled aria-label="Catch-up patient"><option>'+T("示例客户 · 方示范","Sample client · Fang Shifan")+"</option>"+PATIENTS.map(function(p){return "<option>"+p.id+"</option>";}).join("")+"<option>"+T("未指定患者","No patient specified")+"</option></select></label>"
    +'<label class="fl">'+T("这是什么","What it is")+'<select class="inp" disabled aria-label="Catch-up entry type">'+CATCHUP_TYPES.map(function(t){return "<option"+(t[0]==="prescription"?" selected":"")+">"+T(t[1],t[2])+"</option>";}).join("")+"</select></label>"
    +'<label class="fl">'+T("它属于哪一天（可补过去的日期）","Date it belongs to (may be in the past)")+'<input class="inp" type="date" disabled aria-label="Date the entry belongs to"></label>'
    +'<label class="fl">'+T("归到哪个服务 / 页面（可改）","Links to which service / page (changeable)")+'<select class="inp" disabled aria-label="Catch-up link area">'+CATCHUP_AREAS.map(function(a){return "<option"+(a[0]==="meds"?" selected":"")+">"+T(a[1],a[2])+"</option>";}).join("")+"</select></label>"
@@ -1617,17 +1617,17 @@ function renderResources(){
 }
 /* ================= People — one entry per person (mirrors the live site) =================
    Each person holds ONE role for ONE patient, following the MDT org chart
-   (YH-PLAT-ORG-001). The people Helen has named come first — Helen, her
-   sister and her brother as the family role for her dad (Patient Zero), and
-   her dad as Patient Zero — then the MDT posts as slots: posts the org
+   (YH-PLAT-ORG-001). The fictional sample family comes first — three sample
+   family members (示例家属甲/乙/丙) and the sample client 方示范 Fang Shifan
+   (internal id patient-zero; sample data only) — then the MDT posts as slots: posts the org
    chart marks vacant （待补） stay nameless (never invented). The consulting
    physician is an external post （德阳德善居医院）: listed here, but NOT in
    the viewer switcher — they do not log in. */
 var PEOPLE=[
- {name:"Helen",role:"family",roleZh:"家人 Family",patient:"patient-zero",note:"家人 Family"},
- {name:"姐姐 Sister",role:"family",roleZh:"家人 Family",patient:"patient-zero",note:"家人 · 真名待填 Family — real name to fill in"},
- {name:"哥哥 Brother",role:"family",roleZh:"家人 Family",patient:"patient-zero",note:"家人 · 真名待填 Family — real name to fill in"},
- {name:"爸爸 Dad",role:"patient",roleZh:"患者 Patient",patient:"patient-zero",note:"Patient Zero · 第一位患者 First patient"},
+ {name:"示例家属甲 Sample family A",role:"family",roleZh:"家人 Family",patient:"patient-zero",note:"示例数据 Sample data"},
+ {name:"示例家属乙 Sample family B",role:"family",roleZh:"家人 Family",patient:"patient-zero",note:"示例数据 Sample data"},
+ {name:"示例家属丙 Sample family C",role:"family",roleZh:"家人 Family",patient:"patient-zero",note:"示例数据 Sample data"},
+ {name:"方示范 Fang Shifan",role:"patient",roleZh:"患者 Patient",patient:"patient-zero",note:"示例客户 Sample client"},
  {name:"",role:"lead",roleZh:"平台总负责人 Platform lead",patient:"",note:"运营负责人本人 · 在岗 The operations lead · In post"},
  {name:"",role:"sales",roleZh:"销售顾问 Sales consultant",patient:"",note:"运营负责人兼 · 待补 Held by the operations lead for now · Vacant"},
  {name:"",role:"clerk",roleZh:"档案录入员 Records clerk",patient:"",note:"生活管家兼 · 待补 Covered by the care butler for now · Vacant"},
@@ -1654,38 +1654,38 @@ function enteredByOptions(){
 }
 function redFlagsHTML(){
  return '<div class="alertbox"><p style="margin:0;font-weight:700;color:var(--red)">'+T("红色提醒 — 出现任何一条，立即停下","Red flags — stop at once if any of these appear")+'</p><ul class="tight" style="font-size:.92rem">'
- +'<li>'+T("<strong>运动中立即停止并记录：</strong>胸口闷痛/压迫感 · 明显心慌 · 气短比平时加重 · 头晕 · 面色发白 · 出冷汗 · 说话断句变短。站立时面色发白/发紫、腿发抖、撑不住、膝盖刺痛，马上扶住坐下。","<strong>Stop exercise at once and note it down:</strong> chest pain or pressure, strong palpitations, worse breathlessness, dizziness, pale face, cold sweat, speech breaking into short phrases. When standing: face turning pale or blue, legs shaking, cannot hold on, sharp knee pain — help them sit down immediately.")+'</li>'
+ +'<li>'+T("<strong>运动中立即停止并记录：</strong>头晕、气短、胸口不舒服或哪里疼，马上停下，扶着坐下休息（示例）。","<strong>Stop exercise at once and note it down:</strong> dizziness, shortness of breath, chest discomfort or any pain — help them sit down and rest (sample).")+'</li>'
  +'<li>'+T("<strong>发热不练：</strong>当日发热（体温 ≥ 37.3℃）或任何感染症状，全日停训并就医评估。","<strong>Fever — no training:</strong> fever (≥ 37.3 °C) or any infection signs that day: no training at all; get assessed.")+'</li>'
- +'<li>'+T("<strong>当天上报健康管理师/医生：</strong>任何一次跌倒或差点跌倒（即使没受伤）；皮肤发红 30 分钟不退、破损、水泡；呛咳不止、声音变哑、进食量突然减半。","<strong>Tell the health manager / doctor the same day:</strong> any fall or near-fall (even unhurt); skin redness not fading within 30 minutes, broken skin or a blister; persistent choking cough, a hoarse voice, or eating suddenly halved.")+'</li>'
+ +'<li>'+T("<strong>当天上报健康管理师/医生：</strong>任何一次跌倒或差点跌倒（即使没受伤）；或者看起来和平时明显不一样（示例）。","<strong>Tell the health manager / doctor the same day:</strong> any fall or near-fall (even unhurt), or anything that seems clearly different from usual (sample).")+'</li>'
  +'<li>'+T("<strong>紧急情况先打电话，不要等网站回复。</strong>","<strong>In an emergency, phone first — never wait for a website reply.</strong>")+"</li></ul></div>";
 }
 /* ================= Today 今日 — the 24-hour care checklist (generic structure) ================= */
 var CARE_ITEMS=[
- ["morning-care","06:00–07:30","晨间护理","Morning care","family","全身擦洗（温水＋淡酒精）＋刷牙；换干净衣服；查皮肤"],
- ["protein-drink","06:30–07:30","晨间营养饮","Morning nutrition drink","family","医生开的蛋白营养饮：1 份＋双倍水，冲淡了喝"],
- ["breakfast-prep","07:00–07:30","备早餐","Prepare breakfast","family","备早餐，8:00 准时开饭"],
- ["get-up","07:30–08:00","起床·穿衣","Get up & dress","aide","三步起床，每步停 30 秒；锁刹车"],
- ["breakfast","08:00–08:45","早餐·晨药","Breakfast & morning medicine","aide","坐位 90°，小口慢咽；干稀分开；进食不说话"],
- ["breathing","08:45–09:15","餐后呼吸训练","Breathing exercises","aide","腹式＋缩唇呼吸：吸 3 秒、呼 6 秒"],
- ["exercise-a","09:15–10:00","上午运动 A 组","Morning exercise — Group A","aide","分 3 小节，每节 8 分钟，节间休息 5 分钟；动作见「运动与认知」页"],
- ["water-relief","10:00–10:30","饮水·减压","Water & pressure relief","aide","喝水；前倾/侧倾各 30 秒；查坐骨皮肤"],
- ["cognitive-1","10:30–11:10","认知训练 ①","Brain training 1","aide","怀旧相册＋手指操；不考记忆"],
- ["sunlight","11:10–12:00","日光·自由活动","Sunlight & free time","aide","晒太阳 15–20 分钟；避强光、保暖"],
- ["lunch","12:00–13:00","午餐","Lunch","aide","同早餐标准；餐后坐 30 分钟再午休"],
- ["nap","13:00–14:30","午休","Midday rest","aide","睡前排尿；醒后先坐 30 秒再起身"],
- ["wake-water","14:30–15:00","起床·饮水","Wake up & water","aide","温水 150–200ml；查皮肤（骶尾、足跟）"],
- ["exercise-b","15:00–15:40","下午运动 B 组","Afternoon exercise — Group B","aide","轻拉伸约 15 分钟；比上午更轻"],
- ["cognitive-2","15:40–16:10","认知训练 ②","Brain training 2","aide","音乐/算题/拼图；与上午不同"],
- ["social","16:10–17:00","社交时段","Social time","aide","聊天/视频/讲故事；多听不打断"],
- ["snack","17:00–17:30","加餐","Afternoon snack","aide","酸奶/软水果，少量；同正餐防护"],
- ["light-chores","17:30–18:00","轻家务·自由","Light chores & free time","family",""],
- ["evening-activity","18:00–18:50","晚间活动","Evening activity","family","活动 40–50 分钟"],
- ["dinner-prep","19:00–20:00","休息·做晚饭","Rest & make dinner","family",""],
- ["dinner","20:00–20:30","晚餐","Dinner","family","七分饱，减少夜里负担"],
- ["wash-relax","20:30–21:00","洗漱·放松","Wash & relax","family","轻清洁＋刷牙"],
- ["bed-check","21:00–21:30","上床·睡前检查","Bed & bedtime check","family",""],
- ["night-1","23:00","夜间巡查 ①","Night check 1","family","查排尿/尿布，湿了就换；翻身一次"],
- ["night-2","03:00","夜间巡查 ②","Night check 2","family","同第一次；翻身一次"]
+ ["morning-care","07:00–07:30","起床洗漱","Get up and wash","family","洗脸、刷牙、换白天的衣服（示例）"],
+ ["protein-drink","07:30","晨间温饮","Morning warm drink","family","一杯温水或普通热饮（示例，非处方营养品）"],
+ ["breakfast-prep","07:30–08:00","备早餐","Prepare breakfast","family","准备普通早餐（示例）"],
+ ["get-up","08:00","到客厅坐坐","Get ready for the sitting room","aide","换好衣服，到客厅坐下（示例）"],
+ ["breakfast","08:00–08:45","早餐","Breakfast","aide","普通软食，例如粥、蛋、蔬菜（示例）"],
+ ["breathing","09:00","饭后休息","Rest after breakfast","aide","坐着休息，看看报纸或电视（示例）"],
+ ["exercise-a","09:30","室内慢走","Indoor walk","aide","助行架走约 10 分钟，累了就停（示例）；细节见「运动与认知」"],
+ ["water-relief","10:30","休息饮水","Rest and water","aide","喝一杯水，坐下歇一歇（示例）"],
+ ["cognitive-1","11:00","益智活动","Puzzle or photo album","aide","简单拼图或翻翻相册（示例）"],
+ ["sunlight","11:30","窗边坐一坐","Sit by a window","aide","在窗边坐一会儿（示例）"],
+ ["lunch","12:00","午餐","Lunch","aide","普通午餐（示例）"],
+ ["nap","13:00–14:30","午休","Midday rest","aide","午睡一会儿（示例）"],
+ ["wake-water","14:30","起床饮水","Wake and drink water","aide","喝一杯温水（示例）"],
+ ["exercise-b","15:00","坐位活动","Seated exercises","aide","耸肩、脚踝画圈（示例）；细节见「运动与认知」"],
+ ["cognitive-2","15:40","音乐或分类","Music or sorting","aide","听喜欢的音乐，或把卡片分分类（示例）"],
+ ["social","16:10","聊天时间","Chat time","aide","给家人打个电话或聊会天（示例）"],
+ ["snack","17:00","茶点","Afternoon tea","aide","一点水果或点心（示例）"],
+ ["light-chores","17:30","轻家务","Light chores","family",""],
+ ["evening-activity","18:00","晚间活动","Evening activity","family","看电视或散步（示例）"],
+ ["dinner-prep","18:00–18:30","做晚饭","Make dinner","family",""],
+ ["dinner","18:30","晚餐","Dinner","family","普通晚餐（示例）"],
+ ["wash-relax","20:00","洗漱","Wash","family","洗漱、准备睡觉（示例）"],
+ ["bed-check","21:00","上床","Bedtime","family",""],
+ ["night-1","夜间","夜间平安查看 ①","Night safety check 1","family","看一眼是否安睡（示例）Look in to check they are sleeping (sample)"],
+ ["night-2","清晨","夜间平安查看 ②","Night safety check 2","family","看一眼是否安睡（示例）Look in to check they are sleeping (sample)"]
 ];
 var CARE_GROUPS=[
  ["晨间 · 家人 Morning · family",["morning-care","protein-drink","breakfast-prep"]],
@@ -1721,7 +1721,7 @@ function eveningCheckinHTML(){
   +'<p class="note" style="font-size:.88rem">'+T("这一份打卡和「患者端 → 每日打卡」是<strong>同一份记录</strong>：在一处填好，另一处也能看到，不用填两遍。","This check-in and the Patient app\'s Daily check-in are the same record — fill it in once and it shows in both places.")+'</p>'+f);
 }
 function renderToday(){
- var h='<h2 class="page">'+T("今日 — 24 小时照护清单","Today — 24-hour care checklist")+'</h2><p class="sub">'+T("一天从 06:00 开始：时间 / 事项 / 谁负责（只有生活管家和家人两类）· 正式版中逐项打勾、即时保存","The day runs from 06:00 — time / task / who (care butler or family only); in the live version each item is ticked and saved at once")+"</p>";
+ var h='<h2 class="page">'+T("今日 — 24 小时照护清单","Today — 24-hour care checklist")+'</h2><p class="sub">'+T("一天从 07:00 开始：时间 / 事项 / 谁负责（只有生活管家和家人两类）· 正式版中逐项打勾、即时保存","The day runs from 07:00 — time / task / who (care butler or family only); in the live version each item is ticked and saved at once")+"</p>";
  h+=viewOnlyNote();
  h+=redFlagsHTML();
  h+=card("",'<div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:end">'
@@ -1739,36 +1739,36 @@ function renderToday(){
   h+=card("生活管家日间工作表（7:30–17:30）Care butler's day sheet (7:30–17:30)",dis("aideintro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("白天由生活管家做：做完一项点一下。运动中出现胸口闷痛、明显心慌、气短加重、头晕、面色发白、出冷汗，立即停止当日训练并记录；发热（≥37.3℃）全日停训。","The care butler's daytime work — tap each item as it is done. Stop the day's training at once on any stop signal; no training at all on a fever day.")+"</p>")+careGroupHTML(CARE_GROUPS[1][1]));
  }
  if(VIEW.todaySub==="night"){
-  h+=card("夜间照护 Night care — 家人 Family (23:00–07:30)",dis("nightintro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("晚上和清晨由家人做：23:00、03:00 各巡查一次，查排尿/尿布、翻身一次；皮肤发红或异常，早上告诉健康管理师。","Family cover the night and early morning: checks at 23:00 and 03:00, one turn each time; report any skin redness in the morning.")+"</p>")+careGroupHTML(CARE_GROUPS[3][1].concat(CARE_GROUPS[0][1])));
+  h+=card("夜间照护 Night care — 家人 Family（示例 sample）",dis("nightintro",'<p class="dismiss-pad" style="font-size:.92rem">'+T("晚上由家人照看：睡前和夜里各看一眼是否安睡（示例）；有任何异常，早上告诉团队。","Family cover the night: look in once or twice to check they are sleeping (sample); tell the team in the morning about anything unusual.")+"</p>")+careGroupHTML(CARE_GROUPS[3][1].concat(CARE_GROUPS[0][1])));
  }
  if(VIEW.todaySub==="evening"){h+=eveningCheckinHTML();}
  return h;
 }
 /* ================= Exercise & Brain 运动与认知 ================= */
 var STANDING_PHASES=[
- ["第 0 天 Day 0","先测一次基线 Take the baseline first",["量体重、膝能弯多少度、扶着能站几秒、血压 / 脉搏 / 血氧、一天痉挛几次，全部实测填入（团队在「团队录入 → 团队表单 → 站立进阶监测」记录）","没有基线，后面的进步就没有得比 — 不猜、不编。"],"基线测完，填好，才开始第 1 周。",false],
- ["第 1–2 周 Weeks 1–2","关节松开、腿不抽 Loosen the joints, calm the spasms",["热敷按摩僵硬的腿 10 分钟","被动屈膝 12 次 × 2 组","踝泵 15 次 × 2 组","臀桥 6 次 × 2 组","腹式呼吸 10 次 × 2 组（坐稳，吸气鼓肚子、慢慢呼气）","股四头肌等长收缩 6 次 × 2 组（膝下垫毛巾卷，膝盖往下压、大腿绷紧 5 秒）","坐位平衡 5 次（坐稳不扶手，左右轻轻倾斜，坚持 10 秒）"],"进阶判据：痉挛减少、被动屈膝角度比基线增大。",false],
- ["第 3–4 周 Weeks 3–4","坐稳、脚能踩地 Sit steadily, feet flat on the floor",["接着做第 1–2 周全部动作","坐姿伸膝 8 次 × 2 组（勾脚慢慢伸直停 5 秒）","坐位抬腿 6 次/侧","床边踩地：坐床边，双脚踩地感受承重（有人扶），每次 30 秒 × 3","站立床 / 踩秤：须康复治疗师在场，家属不自行操作"],"★ 第 4 周检查点：达标才进下一阶段；未达标重复本阶段，不进扶站。",true],
- ["第 5–6 周 Weeks 5–6","扶着能站住 Stand with support",["继续前面动作","扶手坐站训练（坐下—站起）10 次 × 3 组","原地踏步 10 次","扶站：双手扶助行器或牢固扶手站立，从 5 分钟起，全程有人搀扶在旁，5–10 分钟","站立床角度 45°→70°，按治疗师定的角度，不自己调高"],"进阶判据：连续 1 周扶站稳定且无停止信号。",false],
- ["第 7–8 周 Weeks 7–8","站稳、能挪小步 Stand steadily, take small steps",["扶站时间延到 10–15 分钟","站着左右挪重心","扶着原地小步走","室内辅助移步：治疗师评估允许后，扶助行器在室内走 5–10 米，每周 2–3 次","每周测量一次：扶站秒数、膝角度、痉挛次数，交给健康管理师"],"按治疗师判定进阶，不按固定天数。4 周版做到第 4 周检查点即为完整一疗程；8 周版走完四阶段。",false]
+ ["第 0 天 Day 0","先记一下起点 Note the starting point（示例）",["记下今天能慢走几分钟、坐着能做几个动作（示例数据；团队在「团队录入 → 团队表单 → 站立进阶监测」记录）","没有起点，后面的进步就没有得比 — 不猜、不编。"],"记好起点，再开始第 1 周（示例）。",false],
+ ["第 1–2 周 Weeks 1–2","先活动开 Get moving gently",["耸肩 10 次","坐位踏步 20 次","脚踝画圈 每侧 10 圈","双手举过头 5 次","深呼吸 5 次","坐着转头 左右各 5 次","室内慢走 5 分钟（示例）"],"感觉轻松就进入下一阶段（示例）。",false],
+ ["第 3–4 周 Weeks 3–4","多走一点 Walk a little more",["接着做第 1–2 周的动作","室内慢走延到 10 分钟","坐站练习 5 次（扶着椅子扶手）","听音乐时跟着拍手 2 分钟","每周记一次能走几分钟"],"★ 第 4 周检查点：觉得轻松再进下一阶段；不轻松就继续本阶段（示例）。",true],
+ ["第 5–6 周 Weeks 5–6","保持节奏 Keep the rhythm",["继续前面的动作","室内慢走 10–15 分钟","坐站练习 8 次","原地踏步 20 次","有人陪着在走廊或院子里走一走"],"连续一周都觉得轻松再进阶（示例）。",false],
+ ["第 7–8 周 Weeks 7–8","养成习惯 Make it a habit",["每天固定时间慢走","慢走后坐下喝水休息","和家人一起散步","每周记一次能走几分钟，交给健康管理师","累了就停，不和别人比"],"这是示例进度；真实客户按团队评估决定（示例）。",false]
 ];
 var ACTIONS_A=[
- ["腹式呼吸","Diaphragmatic breathing","坐位，手放腹部，吸气鼓腹、呼气收腹","10 次 × 2 组","呼气比吸气长；头晕即停"],
- ["坐位伸腿","Seated leg extension","坐稳，一条腿缓慢伸直悬空 5 秒，放下，换腿","8 次/侧","膝盖不甩；僵硬的腿幅度以不痛为准"],
- ["坐位抬腿","Seated leg lift","大腿抬起离椅面 5 厘米停 3 秒","6 次/侧","身体不后仰借力"],
- ["骨盆前后倾","Pelvic tilts","缓慢弓背—挺腰交替","8 次","动作幅度小、速度慢"],
- ["上肢举瓶","Arm raises with bottles","双手各握 0.5kg 水瓶，前举—放下","8 次 × 2 组","肩痛即停；不用弹力带高强度"],
- ["手指操","Finger exercises","握拳—张开，对指捏","10 次","配合计数，兼做认知"]
+ ["肩部环绕","Shoulder rolls","坐稳，双肩慢慢向后画圈","10 次","慢慢做；不舒服就停（示例）"],
+ ["坐位踏步","Seated marching","坐稳，左右脚轮流抬起、放下","20 次","扶好椅子（示例）"],
+ ["脚踝画圈","Ankle circles","脚尖慢慢画圈，左右脚各做","每侧 10 圈","动作轻柔（示例）"],
+ ["双手上举","Arm raises","双手慢慢举过头，再放下","8 次","肩膀不舒服就停（示例）"],
+ ["坐位转身","Seated twist","双手放膝上，慢慢左右转","每侧 5 次","幅度小（示例）"],
+ ["手指操","Finger exercises","握拳—张开","10 次","配合数数（示例）"]
 ];
 var ACTIONS_B=[
- ["颈肩环绕","Neck & shoulder rolls","缓慢耸肩、转头","各 8 次","速度极慢"],
- ["踝泵","Ankle pumps","脚尖上勾—下踩交替（家属可辅助）","15 次/侧","促进回流，防血栓"],
- ["僵硬腿轻柔拉伸","Gentle stretch of the stiff leg","家属托住小腿缓慢活动膝关节，不弹振","5 次","痉挛时立即停住，等它自己松开，绝不硬掰"],
- ["坐位转体","Seated trunk rotation","双手抱肩，缓慢左右转","5 次/侧","幅度减半"]
+ ["深呼吸","Deep breathing","坐稳，慢慢吸气、慢慢呼气","5 次","头晕就停（示例）"],
+ ["坐站练习","Sit-to-stand practice","扶着椅子扶手站起、坐下","5 次","旁边有人看着（示例）"],
+ ["伸展手臂","Arm stretch","双手向前伸直，停 5 秒","5 次","不用力拉（示例）"],
+ ["室内慢走","Short indoor walk","有人陪着在室内慢走","约 5 分钟","累了就坐下休息（示例）"]
 ];
 var COG_MENU=[
- ["语言·对话","Conversation","聊今天做了什么","开放式提问，不考记忆；说不完整就等着，不替他说","10 分钟"],
- ["语言·命名","Naming","认常见物品","指着杯子、毛巾问“这是什么”，答不上就告诉他","5 分钟"],
+ ["语言·对话","Conversation","聊今天做了什么","开放式提问，不考记忆；说不完整就等着，不替示例客户说","10 分钟"],
+ ["语言·命名","Naming","认常见物品","指着杯子、毛巾问“这是什么”，答不上就告诉示例客户","5 分钟"],
  ["语言·复述","Repetition","短句跟读","慢慢重复一遍，不纠正口齿","5 分钟"],
  ["怀旧回忆","Reminiscing","翻老照片讲过去","只问开放式问题（“这是在哪拍的？”），不考记忆","15–20 分钟"],
  ["手指精细","Fine finger skills","握拳张开、数豆子、拧瓶盖、叠毛巾","顺带完成轻家务","10 分钟"],
@@ -1781,7 +1781,7 @@ function actionTableHTML(title,note,actions){
  +actions.map(function(a){return '<tr><td data-l="动作"><strong>'+a[0]+'</strong><br><span class="small">'+a[1]+'</span></td><td data-l="方法">'+a[2]+'</td><td data-l="处方">'+a[3]+'</td><td data-l="注意">'+a[4]+'</td><td data-l="完成"><input type="checkbox" class="chk" disabled aria-label="Done: '+a[0]+'"></td><td data-l="实际"><input class="inp" type="text" disabled placeholder="如 8次" style="width:5.5rem"></td></tr>';}).join("")+"</tbody></table></div>";
 }
 function renderExercise(){
- var h='<h2 class="page">'+T("运动与认知","Exercise &amp; Brain")+'</h2>'+dis("exintro",'<p class="sub dismiss-pad" style="margin:0 0 .8rem">'+T("站立进阶是核心，坐位 A/B 组照常做，动脑每天两段。练之前先量血压、脉搏、血氧；站立床、助行器站立、负重必须有康复治疗师在场，家属只做床上和坐位的安全动作。","The standing progression is the core plan, the seated A/B groups run alongside, and brain training happens twice a day. Measure BP, pulse and SpO2 before training; standing-bed, walker-standing and weight-bearing work only ever happens with the rehab therapist present.")+"</p>");
+ var h='<h2 class="page">'+T("运动与认知","Exercise &amp; Brain")+'</h2>'+dis("exintro",'<p class="sub dismiss-pad" style="margin:0 0 .8rem">'+T("示例方案：坐位 A/B 组加一段室内慢走（活动进阶），动脑每天两段。练之前先量血压和脉搏；身体不舒服的日子就休息。","Sample plan: seated A/B groups plus a short indoor walk (the activity steps), and brain training twice a day. Measure BP and pulse before training; rest on days they feel unwell.")+"</p>");
  h+=viewOnlyNote();
  h+='<div class="note" style="border:2px solid var(--amber)"><p style="margin:0;font-weight:700">练之前先过这一关 Before any training, pass this check</p><p style="margin:.3rem 0 0;font-size:.92rem">训练前血压 ≥ 160/100、血氧 &lt; 92%、发热 ≥ 37.3℃ 或有感染症状 — 任何一条，<strong>今天不练</strong>。训练中出现停止信号（胸闷、心慌、气短、头晕、出冷汗、说话断句变短）立即停下坐下休息。<br><span class="small">Pre-training BP ≥ 160/100, SpO2 &lt; 92%, fever ≥ 37.3 °C or infection signs — any one means <strong>no training today</strong>. A stop signal during training means stop and sit down at once.</span></p></div>';
  h+=subtabs("Exercise and brain sections",[["standing","站立进阶","Standing progression"],["seated","坐位 A/B 组","Seated A/B + check-in"],["brain","动脑训练","Brain training"],["records","训练记录","Records"]],VIEW.exSub,"exsub");
@@ -1789,7 +1789,7 @@ function renderExercise(){
   STANDING_PHASES.forEach(function(p){
    h+=card(L(p[0])+" — "+L(p[1]),'<ul class="tight" style="font-size:.92rem">'+p[2].map(function(it){return "<li>"+it+"</li>";}).join("")+"</ul>"
     +'<p style="border-radius:8px;padding:.6rem .8rem;font-size:.9rem;font-weight:600;margin:.6rem 0 0;'+(p[4]?"background:var(--amber-bg)":"background:var(--accent-light);color:var(--teal)")+'">'+p[3]+"</p>"
-    +(p[4]?'<p class="small" style="margin:.4rem 0 0">检查点由康复治疗师判定，在「团队录入 → 团队表单 → 第 4 周检查点」里记录：膝角度比第 0 天增大、痉挛减少、坐位稳、双脚能踩地。The therapist records the verdict under Staff entry → Team forms → Week-4 checkpoint.</p>':""));
+    +(p[4]?'<p class="small" style="margin:.4rem 0 0">检查点由团队判定，在「团队录入 → 团队表单 → 第 4 周检查点」里记录（示例）。The therapist records the verdict under Staff entry → Team forms → Week-4 checkpoint.</p>':""));
   });
   h+=redFlagsHTML();
  }
@@ -1967,15 +1967,15 @@ function recordTeamHTML(p){
   +card("团队职责与服务 — 按角色 Team duties & services — by role",patientTeamServicesHTML(p.id,[]));
 }
 function teamMembersHTML(){
- var h=card("团队成员 Team members — 每个人一条 One entry per person",dis("teammembers",'<p class="dismiss-pad" style="font-size:.92rem">'+T("岗位按 MDT 组织架构（YH-PLAT-ORG-001）来：平台总负责人、销售顾问、档案录入员、健康管理师、营养师、运动康复师、心理咨询师、生活管家，加上家人。每个人都是单独一条：一个名字、一个角色、负责一位患者，能看什么、能填什么、能不能上传文件，都按角色来；不同患者可以有不同的团队成员。组织表上标「待补」的岗位先留空缺（名字空着），之后填真名 — 不编名字。合作会诊医师是外部岗（德阳德善居医院），不登录系统：他的书面意见由档案录入员在「补录中心」上传归档。家人也是角色之一：Helen、姐姐、哥哥是爸爸（Patient Zero）的家人角色，在家人门户里看爸爸的完整情况。下一步：每人独立登录 — 现在先用页面顶部的名单切换查看身份（外部医师不在切换名单里）。","Posts follow the MDT org chart (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, dietitian, rehab therapist, psychologist, care butler — plus family. Each person is their own entry: one name, one role, one patient they serve — what they see, enter and upload follows their role, and different patients can have different team members. Posts the org chart marks vacant （待补） start as empty slots (name left blank), to fill in with real names later — never invented. The consulting physician is an external post (Deyang Deshanju Hospital) and does not log in: their written opinions are uploaded and filed by the records clerk under Catch-up entries. Family is one of the roles: Helen, her sister and her brother hold the family role for their dad (Patient Zero) and see his complete picture through the Family Portal. Next step: per-person logins — for now, use the people switcher at the top of the page to view as each person (the external physician is not in the switcher).")+"</p>"));
- h+=card("Patient Zero 的团队角色 Team roles for Patient Zero",teamRolesDisplay("patient-zero",PZ_TEAM_ROLES));
- h+=card("Patient Zero 的团队职责与服务 — 按角色 Patient Zero — team duties & services by role",patientTeamServicesHTML("patient-zero",PZ_TEAM_ROLES));
+ var h=card("团队成员 Team members — 每个人一条 One entry per person",dis("teammembers",'<p class="dismiss-pad" style="font-size:.92rem">'+T("岗位按 MDT 组织架构（YH-PLAT-ORG-001）来：平台总负责人、销售顾问、档案录入员、健康管理师、营养师、运动康复师、心理咨询师、生活管家，加上家人。每个人都是单独一条：一个名字、一个角色、负责一位患者，能看什么、能填什么、能不能上传文件，都按角色来；不同患者可以有不同的团队成员。组织表上标「待补」的岗位先留空缺（名字空着），之后填真名 — 不编名字。合作会诊医师是外部岗（德阳德善居医院），不登录系统：他的书面意见由档案录入员在「补录中心」上传归档。家人也是角色之一：示例家属甲、乙、丙（虚构）是示例客户方示范的家人角色，在家人门户里看方示范的完整情况。下一步：每人独立登录 — 现在先用页面顶部的名单切换查看身份（外部医师不在切换名单里）。","Posts follow the MDT org chart (YH-PLAT-ORG-001): platform lead, sales consultant, records clerk, health manager, dietitian, rehab therapist, psychologist, care butler — plus family. Each person is their own entry: one name, one role, one patient they serve — what they see, enter and upload follows their role, and different patients can have different team members. Posts the org chart marks vacant （待补） start as empty slots (name left blank), to fill in with real names later — never invented. The consulting physician is an external post (Deyang Deshanju Hospital) and does not log in: their written opinions are uploaded and filed by the records clerk under Catch-up entries. Family is one of the roles: sample family members A, B and C (fictional) hold the family role for the sample client Fang Shifan and see the client's complete picture through the Family Portal. Next step: per-person logins — for now, use the people switcher at the top of the page to view as each person (the external physician is not in the switcher).")+"</p>"));
+ h+=card("示例客户 · 方示范的团队角色 Team roles for the sample client",teamRolesDisplay("patient-zero",PZ_TEAM_ROLES));
+ h+=card("示例客户 · 方示范的团队职责与服务 — 按角色 Sample client · Fang Shifan — team duties & services by role",patientTeamServicesHTML("patient-zero",PZ_TEAM_ROLES));
  function personRow(p){
-  return '<div class="task"><span><strong>'+(p.name?esc(L(p.name)):T("（空缺 — 待填名字）","(Vacant — name to fill in)"))+'</strong> <span class="tag">'+L(p.roleZh)+'</span><br><span class="small">'+T("负责：","Serves: ")+(p.patient==="patient-zero"?T("Patient Zero · 爸爸","Patient Zero · Dad"):p.patient?p.patient:T("未分配","Not assigned yet"))+(p.note?" · "+esc(L(p.note)):"")+"</span></span></div>";
+  return '<div class="task"><span><strong>'+(p.name?esc(L(p.name)):T("（空缺 — 待填名字）","(Vacant — name to fill in)"))+'</strong> <span class="tag">'+L(p.roleZh)+'</span><br><span class="small">'+T("负责：","Serves: ")+(p.patient==="patient-zero"?T("示例客户 · 方示范","Sample client · Fang Shifan"):p.patient?p.patient:T("未分配","Not assigned yet"))+(p.note?" · "+esc(L(p.note)):"")+"</span></span></div>";
  }
  var pz=PEOPLE.filter(function(p){return p.patient==="patient-zero";});
  var un=PEOPLE.filter(function(p){return p.patient==="";});
- h+=card("Patient Zero · 爸爸 Dad 的团队 His team",pz.map(personRow).join(""));
+ h+=card("示例客户 · 方示范的团队 Sample client · Fang Shifan's team",pz.map(personRow).join(""));
  if(un.length)h+=card("未分配到患者 Not assigned to a patient yet",un.map(personRow).join(""));
  h+='<p><button type="button" class="btn" disabled>加一位成员 Add a member — 只读副本不可用</button></p>';
  return h;
@@ -2626,7 +2626,7 @@ function openVideo(i){
 /* submissions: anyone can upload; published only after approval */
 var VID_FLOW=[["投稿","Submitted"],["健管师初审","Manager check"],["专业审核","Specialist check"],["负责人终审","Lead approves"],["发布","Published"]];
 var VID_SUBS=[
- {id:"V-021",by:["家人 · P001","Family · P001"],title:["爸爸的八段锦晨练","Dad's morning Baduanjin"],pillar:"activity",step:1,state:"wait",note:["待确认：视频里的邻居是否同意出镜","To check: did the neighbours in the video agree to be filmed?"]},
+ {id:"V-021",by:["家人 · P001","Family · P001"],title:["示例：公园慢走短片","Sample: a short park-walk video"],pillar:"activity",step:1,state:"wait",note:["待确认：视频里的邻居是否同意出镜","To check: did the neighbours in the video agree to be filmed?"]},
  {id:"V-020",by:["营养师","Dietitian"],title:["低盐回锅肉做法","Lower-salt twice-cooked pork"],pillar:"nutrition",step:2,state:"wait",note:["待专业审核：盐量表述","Waiting for the specialist check on the salt wording"]},
  {id:"V-019",by:["患者 · P007","Patient · P007"],title:["我的 30 天走路打卡","My 30 days of walking"],pillar:"activity",step:4,state:"ok",note:["已发布，同步到视频号","Published, also posted to WeChat Channels"]},
  {id:"V-018",by:["患者 · P010","Patient · P010"],title:["某保健品让我血糖正常了","A supplement fixed my blood sugar"],pillar:"nutrition",step:1,state:"no",note:["未通过：涉及疗效承诺和产品推广","Not approved: promises results and promotes a product"]}
@@ -2827,7 +2827,7 @@ var TECHDOC_SUMMARY = [
 "Full document: YH-TECH-001 v1.3, 44 pages (Word) — in Google Drive, folder \"Jiang → Handover files\", file: Houyuan Health Technical Documentation_MUSE.docx",
 "",
 "1. What the system is",
-"A chronic-disease management data platform for Houyuan Health, built around lifestyle medicine's six pillars: nutrition, physical activity, sleep, stress management, social connectedness, and avoiding risky substances. A senior-care module uses the same structure, with Helen's father as Patient Zero (the first example patient).",
+"A chronic-disease management data platform for Houyuan Health, built around lifestyle medicine's six pillars: nutrition, physical activity, sleep, stress management, social connectedness, and avoiding risky substances. A senior-care module uses the same structure, with a sample elderly client, 方示范 (Fang Shifan), as the first example patient (fictional).",
 "",
 "2. Architecture",
 "- Patient app (planned as a WeChat mini-program for China) for daily logging and check-ins.",
@@ -2855,7 +2855,7 @@ var TECHDOC_SUMMARY = [
 "150-minute weekly activity goal (moderate + vigorous minutes, talk test for intensity); AHA added-sugar limits (women/children ≤25 g/day, men ≤36 g/day); AHA sodium (~2,300 mg/day general, <1,500 mg/day for chronic disease / hypertension); protein per kg of body weight. Note: a source sheet's figure 'protein energy 6,820 kcal' is a known error — 84 g protein × 4 kcal/g = 336 kcal; the website calculator uses the correct formula.",
 "",
 "9. Still open (next steps)",
-"- Helen's father's medication list and blood-work schedule — to be provided.",
+"- Sample client medication list and blood-work schedule — fictional, to be filled with demo values.",
 "- Week 1 start date for the 26-week roadmap — to be filled in.",
 "- Day 0 baseline measurements — to be measured.",
 "- Care-team names — empty slots to fill in.",
@@ -2879,8 +2879,8 @@ var HANDOVER_CHECKLIST = [
 "[ ] Roadmap Tracker spreadsheet — folder \"Management\"; fill in the Week 1 start date in cell B1.",
 "",
 "Waiting on Helen / the family:",
-"[ ] Father's medication list.",
-"[ ] Father's blood-work schedule.",
+"[ ] Sample client's medication list (fictional demo values).",
+"[ ] Sample client's blood-work schedule (fictional demo values).",
 "[ ] Week 1 start date.",
 "[ ] Day 0 baseline measurements.",
 "[ ] Care-team names for the empty slots.",
