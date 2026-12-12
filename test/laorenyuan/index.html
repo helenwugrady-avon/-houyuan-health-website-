@@ -956,7 +956,7 @@ function viewNurse(view){
   var open = openWarnings();
   var html = '<section class="card"><div class="kpis"><div class="kpi"><b>'+given+'/'+meds.length+'</b><span>已给药</span></div><div class="kpi"><b>'+meds.filter(function(m){return m.status==="待给药";}).length+'</b><span>待给药</span></div><div class="kpi"><b>'+meds.filter(function(m){return m.status==="拒服"||m.status==="漏服";}).length+'</b><span>拒服/漏服</span></div><div class="kpi"><b>'+open.length+'</b><span>未处理警示</span></div></div></section>';
   if(view==="res"){
-    html += '<div class="sec"><h2><span class="dot"></span>全部老人</h2><span class="r">'+SORT_NOTE+'</span></div>' + bySeverity(DB.residents).map(function(r){return residentCard(r);}).join("");
+    html += '<div class="sec"><h2><span class="dot"></span>全部老人</h2><span class="r">'+addBtn("add-res","添加老人")+' '+SORT_NOTE+'</span></div>' + bySeverity(DB.residents).map(function(r){return residentCard(r);}).join("");
   } else if(view==="warn"){
     html += '<div class="sec"><h2><span class="dot"></span>警示看板</h2><span class="r">护士先看、先处理</span></div><section class="card">'+warnList(sortedWarnings(DB.warnings), "n1")+'</section>';
   } else if(view==="chain" || view==="assess"){
@@ -1207,7 +1207,7 @@ function directorBody(open, tasks, done){
     + '<div class="smallnote">周报 / 月报（按日/周/月统计打卡率、按时率、异常响应时长）后续版本。</div></section>';
 
   html += overdueLimitsCard("m1");
-  html += '<div class="sec"><h2><span class="dot"></span>全部老人</h2><span class="r">'+SORT_NOTE+'</span></div>' + bySeverity(DB.residents).map(function(r){return residentCard(r);}).join("");
+  html += '<div class="sec"><h2><span class="dot"></span>全部老人</h2><span class="r">'+addBtn("add-res","添加老人")+' '+SORT_NOTE+'</span></div>' + bySeverity(DB.residents).map(function(r){return residentCard(r);}).join("");
   return html;
 }
 
@@ -1308,7 +1308,7 @@ function viewChainList(role){
   var html = '<section class="card">'+chainSteps(1)+'<p class="small">选一位老人，录入<b>简化能力评估</b>（4 个方面，总分 90）。保存后系统自动判定<b>能力等级</b>，并自动重算<b>巡查频次</b>和<b>每日健康时刻表</b>。时刻表发布后，护工首页出现新任务。</p>'
     + '<div class="lock" style="font-weight:600">🔒 规则：无基线报告，时刻表不能发布。<small>基线报告＝入住时的第一次完整评估报告（示例）。</small></div><div class="smallnote">'+OBS_NOTE+'</div>'
     + '<p class="tiny muted">简化版：正式版按国标 26 项逐项评分；这里每个方面只选一个分数段。</p></section>';
-  html += '<div class="sec"><h2><span class="dot"></span>老人</h2></div><section class="card small">'
+  html += '<div class="sec"><h2><span class="dot"></span>老人</h2><span class="r">'+addBtn("add-res","添加老人")+'</span></div><section class="card small">'
     + DB.residents.map(function(r){
       return '<div class="row"><div class="c"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b> · '+esc(r.level)+'<div class="tiny muted">'+esc(r.patrol)+' · 护工 '+esc(who(r.cg))+(r.admitted?' · 入住 '+esc(r.admitted):'')+'</div><div style="margin-top:.15rem">'+(r.baseline?pill("有基线报告","green"):pill("无基线报告","red"))+' '+schedStatusPill(r)+'</div></div>'
         + '<div class="a"><button class="btn sm pri" data-act="openassess" data-id="'+r.id+'">'+(r.level==="未评估"?"开始评估":"重新评估")+'</button></div></div>';
@@ -1619,6 +1619,33 @@ function cfModal(rid, fid){
     + (isCg(getRole()) ? '<p class="tiny muted">这个字段只有员工能看到。要让家属看到，请护士或护理主管在这里勾选「家属可见」。</p>' : '<label class="chk" style="display:flex;gap:.5rem;align-items:center;margin-top:.7rem"><input type="checkbox" id="cf-fam"'+(f&&f.fam===true?" checked":"")+'> 家属可见（默认不勾选）</label><p class="tiny muted">不勾选＝只有员工能看到；勾选后家属页的「其他信息」会显示这个字段。</p>')
     + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="cf-save" data-id="'+esc(rid)+'" data-f="'+esc(fid||"")+'">保存</button></div>');
 }
+/* ---- add resident (intake) ----
+   Helen 2026-12-12: assessment comes FIRST when adding a person. This form takes only the
+   minimal identity; saving lands straight on the assessment for the new resident.
+   Ability level and patrol frequency come from the assessment result (assesssave ->
+   levelFromScore / patrolFor), never from this form. Until the assessment is completed
+   the resident stays 未评估 / baseline=false: basic care, meal observation and the
+   observation-period patrols run (ensureBasicCare, the r6/r7 model); the health
+   schedule cannot be published. Risk/card use the page's own no-baseline values
+   (r7: risk 黄, card 未评) — no diagnosis or risk judgement is invented here. */
+function staffOptions(roleWanted, sel){
+  return Object.keys(STAFF).filter(function(k){ return STAFF[k].role===roleWanted; })
+    .map(function(k){ return '<option value="'+k+'"'+(sel===k?" selected":"")+'>'+esc(STAFF[k].name)+'（'+esc(STAFF[k].role)+'）</option>'; }).join("");
+}
+function resEditModal(){
+  var role = getRole();
+  var cgDef = isCg(role) ? role : "cg1";
+  modal('<h3>＋ 添加老人（入住登记）</h3>'
+    + '<p class="small muted">先登记基本信息，保存后<b>先做入住评估</b>：能力等级和巡查频次由评估结果自动定，不在这里选。评估没做完之前，这位老人按「未评估」处理——基本照护、三餐观察和入住观察期巡查照常，健康时刻表不能发布。</p>'
+    + '<label>姓名</label><input type="text" id="re-name" value="" placeholder="例如 示例·新老人">'
+    + '<label>床位</label><input type="text" id="re-bed" value="" placeholder="例如 216">'
+    + '<label>年龄（可不填）</label><input type="text" id="re-age" value="" placeholder="例如 83">'
+    + '<label>入住日期（可不填）</label><input type="text" id="re-admitted" value="" placeholder="例如 2026-12-12">'
+    + '<label>饮食</label><select id="re-diet">'+["普通饮食","软食","糊状饮食"].map(function(k){ return '<option>'+k+'</option>'; }).join("")+'</select>'
+    + '<label>负责护工</label><select id="re-cg">'+staffOptions("护工", cgDef)+'</select>'
+    + '<label>负责护士</label><select id="re-nurse">'+staffOptions("护士", "n1")+'</select>'
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="re-save">保存 · 下一步做评估</button></div>');
+}
 function validTime(v){ return /^([01]?\d|2[0-3]):[0-5]\d$/.test(v); }
 function normTime(v){ v=(v||"").trim(); if(/^\d:/.test(v)) v="0"+v; return v; }
 
@@ -1925,6 +1952,26 @@ document.addEventListener("click", function(e){
   if(act==="del-cf"){
     var dcr=R(b.getAttribute("data-id")); var dcf=(dcr.custom||[]).filter(function(x){return x.id===b.getAttribute("data-f");})[0];
     if(dcf && confirm("确定删除这个字段？\n"+dcf.label+"："+(dcf.value||""))){ dcr.custom=dcr.custom.filter(function(x){return x.id!==dcf.id;}); logIt(role,"删除字段："+dcr.name+" "+dcf.label); save(DB); render(); toast("已删除字段"); }
+    return;
+  }
+  if(act==="add-res"){ if(!canEditTasks(role)){ toast(role==="f1" ? "家属账号不能添加老人" : "请先选择员工角色"); return; } resEditModal(); return; }
+  if(act==="re-save"){
+    var rn=document.getElementById("re-name").value.trim(); var rbed=document.getElementById("re-bed").value.trim();
+    if(!rn){ toast("请填写姓名"); return; }
+    if(!rbed){ toast("请填写床位"); return; }
+    var rageRaw=document.getElementById("re-age").value.trim(); var rage = rageRaw==="" ? "" : parseInt(rageRaw, 10);
+    if(rageRaw!=="" && (isNaN(rage) || rage<0 || rage>130)){ toast("年龄请填数字"); return; }
+    var nrid = "u" + Date.now(); while(R(nrid)) nrid += "x";
+    var nr = {id:nrid, name:rn, bed:rbed, age:rage, level:"未评估", patrol:patrolFor("未评估"), risk:"黄", card:"未评",
+      risks:[], cg:document.getElementById("re-cg").value, nurse:document.getElementById("re-nurse").value, family:null,
+      signs:[], medNote:"", diet:document.getElementById("re-diet").value, baseline:false};
+    var radm=document.getElementById("re-admitted").value.trim(); if(radm) nr.admitted = radm;
+    DB.residents.push(nr);
+    ensureBasicCare();
+    logIt(role, "添加老人："+rn+"（"+rbed+"床 · 新入住，未评估，先做入住评估）");
+    save(DB); closeModal();
+    if(canAssess(role)){ toast("已添加："+rn+"，现在做入住评估"); go("#/assess/"+nrid); }
+    else { toast("已添加："+rn+"，请护士或医生先做入住评估"); go("#/res/"+nrid); }
     return;
   }
   if(act==="openchain"){ go("#/chain"); return; }
