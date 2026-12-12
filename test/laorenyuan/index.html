@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#123b3a" />
 <link rel="icon" href="data:," />
-<title>养老院版 · Houyuan - LaoRenYuan（构建 build v1 · 示例数据）</title>
+<title>养老院版 · Yuanhou - LaoRenYuan（构建 build v1 · 示例数据）</title>
 <style>
 /* Theme copied from the Houyuan test site (same CSS variables) */
 :root { color-scheme: light; --bg:#f5f2ec; --surface:#ffffff; --surface-alt:#efe7d8; --text:#1b2321; --dim:#535b58; --border:#e2ddd2; --teal:#1d6762; --deep:#123b3a; --accent-light:#e3efec; --green:#2e7a4f; --amber:#9a6b10; --amber-bg:#fbf3d9; --orange:#c2570b; --orange-bg:#fcefe2; --red:#a63d32; --red-bg:#fdf0ee; --green-bg:#eaf4ec; --shadow:0 1px 2px rgba(18,59,58,.05),0 6px 20px rgba(18,59,58,.05); }
@@ -385,7 +385,7 @@ function renderBottom(role, cur){
 
 /* ---- Role picker (entry) ---- */
 function viewPicker(){
-  renderBar({title:"养老院版 · Houyuan - LaoRenYuan", sub:"构建 build v1（按已定稿的原型 v4）· 请选择身份进入", switchRole:false});
+  renderBar({title:"养老院版 · Yuanhou - LaoRenYuan", sub:"构建 build v1（按已定稿的原型 v4）· 请选择身份进入", switchRole:false});
   bottom.hidden = true;
   var html = '<section class="card hero"><h1>养老院版 · 角色首页</h1>'
     + '<p>在现有平台上增加的「养老院」模块：一位老人一份档案，每个角色登录后进入自己的首页。任何角色的操作都会写回老人档案，其他角色马上看到。</p>'
@@ -403,10 +403,10 @@ function viewPicker(){
   html += '</div>';
   html += '<section class="card"><h3>评估 → 等级 → 时刻表（v2 起）</h3><p class="small muted">护士或医生录入简化能力评估 → 能力等级和巡查频次自动改变 → 每日健康时刻表自动重算 → 发布后护工看到新任务。<b>锁：无基线报告，时刻表不能发布。</b>从「护士」或「医生」首页进入。</p></section>';
   html += '<section class="card"><h3>老人档案（共用）</h3><p class="small muted">基本信息 · 国标能力等级 · 九防风险 · 健康风险四级 · 每日时刻表 · 任务打卡 · 用药医嘱与给药记录 · 警示 · 交接班 · 家属通知。护工、护士、医生、家属、管理层各自看到与自己相关的部分。</p>'
-    + '<details><summary class="small">原型说明 · About this prototype</summary><p class="small">Build candidate v1 (构建 build v1), made from the approved prototype v4, of the nursing-home module added on top of the current Houyuan site. Each role has its own front page; all pages read and write one shared resident file kept in this browser (localStorage). Sample data only. <a href="../index.html">← 返回主站 Back to main site</a> 原型时钟固定为 12:00（便于演示「超时」）；The prototype clock is fixed at 12:00 so that overdue logic can be demonstrated.</p><p class="small">· 数据：养老院老人目前只存在本机浏览器（localStorage），与测试站的共享测试数据库（Supabase 患者档案）是<b>两套数据</b>。正式版要把养老院字段挂在同一个患者编号上。<br>· 权限：原型只在页面上限制（前端跳转）；正式版必须在数据库层做隔离。<br>· 标签：常设风险只用风险标签和颜色（如「噎食风险·高」）；「紧急 / 较重 / 关注 / 提示」只用于事件。</p></details>'
+    + '<details><summary class="small">原型说明 · About this prototype</summary><p class="small">Build candidate v1 (构建 build v1), made from the approved prototype v4, of the nursing-home module added on top of the current Yuanhou site. Each role has its own front page; all pages read and write one shared resident file kept in this browser (localStorage). Sample data only. <a href="../index.html">← 返回主站 Back to main site</a> 原型时钟固定为 12:00（便于演示「超时」）；The prototype clock is fixed at 12:00 so that overdue logic can be demonstrated.</p><p class="small">· 数据：养老院老人目前只存在本机浏览器（localStorage），与测试站的共享测试数据库（Supabase 患者档案）是<b>两套数据</b>。正式版要把养老院字段挂在同一个患者编号上。<br>· 权限：原型只在页面上限制（前端跳转）；正式版必须在数据库层做隔离。<br>· 标签：常设风险只用风险标签和颜色（如「噎食风险·高」）；「紧急 / 较重 / 关注 / 提示」只用于事件。</p></details>'
     + '<p class="tiny muted">恢复示例数据：请用「护理主管」或「院长」进入，在页面底部操作（只有这两个角色可以恢复、导出、导入）。</p></section>';
   html += resetFoot();
-  html += '<p class="foot">Houyuan - LaoRenYuan version · Kiwi 构建 build v1 · 2026-12-11 · 构建候选，未上线</p>';
+  html += '<p class="foot">Yuanhou - LaoRenYuan version · Kiwi 构建 build v1 · 2026-12-11 · 构建候选，未上线</p>';
   app.innerHTML = html;
 }
 
