@@ -145,6 +145,13 @@ body.cg .fab{right:auto;left:.8rem}
 .modal input[type=text]{width:100%;border:1px solid var(--border);border-radius:10px;padding:.55rem .6rem;background:#fff}
 
 @media (min-width:700px){ .modal{align-items:center} .modal .box{border-radius:18px} }
+
+/* ALIGN 2026-12-12: entry banner + in-page tabs */
+.lry-banner{background:#e6eefb;color:#2b4f8a;border-radius:10px;padding:.5rem .7rem;font-size:.85rem;margin-bottom:.6rem;line-height:1.5}
+.lry-banner a{color:#2b4f8a;font-weight:700}
+.lry-tabs{display:flex;gap:.4rem;overflow-x:auto;padding:.15rem 0 .5rem;margin-bottom:.15rem;-webkit-overflow-scrolling:touch}
+.lry-tab{flex:0 0 auto;border:1px solid var(--border);background:#fff;color:var(--ink,#222);border-radius:999px;padding:.42rem .85rem;font-size:.92rem;cursor:pointer}
+.lry-tab.on{background:var(--deep);color:#fff;border-color:var(--deep)}
 </style>
 </head>
 <body>
@@ -813,8 +820,10 @@ function medRows(list, editable, showResident){
     var r = R(m.r);
     var right = editable ? medNurseActions(m) : medPill(m);
     var cgView = getRole()==="cg1" || getRole()==="cg2";   /* Helen 12-11 13:08：护工页面不显示药名 */
-    if(cgView) return '<div class="row"><div class="t">'+esc(m.time)+'</div><div class="c"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b> · 用药（由护士执行）'
-      + (m.obs?' <span class="tiny" style="color:var(--orange)">护士交代：留意观察</span>':'')+'</div><div class="a">'+right+'</div></div>';
+    if(cgView) return '<div class="row"><div class="t">'+esc(m.time)+'</div><div class="c"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b> · 用药（列表不显示药名）'
+      + (m.obs?' <span class="tiny" style="color:var(--orange)">护士交代：留意观察</span>':'')+(m.review?' '+pill("待复核","amber"):'')+'</div><div class="a">'+right
+      /* ALIGN v1.2 (Helen 2026-12-12): the aide sees this dose's name+dose ONLY inside the hand-out view (data-act="cgive"); the list stays masked. */
+      + (m.status==="待给药"?'<div style="margin-top:.25rem"><button class="btn sm pri" data-act="cgive" data-id="'+m.id+'">发药</button></div>':'')+'</div></div>';
     return '<div class="row"><div class="t">'+esc(m.time)+'</div><div class="c"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b> · '+esc(m.drug)+(m.dose?' <span class="tiny">剂量：'+esc(m.dose)+'</span>':'')
       + (m.note?' <span class="tiny muted">'+esc(m.note)+'</span>':'')
       + (m.obs?' <span class="tiny" style="color:var(--orange)">观察：'+esc(m.obs)+'</span>':'')
@@ -834,7 +843,7 @@ function taskRows(list, editable){
     return '<div class="row"><div class="t">'+esc(t.time)+'</div>'
       + '<div class="c">'+(editable?'<button class="btn sm" style="border:0;padding:0;text-align:left;background:none;font-weight:400" data-act="task" data-id="'+t.id+'">':'<span>')
       + esc(shown)+(t.gen?' '+pill("新时刻表","blue"):'')+(t.obs?' '+pill("入住观察期 · 示例","amber"):'')+(t.basic && !/基本照护/.test(t.title)?' '+pill("基本照护","grey"):'')+(editable?'</button>':'</span>')
-      + (t.status?' '+taskStatusPill(t):'')+(t.note?'<div class="tiny muted">'+esc(t.note)+'</div>':'')
+      + (t.status?' '+taskStatusPill(t):'')+(t.review?' '+pill("待复核","amber"):'')+(t.note?'<div class="tiny muted">'+esc(t.note)+'</div>':'')
       + (t.by?'<div class="tiny muted">'+esc(whoRole(t.by))+' '+esc(t.at)+'</div>':'')+'</div>'
       + '<div class="a">'+(editable?'<button style="border:0;background:none;padding:0" data-act="task" data-id="'+t.id+'" aria-label="打卡">'+taskIcon(t)+'</button>':taskIcon(t))+(canEditTask(getRole(), t)?editBtns("task", t.id):'')+'</div></div>';
   }).join("");
@@ -859,8 +868,8 @@ function viewCaregiver(role, view){
     html += schedUpdateBanner(role);
     html += '<div class="sec"><h2><span class="dot"></span>我负责的老人</h2></div><p class="legend">排序：'+SORT_NOTE+'。'+LABEL_LEGEND+'</p>' + mine.map(function(r){return residentCard(r);}).join("");
     html += handoverBlock(role);
-    html += '<div class="sec"><h2><span class="dot"></span>用药提醒（由护士交接）</h2><span class="r">护工只看、只提醒，不发药</span></div>'
-      + '<section class="card"><div class="small" style="background:#e6eefb;color:#2b4f8a;border-radius:8px;padding:.35rem .6rem;margin-bottom:.3rem">💊 今日用药时间（由护士执行）· 护工页面不显示药名</div>' + medRows(meds, false) + '<div class="smallnote">'+MED_BASIS+'</div></section>';
+    html += '<div class="sec"><h2><span class="dot"></span>用药提醒（由护士交接）</h2><span class="r">列表不显示药名 · 发药时点开核对这一剂</span></div>'
+      + '<section class="card"><div class="small" style="background:#e6eefb;color:#2b4f8a;border-radius:8px;padding:.35rem .6rem;margin-bottom:.3rem">💊 今日用药时间 · 护工列表不显示药名；发药时点「发药」核对这一剂的药名和剂量</div>' + medRows(meds, false) + '<div class="smallnote">'+MED_BASIS+'</div></section>';
     html += '<div class="sec"><h2><span class="dot"></span>今日任务</h2><span class="r">完成 '+done+' / '+tasks.length+' · 点一下打卡</span></div>'
       + '<section class="card"><div style="text-align:right;margin-bottom:.2rem">'+addBtn("add-task","添加任务")+'</div><div class="bar"><i style="width:'+(tasks.length?Math.round(done/tasks.length*100):0)+'%"></i></div>' + taskRows(tasks, true) + '<p class="tiny muted">打卡可选：完成 / 部分完成 / 拒绝 / 异常。带「新时刻表」的任务来自评估后重新生成并发布的时刻表。</p></section>';
     html += '<button class="big btn red" data-act="report">📷 异常上报（可拍照）</button>';
@@ -934,7 +943,7 @@ function warnItem(w, role){
     acts += '<button class="btn sm pri" data-act="wsuper" data-id="'+w.id+'">督办</button>';
   }
   return '<div class="warn '+SEV[w.sev].k+'"><div class="h"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b>'+sevPill(w.sev)+'</div>'
-    + '<div>'+esc(w.text)+'</div><div class="tiny muted">'+esc(w.type)+' · '+esc(whoRole(w.by))+' 上报 '+esc(w.at)+' · 状态：'+esc(w.status)+(w.toDoctor?' · 已转医生':'')+overdueTag(w)+'</div>'+(isOverdue(w)?overdueResp(w):'')
+    + '<div>'+esc(w.text)+'</div><div class="tiny muted">'+esc(w.type)+' · '+esc(whoRole(w.by))+' 上报 '+esc(w.at)+' · 状态：'+esc(w.status)+(w.review?' · 待复核':'')+(w.toDoctor?' · 已转医生':'')+overdueTag(w)+'</div>'+(isOverdue(w)?overdueResp(w):'')
     + (w.result?'<div class="small">结果：'+esc(w.result)+'</div>':'')
     + (w.nurseNote && !isCg(role) ? '<div class="small">护士记录：'+esc(w.nurseNote)+'</div>':'')
     + (w.familyNotified?'<div class="tiny" style="color:var(--teal)">已通知家属</div>':'')
@@ -2123,6 +2132,276 @@ function placeVoiceFab(){
 window.addEventListener("hashchange", function(){ setTimeout(placeVoiceFab, 0); });
 window.addEventListener("hashchange", render);
 window.addEventListener("storage", function(e){ if(e.key===STORE_KEY) render(); });
+
+/* =====================================================================
+   ALIGNMENT PASS — Muse, 2026-12-12 (平台设计规则 v1.2). Additive module:
+   LaoRenYuan now follows the main Yuanhou platform's flow.
+   1) ENTRY: the page first checks the MAIN site's signed-in session
+      (localStorage "yuanhou-session-v1" — same origin, shared across
+      paths; written by the PR #6 login on test/index.html). The signed-in
+      person enters as the LaoRenYuan seat matching their role:
+      platform_lead → 院长 m1 (sees all), care_manager → 护理主管 m2,
+      nurse → n1, physician → d1, care_aide → cg1/cg2 (by name if it
+      matches, else the first aide seat — the entry banner says so),
+      family → f1. Roles with no care-home seat get a clear page, not
+      the picker. With NO main session, a sign-in prompt replaces the
+      person-picker as the front door; a small 演示入口 link still opens
+      the old picker so the page stays fully testable standalone.
+   2) TABS: each role's long page is regrouped into labelled tabs built
+      from the .sec sections the views already render (string-level
+      regrouping only — no view is rewritten). Each role lands on its
+      daily-tasks tab first.
+   3) AIDE HAND-OUT (Helen 2026-12-12, rules v1.2): an aide sees a
+      dose's name+dose ONLY inside the hand-out view for that dose
+      (data-act="cgive", button added in medRows above); confirming
+      records the dose as given by the aide; everywhere else names and
+      doses stay masked exactly as PR #7 left them.
+   4) NIGHT MODE + 待复核 (rules v1.1): while night mode is on (one
+      worker on duty), task ticks, dose records and reports are marked
+      待复核 and listed on the director / supervisor home for the next
+      shift to review and clear.
+   ===================================================================== */
+var LRY_MAIN_SES_KEY = "yuanhou-session-v1";
+var LRY_VIA_KEY = SESSION_KEY + "_via";
+var LRY_DEMO_KEY = SESSION_KEY + "_demo";
+var lryTabSel = {};
+var lryCurTabKey = "";
+var LRY_ROLE_ZH = {platform_lead:"平台总负责人", care_manager:"健康管理师", nurse:"护士", physician:"合作会诊医师", dietitian:"营养师", rehab_therapist:"运动康复师", psychologist:"心理咨询师", lifestyle_navigator:"生活管家", care_aide:"护工", records_clerk:"档案录入员", sales_consultant:"销售顾问", family:"家属", client:"客户"};
+
+function lryMainSession(){
+  try{ var raw = localStorage.getItem(LRY_MAIN_SES_KEY); if(raw){ var s = JSON.parse(raw); if(s && (s.role_code || s.role_key)) return s; } }catch(e){}
+  return null;
+}
+function lrySeatFor(ses){
+  if(!ses) return "";
+  var code = ses.role_code || "", key = ses.role_key || "", nm = ses.name || "";
+  if(code==="platform_lead" || key==="lead") return "m1";
+  if(code==="care_manager" || key==="manager") return "m2";
+  if(code==="nurse" || key==="nurse") return "n1";
+  if(code==="physician" || key==="physician") return "d1";
+  if(code==="family" || key==="family") return "f1";
+  if(code==="care_aide" || key==="care_aide"){ if(nm.indexOf("刘阿姨")>=0) return "cg2"; return "cg1"; }
+  return "";
+}
+function lryVia(){ try{ var r = sessionStorage.getItem(LRY_VIA_KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function lrySetVia(v){ try{ if(v) sessionStorage.setItem(LRY_VIA_KEY, JSON.stringify(v)); else sessionStorage.removeItem(LRY_VIA_KEY); }catch(e){} }
+function lryDemoOpen(){ try{ return sessionStorage.getItem(LRY_DEMO_KEY)==="1"; }catch(e){ return false; } }
+function lrySetDemo(on){ try{ if(on) sessionStorage.setItem(LRY_DEMO_KEY,"1"); else sessionStorage.removeItem(LRY_DEMO_KEY); }catch(e){} }
+
+function lryAlignEntry(){
+  if(lryDemoOpen()) return;   /* tester explicitly chose the standalone demo entry */
+  var ses = lryMainSession();
+  var via = lryVia();
+  if(ses){
+    var seat = lrySeatFor(ses);
+    if(!seat){
+      if(getRole()) setRole("");
+      lrySetVia({via:"main", noseat:true, name:ses.name||"", role_code:ses.role_code||"", role_key:ses.role_key||""});
+      return;
+    }
+    if(getRole()!==seat || !via || via.via!=="main" || via.seat!==seat){
+      setRole(seat);
+      lrySetVia({via:"main", name:ses.name||"", role_code:ses.role_code||"", role_key:ses.role_key||"", seat:seat});
+      if(!parseHash().view) go("#/home");
+    }
+    return;
+  }
+  if(via && via.via==="main"){ if(getRole()) setRole(""); lrySetVia(null); }
+}
+
+function lryViewSigninPrompt(){
+  renderBar({title:"养老院版 · Yuanhou - LaoRenYuan", sub:"院后健康主平台的一个模块 · 请先登录主站", switchRole:false});
+  bottom.hidden = true;
+  app.innerHTML = '<section class="card hero"><h1>请先从主站登录</h1>'
+    + '<p>养老院版是院后健康主平台里的一个模块，用同一个登录。您还没有在主站登录（或登录已经退出），所以这里先停一下。</p>'
+    + '<p><a class="btn pri" href="../index.html" style="display:inline-block;text-decoration:none;padding:.6rem 1.3rem;border-radius:10px">去主站登录 →</a></p>'
+    + '<p class="small muted">登录后回到这一页，会按您的岗位直接进入自己的首页：院长看全院，护士看给药，护工看自己负责的老人和今日任务，家属看自己的家人。</p></section>'
+    + '<section class="card small"><b>只是试用这一页？</b><p class="small muted" style="margin:.3rem 0">演示入口不需要主站登录，点一个示例身份就能进入，数据只保存在本机浏览器。</p>'
+    + '<p style="margin:.4rem 0 0"><button class="btn sm" data-lryact="demoentry">演示入口（示例身份）</button></p></section>'
+    + '<p class="foot">Yuanhou - LaoRenYuan · 平台对齐版（2026-12-12）</p>';
+}
+function lryViewNoSeat(via){
+  renderBar({title:"养老院版 · Yuanhou - LaoRenYuan", sub:"主站登录："+(via.name||""), switchRole:false});
+  bottom.hidden = true;
+  var future = {dietitian:1, rehab_therapist:1, psychologist:1, lifestyle_navigator:1};
+  var roleZh = LRY_ROLE_ZH[via.role_code] || via.role_code || "";
+  var msg = future[via.role_code]
+    ? "您的岗位（"+roleZh+"）在养老院模块里属于二期岗位，暂时还没有自己的页面。护工、护士、医生、护理主管、院长和家属的页面已经可以用。"
+    : "您的岗位（"+roleZh+"）不在养老院里工作，所以养老院模块没有为您准备页面。主站的其他部分照常使用。";
+  app.innerHTML = '<section class="card hero"><h1>这个岗位不在养老院工作</h1><p>'+esc(msg)+'</p>'
+    + '<p><a class="btn pri" href="../index.html" style="display:inline-block;text-decoration:none;padding:.6rem 1.3rem;border-radius:10px">回主站</a></p></section>'
+    + '<section class="card small"><b>只是试用这一页？</b><p class="small muted" style="margin:.3rem 0">也可以用演示入口，以示例身份进去看看。</p>'
+    + '<p style="margin:.4rem 0 0"><button class="btn sm" data-lryact="demoentry">演示入口（示例身份）</button></p></section>'
+    + '<p class="foot">Yuanhou - LaoRenYuan · 平台对齐版（2026-12-12）</p>';
+}
+var lryOrigPicker = viewPicker;
+viewPicker = function(){
+  var via = lryVia();
+  if(via && via.via==="main" && via.noseat && !lryDemoOpen()){ lryViewNoSeat(via); return; }
+  if(!lryMainSession() && !lryDemoOpen() && !getRole()){ lryViewSigninPrompt(); return; }
+  lryOrigPicker();
+};
+
+function lryBanner(){
+  var via = lryVia();
+  if(!via || via.via!=="main" || via.noseat) return "";
+  var seat = via.seat || getRole();
+  var st = STAFF[seat] || {};
+  var note = "";
+  if(seat==="cg1" && via.name && via.name.indexOf("王阿姨")<0) note = " · 主站姓名与本院示例姓名不同，按护工岗位席位进入（示例对应）";
+  if(seat==="cg2") note = " · 按主站姓名对应到这位护工的席位";
+  if(seat==="m2") note = " · 健康管理师在养老院对应护理主管席位（示例对应）";
+  if(seat==="m1") note = " · 平台总负责人在养老院对应院长席位，看全院";
+  if(seat==="f1") note = " · 家属只看自己的家人（示例对应）";
+  return '<div class="lry-banner">🏥 主站登录：'+esc(via.name||"")+'（'+esc(LRY_ROLE_ZH[via.role_code]||via.role_code||"")+'）→ 本院席位：'+esc(st.name||"")+'（'+esc(st.role||"")+'）'+note+' · <a href="../index.html">回主站</a></div>';
+}
+function lryNightCard(){
+  var role = getRole();
+  if(["cg1","cg2","n1","m1","m2"].indexOf(role)<0) return "";
+  if(parseHash().view!=="home") return "";
+  var on = !!DB.nightMode;
+  return '<section class="card small"><b>🌙 夜班模式（全院一人值班）</b> '+(on?pill("已开启","amber"):pill("关闭","grey"))
+    + '<div class="small" style="margin:.25rem 0">开启后，这个班次记录的打卡、给药和上报会标「待复核」，出现在院长和护理主管首页，等下一班复核。白班请关闭。</div>'
+    + '<button class="btn sm" data-lryact="night">'+(on?"关闭夜班模式":"开启夜班模式")+'</button></section>';
+}
+function lryPendingReviews(){
+  var out = [];
+  (DB.tasks||[]).forEach(function(t){ if(t.review) out.push({kind:"任务", id:t.id, label:(t.time||"")+" "+(t.title||""), who:t.by?whoRole(t.by):""}); });
+  (DB.meds||[]).forEach(function(m){ if(m.review) out.push({kind:"给药", id:m.id, label:(R(m.r)?R(m.r).name:"")+" · "+(m.time||"")+" 给药记录 → "+(m.status||""), who:m.by?whoRole(m.by):""}); });
+  (DB.warnings||[]).forEach(function(w){ if(w.review) out.push({kind:"上报", id:w.id, label:(R(w.r)?R(w.r).name:"")+" · "+(w.text||""), who:w.by?whoRole(w.by):""}); });
+  return out;
+}
+function lryReviewSection(){
+  if(!isMgmt(getRole())) return "";
+  if(parseHash().view!=="home") return "";
+  var list = lryPendingReviews();
+  if(!list.length) return '<div class="sec"><h2>📝 待复核（夜班记录）</h2><span class="r">0 条</span></div><section class="card small"><p class="small muted">目前没有待复核的记录。夜班一人值班时记录的打卡、给药、上报会标「待复核」，出现在这里等下一班复核。</p></section>';
+  return '<div class="sec"><h2>📝 待复核（夜班记录）</h2><span class="r">'+list.length+' 条 · 请下一班复核</span></div><section class="card">'
+    + list.map(function(x){ return '<div class="row"><div class="c"><b>'+esc(x.kind)+'</b> · '+esc(x.label)+'<div class="tiny muted">'+esc(x.who)+' · 夜班记录，待复核</div></div><div class="a"><button class="btn sm pri" data-lryact="reviewok" data-kind="'+esc(x.kind)+'" data-id="'+esc(x.id)+'">已复核</button></div></div>'; }).join("") + '</section>';
+}
+
+function lryTabify(){
+  var role = getRole();
+  if(!role || !STAFF[role]) return;
+  var html = app.innerHTML;
+  var marker = '<div class="sec">';
+  var first = html.indexOf(marker);
+  if(first<0) return;
+  var top = html.slice(0, first);
+  var parts = html.slice(first).split(marker);
+  var segs = [];
+  for(var i=1;i<parts.length;i++) segs.push(marker + parts[i]);
+  if(segs.length<2) return;
+  var titles = segs.map(function(s){
+    var m = s.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);
+    return m ? m[1].replace(/<[^>]+>/g,"").replace(/^\s+|\s+$/g,"") : "其他";
+  });
+  var h = parseHash();
+  var key = role+"|"+h.view+"|"+(h.arg||"");
+  lryCurTabKey = key;
+  var active = lryTabSel[key];
+  if(active===undefined || active>=segs.length){
+    active = 0;
+    var want = "";
+    if(role==="cg1"||role==="cg2") want = "今日任务";
+    else if(role==="n1") want = "给药时间表";
+    else if(role==="d1") want = "待签发";
+    else if(role==="f1") want = "每日小结";
+    for(var j=0;j<titles.length;j++){ if(want && titles[j].indexOf(want)>=0){ active = j; break; } }
+    if(isMgmt(role)){ for(var k=0;k<titles.length;k++){ if(titles[k].indexOf("待复核")>=0 && segs[k].indexOf("请下一班复核")>=0){ active = k; break; } } }
+  }
+  var barHtml = '<div class="lry-tabs" role="tablist">' + titles.map(function(t,i){ return '<button type="button" class="lry-tab'+(i===active?" on":"")+'" data-lryact="tab" data-i="'+i+'">'+esc(t)+'</button>'; }).join("") + '</div>';
+  var bodyHtml = segs.map(function(s,i){ return '<div class="lry-panel" id="lry-panel-'+i+'"'+(i===active?"":' style="display:none"')+'>'+s+'</div>'; }).join("");
+  app.innerHTML = top + barHtml + bodyHtml;
+}
+
+function lryAlignAfter(){
+  var role = getRole();
+  if(!role || !STAFF[role]) return;
+  var html = app.innerHTML;
+  var rev = lryReviewSection();
+  if(rev){
+    var idx = html.indexOf('<div class="sec">');
+    html = idx>=0 ? html.slice(0, idx) + rev + html.slice(idx) : html + rev;
+  }
+  app.innerHTML = lryBanner() + lryNightCard() + html;
+  lryTabify();
+}
+
+function lryGiveModal(mid){
+  var m = DB.meds.filter(function(x){ return x.id===mid; })[0];
+  if(!m || m.status!=="待给药") return;
+  var r = R(m.r);
+  modal('<h3>发药核对（只看这一剂）</h3>'
+    + '<p class="small">请核对这一剂的药名和剂量，确认无误再发。关掉这个窗口，列表里仍然不显示药名。</p>'
+    + '<div class="row"><div class="c"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b> · '+esc(m.time)+(m.note?' · '+esc(m.note):'')+'</div></div>'
+    + '<div class="row"><div class="c">药名：<b>'+esc(m.drug)+'</b>'+(m.dose?' · 剂量：<b>'+esc(m.dose)+'</b>':' · 剂量：（未填写）')+'</div></div>'
+    + (DB.nightMode?'<p class="small" style="color:var(--orange)">🌙 夜班模式：这次发药会标「待复核」，等下一班复核。</p>':'')
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="cgiveok" data-id="'+m.id+'">确认已发</button></div>');
+}
+
+/* "切换角色" for a main-site session means leaving to the main site
+   (the main site owns sign-out); demo entry keeps the old behaviour. */
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+  if(!b || b.getAttribute("data-act")!=="switch") return;
+  var via = lryVia();
+  if(via && via.via==="main" && !lryDemoOpen()){
+    if(e.stopPropagation) e.stopPropagation();
+    if(e.preventDefault) e.preventDefault();
+    location.href = "../index.html";
+  }
+}, true);
+
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("[data-lryact],[data-act]") : null;
+  if(!b) return;
+  var la = b.getAttribute("data-lryact"), act = b.getAttribute("data-act"), role = getRole();
+  if(la==="demoentry"){ lrySetDemo(true); lrySetVia(null); if(!parseHash().view) go("#/"); render(); return; }
+  if(la==="tab"){
+    var i = +b.getAttribute("data-i");
+    if(lryCurTabKey) lryTabSel[lryCurTabKey] = i;
+    for(var k=0;k<64;k++){ var p = document.getElementById("lry-panel-"+k); if(!p || !p.style) break; p.style.display = (k===i) ? "" : "none"; }
+    try{ var tabs = document.querySelectorAll(".lry-tab"); for(var q=0;q<tabs.length;q++){ tabs[q].classList.toggle("on", q===i); } }catch(e2){}
+    return;
+  }
+  if(la==="night"){
+    DB.nightMode = !DB.nightMode;
+    logIt(role, "夜班模式："+(DB.nightMode?"开启（一人值班，本班记录标待复核）":"关闭"));
+    save(DB); render();
+    toast(DB.nightMode?"夜班模式已开启：本班记录会标「待复核」":"夜班模式已关闭");
+    return;
+  }
+  if(la==="reviewok"){
+    var kind = b.getAttribute("data-kind"), id = b.getAttribute("data-id");
+    var coll = kind==="任务" ? DB.tasks : (kind==="给药" ? DB.meds : DB.warnings);
+    var rec = coll.filter(function(x){ return x.id===id; })[0];
+    if(rec && rec.review){ rec.review=""; logIt(role, "复核通过（夜班记录）："+kind+" · "+id); save(DB); }
+    render(); return;
+  }
+  if(act==="cgive"){ lryGiveModal(b.getAttribute("data-id")); return; }
+  if(act==="cgiveok"){
+    var m = DB.meds.filter(function(x){ return x.id===b.getAttribute("data-id"); })[0];
+    if(m && m.status==="待给药"){
+      m.status = "已给药"; m.at = now(); m.by = role;
+      if(DB.nightMode) m.review = "待复核";
+      logIt(role, "给药记录："+R(m.r).name+" "+m.time+" "+m.drug+" → 已给药（护工发药时核对）");
+      save(DB); closeModal(); render(); toast("已记录：已给药");
+    }
+    return;
+  }
+  /* night mode: flag records the main handler just saved, for next-shift review */
+  if(DB && DB.nightMode){
+    if(act==="tksave"){ var t = DB.tasks.filter(function(x){ return x.id===b.getAttribute("data-id"); })[0]; if(t && t.status && !t.review){ t.review="待复核"; save(DB); } }
+    if(act==="med"){ var mm = DB.meds.filter(function(x){ return x.id===b.getAttribute("data-id"); })[0]; if(mm && mm.status && mm.status!=="待给药" && !mm.review){ mm.review="待复核"; save(DB); } }
+    if(act==="rpsave"){ var ws = DB.warnings||[]; var lw = ws[ws.length-1]; if(lw && lw.by===role && !lw.review){ lw.review="待复核"; save(DB); } }
+  }
+});
+
+lryAlignEntry();
+
+var lryRenderPrev = render;
+render = function(){ lryAlignEntry(); lryRenderPrev(); lryAlignAfter(); };
 var _render = render;
 render = function(){ _render(); placeVoiceFab(); };
 render();
