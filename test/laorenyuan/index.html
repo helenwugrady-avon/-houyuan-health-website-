@@ -819,7 +819,7 @@ function medRows(list, editable, showResident){
       + (m.note?' <span class="tiny muted">'+esc(m.note)+'</span>':'')
       + (m.obs?' <span class="tiny" style="color:var(--orange)">观察：'+esc(m.obs)+'</span>':'')
       + (m.reason?' <div class="tiny muted">原因：'+esc(m.reason)+'</div>':'')
-      + (editable?'<div style="margin-top:.2rem">'+medPill(m)+(getRole()==="n1" ? editBtns("med", m.id) : '')+'</div>':'')+'</div><div class="a">'+right+'</div></div>';
+      + ((editable||canEditMeds(getRole()))?'<div style="margin-top:.2rem">'+(editable?medPill(m):'')+(canEditMeds(getRole()) ? editBtns("med", m.id) : '')+'</div>':'')+'</div><div class="a">'+right+'</div></div>';
   }).join("");
 }
 function medNurseActions(m){
@@ -898,7 +898,7 @@ function viewResident(role, rid){
   html += '</section>';
   html += scheduleBlock(r, role);
   if(role!=="f1"){
-    html += '<div class="sec"><h2>💊 用药（护士给药 · 护工查看）</h2></div><section class="card">'+medRows(medsFor(rid), role==="n1")+(r.medNote?'<div class="note">护士备注：'+esc(r.medNote)+'</div>':'')+'<div class="smallnote">'+MED_BASIS+'</div></section>';
+    html += '<div class="sec"><h2>💊 用药（护士给药 · 护工查看）</h2></div><section class="card">'+(canEditMeds(role)?'<div style="text-align:right;margin-bottom:.2rem">'+addBtn("add-med","添加给药安排")+'</div>':'')+medRows(medsFor(rid), role==="n1")+(r.medNote?'<div class="note">护士备注：'+esc(r.medNote)+'</div>':'')+'<div class="smallnote">'+MED_BASIS+'</div></section>';
     var ts = resTasks(rid);
     ts.forEach(function(t){ t.detailView = true; });
     html += '<div class="sec"><h2>📋 今日任务（这位老人）</h2><span class="r">完成 '+ts.filter(function(t){return t.status;}).length+' / '+ts.length+'</span></div><section class="card">'+(canEditTasks(role)?'<div style="text-align:right;margin-bottom:.2rem">'+addBtn("add-task","添加任务", rid)+'</div>':'')+taskRows(ts, isCg || role==="n1")+'</section>';
@@ -1512,7 +1512,10 @@ function canEditTask(role, t){
   return role==="d1" || role==="m1";
 }
 function canEditSchedule(role){ return role==="n1" || role==="m2"; }
+function canEditMeds(role){ return role==="n1" || role==="m2"; }   /* 给药安排（含剂量）只有护士或护理主管可以添加、修改、删除；记录给药（已给/拒服/漏服）仍只有护士 */
 var NO_EDIT_MSG = "巡查和时刻表项目只有护士或护理主管可以修改或删除";
+var MED_EDIT_MSG = "只有护士或护理主管可以修改给药安排";
+var SELF_SIGN_MSG = "自己添加的事项不能自己签发（一人多岗不能自己批自己）";
 function editBtns(kind, id){
   return '<span class="edits"><button class="eb" data-act="ed-'+kind+'" data-id="'+esc(id)+'" aria-label="编辑">✎</button><button class="eb del" data-act="del-'+kind+'" data-id="'+esc(id)+'" aria-label="删除">🗑</button></span>';
 }
@@ -1895,11 +1898,11 @@ document.addEventListener("click", function(e){
     save(DB); closeModal(); render(); toast("已保存任务"); return;
   }
   if(act==="del-task"){ var dt=findTask(b.getAttribute("data-id")); if(dt && !canEditTask(role, dt)){ toast(NO_EDIT_MSG); return; } if(dt && confirm("确定删除这项任务？\n"+dt.time+" "+taskDisplayTitle(dt)+"\n（可以点「恢复示例数据」找回）")){ DB.tasks=DB.tasks.filter(function(x){return x.id!==dt.id;}); logIt(role,"删除任务："+dt.time+" "+taskDisplayTitle(dt)); save(DB); render(); toast("已删除任务"); } return; }
-  if(act==="add-med"){ if(role!=="n1"){ toast("只有护士可以修改给药安排"); return; } medEditModal(""); return; }
-  if(act==="ed-med"){ if(role!=="n1"){ toast("只有护士可以修改给药安排"); return; } medEditModal(b.getAttribute("data-id")); return; }
+  if(act==="add-med"){ if(!canEditMeds(role)){ toast(MED_EDIT_MSG); return; } medEditModal(""); return; }
+  if(act==="ed-med"){ if(!canEditMeds(role)){ toast(MED_EDIT_MSG); return; } medEditModal(b.getAttribute("data-id")); return; }
   if(act==="me-save"){
     var mid=b.getAttribute("data-id"); var mt=normTime(document.getElementById("me-time").value); var mr=document.getElementById("me-r").value;
-    if(role!=="n1"){ toast("只有护士可以修改给药安排"); return; }
+    if(!canEditMeds(role)){ toast(MED_EDIT_MSG); return; }
     var md=document.getElementById("me-drug").value.trim(); var mn=document.getElementById("me-note").value.trim(); var mdo=document.getElementById("me-dose").value.trim();
     if(!validTime(mt)){ toast("时间格式应为 小时:分钟，例如 12:00"); return; }
     if(!md){ toast("请填写药品或安排"); return; }
@@ -1907,14 +1910,16 @@ document.addEventListener("click", function(e){
     else { DB.meds.push({id:"m"+(DB.seq++), time:mt, r:mr, drug:md, dose:mdo, note:mn, status:"待给药", at:"", by:"", reason:"", obs:""}); logIt(role,"添加给药安排："+R(mr).name+" "+mt+" "+md+(mdo?" 剂量："+mdo:"")+(mn?" "+mn:"")); }
     save(DB); closeModal(); render(); toast("已保存给药安排"); return;
   }
-  if(act==="del-med" && role!=="n1"){ toast("只有护士可以修改给药安排"); return; }
+  if(act==="del-med" && !canEditMeds(role)){ toast(MED_EDIT_MSG); return; }
   if(act==="del-med"){ var dm=DB.meds.filter(function(x){return x.id===b.getAttribute("data-id");})[0]; if(dm && confirm("确定删除这条给药安排？\n"+dm.time+" "+R(dm.r).name+" "+dm.drug+"\n（可以点「恢复示例数据」找回）")){ DB.meds=DB.meds.filter(function(x){return x.id!==dm.id;}); logIt(role,"删除给药安排："+R(dm.r).name+" "+dm.time+" "+dm.drug); save(DB); render(); toast("已删除给药安排"); } return; }
   if(act==="add-order"){ orderEditModal(""); return; }
   if(act==="ed-order"){ orderEditModal(b.getAttribute("data-id")); return; }
   if(act==="oe-save"){
     var oid=b.getAttribute("data-id"); var orr=document.getElementById("oe-r").value; var ot=document.getElementById("oe-text").value.trim(); var os=document.getElementById("oe-st").value;
     if(!ot){ toast("请填写内容"); return; }
-    if(oid){ var eo=DB.orders.filter(function(x){return x.id===oid;})[0]; if(eo){ eo.r=orr; eo.text=ot; eo.status=os; logIt(role,"编辑医生事项："+R(orr).name+" "+ot); } }
+    var eo0 = oid ? DB.orders.filter(function(x){return x.id===oid;})[0] : null;
+    if(os==="已签发" && (!eo0 || (eo0.by && eo0.by===role))){ toast(SELF_SIGN_MSG); return; }   /* 不能把自己添加的事项直接改成「已签发」 */
+    if(oid){ var eo=eo0; if(eo){ eo.r=orr; eo.text=ot; eo.status=os; logIt(role,"编辑医生事项："+R(orr).name+" "+ot); } }
     else { DB.orders.push({id:"o"+(DB.seq++), r:orr, text:ot, status:os, by:role}); logIt(role,"添加医生事项："+R(orr).name+" "+ot); }
     save(DB); closeModal(); render(); toast("已保存"); return;
   }
@@ -2076,7 +2081,7 @@ document.addEventListener("click", function(e){
   if(act==="dorder" && w){ textModal("医生处理意见", "意见（示例）", "dordsave", wid, "例如：继续观察，明日查房"); return; }
   if(act==="dordsave" && w){ var op=document.getElementById("tx-v").value.trim(); w.timeline.push([now(), whoRole(role)+"意见："+(op||"（无）")]); if(w.status==="待护士查看") w.status="护士处理中"; logIt(role,"医生意见："+R(w.r).name+"："+op); save(DB); closeModal(); render(); return; }
   if(act==="wsuper" && w){ w.timeline.push([now(), whoRole(role)+"督办"]); logIt(role,"督办警示："+R(w.r).name); save(DB); render(); toast("已记录督办"); return; }
-  if(act==="sign"){ var o=DB.orders.filter(function(x){return x.id===wid;})[0]; o.status="已签发"; logIt(role,"签发："+R(o.r).name+" "+o.text); save(DB); render(); toast("已签发（示例）"); return; }
+  if(act==="sign"){ var o=DB.orders.filter(function(x){return x.id===wid;})[0]; if(o && o.by && o.by===role){ toast(SELF_SIGN_MSG); return; } o.status="已签发"; logIt(role,"签发："+R(o.r).name+" "+o.text); save(DB); render(); toast("已签发（示例）"); return; }
   if(act==="neworder"){ modal('<h3>新增医嘱备注（示例）</h3><label>哪位老人</label><select id="ob-r">'+DB.residents.map(function(r){return '<option value="'+r.id+'">'+esc(r.name)+'</option>';}).join("")+'</select><label>备注</label><textarea id="tx-v"></textarea><div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="ordersave">保存</button></div>'); return; }
   if(act==="ordersave"){ var v3=document.getElementById("tx-v").value.trim(); if(v3){ logIt(role,"医嘱备注："+R(document.getElementById("ob-r").value).name+"："+v3); save(DB);} closeModal(); render(); return; }
   if(act==="famnote"){ var fn=document.getElementById("famnote").value.trim(); if(fn){ DB.familyNotes.push({r:STAFF.f1.of, text:fn, at:now()}); logIt(role,"家属留言："+fn); save(DB); render(); toast("留言已发送给照护团队"); } return; }
