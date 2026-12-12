@@ -1,0 +1,1698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#123b3a" />
+<link rel="icon" href="data:," />
+<title>养老院版 · Houyuan - LaoRenYuan（构建 build v1 · 示例数据）</title>
+<style>
+/* Theme copied from the Houyuan test site (same CSS variables) */
+:root { color-scheme: light; --bg:#f5f2ec; --surface:#ffffff; --surface-alt:#efe7d8; --text:#1b2321; --dim:#535b58; --border:#e2ddd2; --teal:#1d6762; --deep:#123b3a; --accent-light:#e3efec; --green:#2e7a4f; --amber:#9a6b10; --amber-bg:#fbf3d9; --orange:#c2570b; --orange-bg:#fcefe2; --red:#a63d32; --red-bg:#fdf0ee; --green-bg:#eaf4ec; --shadow:0 1px 2px rgba(18,59,58,.05),0 6px 20px rgba(18,59,58,.05); }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+.samplebar{background:#c2570b;color:#fff;text-align:center;font-size:.82rem;font-weight:600;padding:.3rem .5rem;letter-spacing:.02em}
+.appbar{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem;min-height:3.4rem;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.appbar .back{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:.35rem .6rem;font-size:.95rem}
+.appbar .ttl{flex:1;min-width:0}
+.appbar .ttl b{display:block;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .ttl small{display:block;opacity:.85;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .sw{background:#fff;color:var(--deep);border:0;border-radius:999px;padding:.35rem .7rem;font-size:.85rem;font-weight:600;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:.8rem .7rem 6.5rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:.9rem 1rem;margin:0 0 .8rem}
+.card h2,.card h3{margin:0 0 .5rem;font-size:1.05rem}
+.hero{background:linear-gradient(135deg,var(--deep),var(--teal));color:#fff;border:0}
+.hero h1{margin:0 0 .3rem;font-size:1.35rem}
+.hero p{margin:.2rem 0;opacity:.95;font-size:.92rem}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:.9rem .2rem .45rem}
+.sec h2{font-size:1.02rem;margin:0;display:flex;align-items:center;gap:.4rem}
+.sec .r{font-size:.82rem;color:var(--dim)}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--teal)}
+.muted{color:var(--dim)}
+.small{font-size:.85rem}
+.tiny{font-size:.78rem}
+.pill{display:inline-block;border-radius:999px;padding:.08rem .55rem;font-size:.78rem;font-weight:600;background:var(--accent-light);color:var(--deep);margin:.1rem .2rem .1rem 0;white-space:nowrap}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.orange{background:var(--orange-bg);color:var(--orange)}
+.pill.yellow,.pill.amber{background:var(--amber-bg);color:var(--amber)}
+.pill.green{background:var(--green-bg);color:var(--green)}
+.pill.grey{background:#eeeae2;color:var(--dim)}
+.pill.blue{background:#e6eefb;color:#2b4f8a}
+.rcard{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--green);border-radius:14px;box-shadow:var(--shadow);padding:.7rem .85rem;margin:0 0 .6rem}
+.rcard.red{border-left-color:var(--red)}
+.rcard.orange{border-left-color:var(--orange)}
+.rcard.amber,.rcard.yellow{border-left-color:#d4a017}
+.rcard .top{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.rcard .nm{font-weight:700;font-size:1.08rem}
+.rcard .meta{font-size:.82rem;color:var(--dim)}
+.row{display:flex;gap:.5rem;align-items:flex-start;padding:.5rem 0;border-top:1px solid var(--border)}
+.row:first-child{border-top:0}
+.row .t{width:3.3rem;flex:none;color:var(--teal);font-weight:700;font-variant-numeric:tabular-nums}
+.row .c{flex:1;min-width:0}
+.row .a{flex:none;display:flex;gap:.3rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.chk{width:1.7rem;height:1.7rem;border-radius:7px;border:2px solid var(--teal);background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;flex:none}
+.chk.on{background:var(--green);border-color:var(--green)}
+.chk.part{background:#d4a017;border-color:#d4a017}
+.chk.no{background:var(--red);border-color:var(--red)}
+.btn{border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:10px;padding:.38rem .7rem;font-size:.88rem;font-weight:600}
+.btn.pri{background:var(--teal);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.blue{background:#3b5fa8;border-color:#3b5fa8;color:#fff}
+.btn.sm{padding:.25rem .55rem;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:default}
+.big{display:block;width:100%;padding:.85rem;border-radius:14px;font-size:1.05rem;font-weight:700;border:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.roles .grp{font-weight:700;margin:.6rem .2rem .4rem;color:var(--deep)}
+.rolebtn{display:flex;gap:.7rem;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.75rem .85rem;margin:0 0 .55rem;box-shadow:var(--shadow)}
+.rolebtn .ic{width:2.6rem;height:2.6rem;border-radius:12px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex:none}
+.rolebtn b{display:block;font-size:1.05rem}
+.rolebtn small{display:block;color:var(--dim);font-size:.82rem}
+.rolebtn.soon{opacity:.7}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
+.kpi{background:var(--surface-alt);border-radius:12px;padding:.5rem .3rem;text-align:center}
+.kpi b{display:block;font-size:1.3rem;color:var(--deep)}
+.kpi span{font-size:.75rem;color:var(--dim)}
+.warn{border:1px solid var(--border);border-left:5px solid #d4a017;border-radius:12px;padding:.55rem .7rem;margin:0 0 .5rem;background:#fff}
+.warn.red{border-left-color:var(--red);background:#fffafa}
+.warn.orange{border-left-color:var(--orange)}
+.warn.green{border-left-color:var(--green)}
+.warn .h{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.warn .acts{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.4rem}
+.note{background:#eef3fb;border-radius:10px;padding:.5rem .7rem;font-size:.86rem;color:#243b63;margin-top:.4rem}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{padding:.4rem 0 .4rem .9rem;border-left:2px solid var(--border);position:relative;font-size:.86rem}
+.tl li:before{content:"";position:absolute;left:-5px;top:.8rem;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.tl .tm{color:var(--dim);font-size:.78rem}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:.35rem .3rem calc(.35rem + env(safe-area-inset-bottom));z-index:30}
+.bottom button{flex:1;background:none;border:0;padding:.35rem .2rem;font-size:.8rem;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:.1rem}
+.bottom button .i{font-size:1.25rem;line-height:1}
+.bottom button[aria-current=page]{color:var(--teal);font-weight:700}
+.fab{position:fixed;right:.8rem;bottom:4.6rem;background:var(--red);color:#fff;border:0;border-radius:999px;padding:.7rem 1rem;font-weight:700;box-shadow:0 4px 14px rgba(166,61,50,.35);z-index:31}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal .box{background:#fff;width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 .6rem}
+.modal label{display:block;font-size:.88rem;font-weight:600;margin:.55rem 0 .2rem}
+.modal select,.modal textarea,.modal input[type=text]{width:100%;border:1px solid var(--border);border-radius:10px;padding:.55rem .6rem;background:#fff}
+.modal textarea{min-height:4.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chips button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:.35rem .75rem;font-size:.9rem}
+.chips button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:5.2rem;background:var(--deep);color:#fff;padding:.55rem .9rem;border-radius:12px;font-size:.9rem;z-index:60;max-width:90%;box-shadow:var(--shadow)}
+.bar{height:.55rem;background:#eeeae2;border-radius:99px;overflow:hidden;margin:.25rem 0 .1rem}
+.bar i{display:block;height:100%;background:var(--teal)}
+table.tb{width:100%;border-collapse:collapse;font-size:.86rem}
+table.tb td,table.tb th{border-bottom:1px solid var(--border);padding:.4rem .3rem;text-align:left;vertical-align:top}
+.foot{color:var(--dim);font-size:.78rem;text-align:center;margin:1rem 0}
+details summary{cursor:pointer;font-weight:600}
+/* v2 additions */
+.steps{display:flex;gap:.3rem;margin:.2rem 0 .6rem}
+.steps span{flex:1;text-align:center;font-size:.76rem;padding:.35rem .1rem;border-radius:8px;background:#eeeae2;color:var(--dim);font-weight:600}
+.steps span.on{background:var(--teal);color:#fff}
+.steps span.done{background:var(--accent-light);color:var(--deep)}
+.lock{background:var(--red-bg);border:1px solid #efc4be;color:var(--red);border-radius:12px;padding:.6rem .75rem;font-weight:700;margin:.4rem 0}
+.lock small{display:block;font-weight:400;color:var(--text);margin-top:.15rem}
+.okbox{background:var(--green-bg);border:1px solid #c5e2cd;color:var(--green);border-radius:12px;padding:.55rem .75rem;font-weight:600;margin:.4rem 0}
+.lbl{font-size:.8rem;font-weight:700;color:var(--dim);margin:.45rem 0 .2rem}
+.asrow{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.45rem 0;border-top:1px solid var(--border)}
+.asrow:first-child{border-top:0}
+.asrow select{border:1px solid var(--border);border-radius:10px;padding:.4rem .5rem;background:#fff;max-width:58%}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--surface-alt);border-radius:12px;padding:.55rem .75rem;margin-top:.5rem;font-weight:700}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:.4rem;align-items:center}
+.cmp .b{background:var(--surface-alt);border-radius:12px;padding:.5rem .6rem}
+.cmp .b.new{background:var(--accent-light)}
+.cmp .b small{display:block;color:var(--dim);font-size:.75rem}
+.legend{font-size:.78rem;color:var(--dim);margin:.2rem 0 .4rem}
+.sec h2{white-space:nowrap}
+.sched .row .t{width:3.3rem}
+.smallnote{font-size:.76rem;color:var(--dim);background:#f7f5f0;border-radius:8px;padding:.3rem .55rem;margin-top:.35rem}
+.chainlink{display:block;width:100%;text-align:left;background:var(--accent-light);border:1px solid #c9dfda;border-radius:14px;padding:.65rem .85rem;margin:.2rem 0 .6rem;color:var(--deep)}
+.chainlink b{display:block}
+/* v2 editing controls */
+.edits{display:inline-flex;gap:.2rem;margin-left:.25rem}
+.eb{border:1px solid var(--border);background:#fff;border-radius:8px;min-width:1.9rem;height:1.9rem;font-size:.9rem;padding:0 .3rem;color:var(--teal)}
+.eb.del{color:var(--red)}
+.addb{border-style:dashed}
+.voicefab{position:fixed;right:.8rem;bottom:4.6rem;width:5.2rem;height:5.2rem;border-radius:50%;background:#3b5fa8;color:#fff;border:3px solid #fff;box-shadow:0 4px 16px rgba(59,95,168,.4);font-size:1.9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:32;line-height:1.1}
+.voicefab span{font-size:.72rem;font-weight:700}
+.micbig{width:7.5rem;height:7.5rem;border-radius:50%;background:#3b5fa8;color:#fff;border:0;font-size:2.6rem;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem}
+.micbig span{font-size:.8rem;font-weight:700}
+.micbig:disabled{background:#9aa3b5}
+body.cg .fab{right:auto;left:.8rem}
+.modal input[type=text]{width:100%;border:1px solid var(--border);border-radius:10px;padding:.55rem .6rem;background:#fff}
+
+@media (min-width:700px){ .modal{align-items:center} .modal .box{border-radius:18px} }
+</style>
+</head>
+<body>
+<div class="samplebar">示例数据 · 全部为虚构 · 非真实老人 SAMPLE DATA · BUILD 构建 build v1</div>
+<header class="appbar" id="appbar"></header>
+<main id="app"></main>
+<nav class="bottom" id="bottom" hidden></nav>
+<div id="overlay"></div>
+<noscript>请开启 JavaScript 以使用本原型。</noscript>
+<script>
+"use strict";
+/* =====================================================================
+   Houyuan - LaoRenYuan version · build candidate "构建 build v1" (Kiwi, 2026-12-11), built from the approved prototype v4 — v4 adds the breakfast choking observation for 示例·张爷爷 (Duet review of v3)
+   - Static prototype. All data is fictional SAMPLE DATA (示例数据).
+   - Shared resident file is kept in the browser's localStorage only.
+     Nothing is sent anywhere; no database, no keys.
+   ===================================================================== */
+var STORE_KEY = "houyuan_lry_kiwi_build1";
+var SESSION_KEY = "houyuan_lry_kiwi_build1_role";
+
+/* ---------------- Sample data ---------------- */
+var STAFF = {
+  cg1:{name:"示例·王阿姨", role:"护工", shift:"白班", area:"2楼东区"},
+  cg2:{name:"示例·刘阿姨", role:"护工", shift:"白班", area:"2楼西区"},
+  n1:{name:"示例·陈护士", role:"护士", shift:"白班"},
+  d1:{name:"示例·周医生", role:"医生"},
+  f1:{name:"示例·张小雨", role:"家属", of:"r1", rel:"女儿"},
+  m1:{name:"示例·院长", role:"院长"},
+  m2:{name:"示例·护理主管", role:"护理主管"}
+};
+var ROLES = [
+  {key:"cg1", grp:"照护团队", ic:"🧑‍🦳", title:"护工 · 示例·王阿姨", sub:"白班 · 2楼东区 · 负责 4 位老人"},
+  {key:"cg2", grp:"照护团队", ic:"🧑‍🦳", title:"护工 · 示例·刘阿姨", sub:"白班 · 2楼西区 · 负责 3 位老人（含新入住）"},
+  {key:"n1",  grp:"照护团队", ic:"💉", title:"护士 · 示例·陈护士", sub:"给药时间表 · 警示处理"},
+  {key:"d1",  grp:"照护团队", ic:"🩺", title:"医生 · 示例·周医生", sub:"职责待确认（默认：医嘱、紧急警示）"},
+  {key:"f1",  grp:"照护团队", ic:"👪", title:"家属 · 示例·张小雨", sub:"示例·张爷爷 的女儿 · 只看自己的老人"},
+  {key:"m1",  grp:"管理团队", ic:"🏥", title:"院长 · 示例·院长", sub:"全院分级分布 · 重大事件 · 合规提醒 · 统计报表"},
+  {key:"m2",  grp:"管理团队", ic:"📋", title:"护理主管 · 示例·护理主管", sub:"排班配比 · 漏巡 · 交接班 · 打卡率 · 超时警示督办"}
+];
+var SEV = {4:{k:"red",n:"紧急"},3:{k:"orange",n:"较重"},2:{k:"amber",n:"关注"},1:{k:"green",n:"提示"}};
+var RISK = {"红":"red","橙":"orange","黄":"amber","绿":"green"};
+
+function seed(){
+  var RES = [
+    {id:"r1", name:"示例·张爷爷", bed:"201", age:86, level:"重度失能", patrol:"每2小时巡查", risk:"红", card:"红卡",
+     risks:["噎食风险","跌倒高风险（红卡）"], cg:"cg1", nurse:"n1", family:"f1",
+     signs:[
+       {t:"噎食风险·高", d:"进食时半卧 30°，小口慢咽。记录进食速度；出现呛咳不止立即停止进食并上报。", rk:"red", kind:"standing", by:"评估"},
+       {t:"跌倒风险·高（红卡）", d:"起床必须有人扶，走路必须有人跟，夜间用床栏。", rk:"red", kind:"standing", by:"评估"},
+       {t:"健康风险·红", d:"健康风险四级：红，多种慢病，医生管理；有变化及时告知护士。", rk:"red", kind:"standing", by:"评估"},
+       {t:"护士交接", d:"昨日晚间睡不安，今日注意精神状态。", rk:"blue", kind:"handover", by:"n1"}],
+     medNote:"给药后 30 分钟内留意有无头晕、恶心；如有，记录并告知护士。", diet:"糊状饮食", baseline:true},
+    {id:"r2", name:"示例·李奶奶", bed:"203", age:82, level:"中度失能", patrol:"每4小时巡查", risk:"橙", card:"黄卡",
+     risks:["压疮风险"], cg:"cg1", nurse:"n1", family:null,
+     signs:[{t:"压疮风险·橙", d:"每 2 小时协助翻身，检查骶尾部皮肤。", rk:"orange", kind:"standing", by:"评估"},
+            {t:"护士交接", d:"早上用药后头晕，注意观察。", rk:"blue", kind:"handover", by:"n1"}],
+     medNote:"早上用药后留意头晕。", diet:"软食", baseline:true},
+    {id:"r3", name:"示例·王奶奶", bed:"205", age:79, level:"轻度失能", patrol:"每24小时至少2次", risk:"黄", card:"绿卡",
+     risks:["健康风险·黄"], cg:"cg1", nurse:"n1", family:null,
+     signs:[{t:"健康风险·黄", d:"健康风险四级：黄，血压偏高，晨测后记录。", rk:"amber", kind:"standing", by:"评估"}], medNote:"", diet:"普通饮食", baseline:true},
+    {id:"r4", name:"示例·赵爷爷", bed:"208", age:75, level:"能力完好", patrol:"每24小时至少2次", risk:"绿", card:"绿卡",
+     risks:[], cg:"cg1", nurse:"n1", family:null, signs:[], medNote:"", diet:"普通饮食", baseline:true},
+    {id:"r5", name:"示例·孙奶奶", bed:"210", age:88, level:"重度失能", patrol:"每2小时巡查", risk:"橙", card:"黄卡",
+     risks:["走失风险"], cg:"cg2", nurse:"n1", family:null,
+     signs:[{t:"走失风险·中", d:"外出需有人陪同。", rk:"amber", kind:"standing", by:"评估"}], medNote:"", diet:"软食", baseline:true},
+    {id:"r6", name:"示例·钱爷爷", bed:"212", age:84, level:"中度失能", patrol:"每4小时巡查", risk:"黄", card:"绿卡",
+     risks:[], cg:"cg2", nurse:"n1", family:null, signs:[], medNote:"", diet:"普通饮食", baseline:false, admitted:"2026-12-10（示例）"},
+    {id:"r7", name:"示例·周奶奶", bed:"215", age:81, level:"未评估", patrol:"待评估后确定", risk:"黄", card:"未评",
+     risks:[], cg:"cg2", nurse:"n1", family:null, signs:[], medNote:"", diet:"普通饮食", baseline:false, admitted:"2026-12-11（示例·新入住）"}
+  ];
+  var T = [];
+  function t(time, r, title, kind, cg, status){ T.push({id:"t"+T.length, time:time, r:r, title:title, kind:kind||"照护", cg:cg, status:status||"", note:"", by:"", at:"", link:""}); }
+  t("07:00","*","晨间护理 · 全部老人","生活护理","cg1","完成");
+  t("07:00","r1","晨间护理 · 皮肤检查","生活护理","cg1","完成");
+  t("08:00","r1","早餐 · 进食速度观察（噎食风险）","进食","cg1","");   /* v4: Duet review of v3 — 张爷爷 (噎食风险·高) was missing the breakfast choking observation */
+  t("09:00","*","示例·张爷爷 巡查（2h）· 皮肤检查","巡查","cg1","完成");
+  t("09:00","r1","巡查（2h）· 翻身、皮肤检查","巡查","cg1","完成");
+  t("10:00","*","示例·赵爷爷 上午运动 A 组 · 训练前先看血压","运动","cg1","");
+  t("10:00","r4","上午运动 A 组 · 训练前先看血压","运动","cg1","");
+  t("11:00","r1","巡查（2h）","巡查","cg1","");
+  t("11:00","*","示例·张爷爷 巡查（2h）","巡查","cg1","");
+  t("11:30","r1","午餐 · 进食速度观察（噎食风险）","进食","cg1","");
+  t("11:30","r2","午餐 · 进食观察","进食","cg1","");
+  t("11:30","*","午餐 · 示例·张爷爷 记录进食速度（噎食风险）","进食","cg1","");
+  t("13:00","r1","巡查（2h）· 翻身","巡查","cg1","");
+  t("14:00","*","示例·李奶奶 翻身、皮肤检查","照护","cg1","");
+  t("14:00","r2","翻身、皮肤检查","照护","cg1","");
+  t("15:00","r1","床边被动活动（按康复计划）","康复","cg1","");
+  t("15:00","r3","认知训练小组 · 陪伴前往","认知","cg1","");
+  t("17:30","r1","晚餐 · 进食速度观察（噎食风险）","进食","cg1","");
+  t("19:00","*","睡前小结 · 交接班备注","交接","cg1","");
+  t("07:00","*","晨间护理 · 全部老人","生活护理","cg2","完成");
+  t("09:00","*","示例·孙奶奶 巡查（2h）· 翻身、皮肤检查","巡查","cg2","完成");
+  t("11:00","*","示例·孙奶奶 巡查（2h）","巡查","cg2","");
+  t("11:30","*","午餐 · 示例·孙奶奶 进食观察","进食","cg2","");
+  t("13:00","*","示例·孙奶奶 巡查（2h）· 翻身","巡查","cg2","");
+  t("14:00","*","示例·钱爷爷 巡查（4h）","巡查","cg2","");
+  t("19:00","*","睡前小结 · 交接班备注","交接","cg2","");
+  t("07:00","r5","晨间护理","生活护理","cg2","完成");
+  t("07:00","r6","晨间护理","生活护理","cg2","完成");
+  t("09:00","r5","巡查（2h）· 翻身、皮肤检查","巡查","cg2","完成");
+  t("11:00","r5","巡查（2h）","巡查","cg2","");
+  t("11:30","r5","午餐 · 进食观察","进食","cg2","");
+  t("11:30","r6","午餐 · 进食观察","进食","cg2","");
+  t("13:00","r5","巡查（2h）· 翻身","巡查","cg2","");
+  t("14:00","r6","巡查（4h）","巡查","cg2","");
+  // v2 lock: residents without a baseline report have no published schedule → remove their schedule tasks
+  var noBase = RES.filter(function(r){ return !r.baseline; }).map(function(r){ return r.id; });
+  var noBaseNames = RES.filter(function(r){ return !r.baseline; }).map(function(r){ return r.name; });
+  T = T.filter(function(t){
+    if(noBase.indexOf(t.r)>=0) return false;
+    if(t.r==="*" && t.title.indexOf("、")<0 && t.title.indexOf("全部老人")<0 && noBaseNames.some(function(n){ return t.title.indexOf(n)>=0; })) return false;
+    return true;
+  });
+  // pair whole-shift list rows with the resident's own task rows
+  T.forEach(function(a){
+    if(a.r!=="*") return;
+    var c = T.filter(function(b){ return b.r!=="*" && b.cg===a.cg && b.time===a.time && (a.title.indexOf("全部老人")>=0 || a.title.indexOf(RES.filter(function(x){return x.id===b.r;})[0].name)>=0); });
+    if(a.title.indexOf("全部老人")>=0){ c.forEach(function(b){ b.link = b.link ? b.link+","+a.id : a.id; }); a.link = c.map(function(b){return b.id;}).join(","); }
+    else if(c.length===1){ a.link = c[0].id; c[0].link = c[0].link ? c[0].link+","+a.id : a.id; }
+  });
+  var M = [];
+  function m(time, r, drug, note, status, at, obs){ M.push({id:"m"+M.length, time:time, r:r, drug:drug, note:note||"", status:status||"待给药", at:at||"", by:status&&status!=="待给药"?"n1":"", reason:"", obs:obs||""}); }
+  m("08:00","r1","晨药","餐后","已给药","08:05");
+  m("08:00","r2","晨药 · 降压药（示例）","餐后","已给药","08:10","之后头晕");
+  m("08:00","r3","晨药 · 降压药（示例）","餐前","已给药","08:12");
+  m("12:00","r1","午间药（随餐）","随餐","");
+  m("12:00","r2","午间药","随餐","");
+  m("17:30","r3","晚餐前药","餐前","");
+  m("18:00","r1","晚药","餐后","");
+  m("20:00","r1","晚药","睡前","");
+  m("20:00","r5","晚药","睡前","");
+  var W = [
+    {id:"w1", r:"r2", sev:2, type:"用药后不适", text:"早上用药后头晕", by:"cg1", at:"08:40", status:"护士处理中", toDoctor:false, overdue:false, result:"", familyNotified:false, timeline:[["08:40","示例·王阿姨（护工）上报"],["08:50","示例·陈护士（护士）开始处理"]]},
+    {id:"w2", r:"r5", sev:3, type:"皮肤", text:"骶尾部皮肤发红，翻身后 30 分钟未退", by:"cg2", at:"09:20", status:"待护士查看", toDoctor:false, overdue:true, result:"", familyNotified:false, timeline:[["09:20","示例·刘阿姨（护工）上报"]]},
+    {id:"w3", r:"r6", sev:1, type:"饮食", text:"早餐进食量略少", by:"cg2", at:"08:15", status:"已处理", toDoctor:false, overdue:false, result:"午餐进食正常，继续观察", familyNotified:false, timeline:[["08:15","示例·刘阿姨（护工）上报"],["10:00","示例·陈护士（护士）记录：继续观察"]]}
+  ];
+  var O = [
+    {id:"o1", r:"r1", text:"健康管理方案（示例）：康复床边活动每日 1 次，糊状饮食", status:"待签发", by:"n1"},
+    {id:"o2", r:"r2", text:"医嘱变更申请（示例）：护士记录早上用药后头晕，请医生判断是否需要调整", status:"待审核", by:"n1"},
+    {id:"o3", r:"r5", text:"即时评估（示例）：皮肤发红事件后", status:"待签发", by:"系统"}
+  ];
+  return {v:1, residents:RES, tasks:T, meds:M, warnings:W, orders:O, handovers:[
+      {r:"r1", from:"夜班 示例·郑阿姨", text:"夜间起床 2 次，均有人陪同。", at:"07:00"},
+      {r:"*", from:"夜班 示例·郑阿姨", text:"夜间无跌倒。示例·李奶奶 凌晨 3 点醒后入睡困难。", at:"07:00"}],
+    familyNotes:[], log:[["07:00","系统","示例数据已载入"]], seq:100, assessments:[], updates:[], date:"2026-12-11（示例）"};
+}
+
+/* ---------------- Storage (browser only) ---------------- */
+var PROTO_NOW = "12:00";   /* prototype clock is fixed at 12:00 */
+var OBS_PATROL_TIMES = ["09:00","11:00","13:00","15:00","17:00","19:00"];
+var OBS_NOTE = "无基线报告只锁「每日健康时刻表」的发布；基本照护、三餐观察和入住观察期巡查照常。观察期巡查按每 2 小时（示例，频次待 Helen 决定，待确认）。";
+function load(){
+  try{ var s = localStorage.getItem(STORE_KEY); if(s){ var d = JSON.parse(s); if(d && d.v===1){ DB = d; if(!d.migrated || d.migrated<3){ migrateTasks(); } if(!d.changes){ d.changes=[]; } save(d); return d; } } }catch(e){}
+  var d = seed(); DB = d; migrateTasks(); save(d); return d;
+}
+function save(d){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} }
+var DB = load();
+function resetAll(){ var keep = DB.changes || []; DB = seed(); migrateTasks(); DB.changes = keep; addChange(getRole(), "恢复示例数据", "恢复示例数据"); save(DB); }
+
+/* ---------------- Helpers ---------------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function R(id){ return DB.residents.filter(function(r){return r.id===id;})[0]; }
+function who(k){ return STAFF[k] ? STAFF[k].name : (k||""); }
+function whoRole(k){ return STAFF[k] ? STAFF[k].name + "（" + STAFF[k].role + "）" : (k||""); }
+function now(){ return PROTO_NOW; }  /* 原型使用示例时间 12:00，便于演示「超时」按时限自动计算 */
+function logIt(actor, text){ DB.log.unshift([now(), whoRole(actor), text]); addChange(actor, text); }
+function openWarnings(rid){ return DB.warnings.filter(function(w){ return (!rid || w.r===rid) && w.status!=="已处理"; }); }
+/* v2 (Duet item 1): event urgency (紧急/较重/关注/提示) is ONLY for events (warnings).
+   Standing risks (噎食/跌倒/压疮/走失/健康风险四级…) use risk labels + risk colours only. */
+function eventSev(r){ var s=0; openWarnings(r.id).forEach(function(w){ if(w.sev>s) s=w.sev; }); return s; }
+var RK_RANK = {red:4, orange:3, amber:2, blue:1, green:0, grey:0};
+function standingRank(r){
+  var s = {"红":4,"橙":3,"黄":2,"绿":0}[r.risk]||0;
+  (r.signs||[]).forEach(function(g){ if(g.kind==="standing" && RK_RANK[g.rk]>s) s=RK_RANK[g.rk]; });
+  return s;
+}
+var RANK_COL = {4:"red",3:"orange",2:"amber",1:"green",0:"green"};
+function sevOfResident(r){ return eventSev(r); }
+function resColor(r){ var e=eventSev(r); if(e) return SEV[e].k; return RANK_COL[standingRank(r)]; }
+function bySeverity(list){ return list.slice().sort(function(a,b){ return eventSev(b)-eventSev(a) || standingRank(b)-standingRank(a) || a.bed.localeCompare(b.bed); }); }
+function standingPill(g){ return pill(g.t, g.rk||"grey"); }
+function standingSigns(r){ return (r.signs||[]).filter(function(g){ return g.kind==="standing"; }); }
+function handoverSigns(r){ return (r.signs||[]).filter(function(g){ return g.kind==="handover"; }); }
+var SORT_NOTE = "先按未处理事件的紧急程度，再按常设风险";
+var LABEL_LEGEND = "常设风险只用风险标签和颜色（如「噎食风险·高」）；「紧急 / 较重 / 关注 / 提示」只用于事件。";
+var MED_BASIS = "依据：Helen 12-11 说明，资料未写。请 Helen 或德善居确认：医嘱从哪里来、是否需要双人核对、拒服/漏服后谁通知医生。";
+var OVERDUE_NOTE = "「超时」的时限是示例，各级警示的处理时限待确认。资料中只有：红卡紧急情况立即报告医生；健康风险红级团队 48 小时内复评。";
+var PERM_NOTE = "权限在原型中只在页面上限制；正式版需要在数据库层做隔离。";
+function myResidents(cg){ return DB.residents.filter(function(r){ return r.cg===cg; }); }
+function taskListFor(cg){ return cgTasks(cg); }
+function resTasks(rid){ return DB.tasks.filter(function(t){ return t.r===rid; }).sort(function(a,b){return a.time.localeCompare(b.time);}); }
+function medsFor(rid){ return DB.meds.filter(function(m){ return !rid || m.r===rid; }).sort(function(a,b){ return a.time.localeCompare(b.time); }); }
+function pill(text, cls){ return '<span class="pill '+(cls||"")+'">'+esc(text)+'</span>'; }
+function sevPill(sev){ return pill(SEV[sev].n, SEV[sev].k); }
+function medPill(m){
+  if(m.status==="已给药") return pill("护士已给药"+(m.at?" "+m.at:"")+" ✓","green");
+  if(m.status==="拒服") return pill("拒服","red");
+  if(m.status==="漏服") return pill("漏服","red");
+  return pill("待护士给药","amber");
+}
+function taskIcon(t){
+  if(t.status==="完成") return '<span class="chk on">✓</span>';
+  if(t.status==="部分完成") return '<span class="chk part">◐</span>';
+  if(t.status==="拒绝"||t.status==="异常") return '<span class="chk no">!</span>';
+  return '<span class="chk"></span>';
+}
+function taskStatusPill(t){ if(!t.status) return ""; var c = t.status==="完成"?"green":(t.status==="部分完成"?"amber":"red"); return pill(t.status, c); }
+
+/* ---------------- Routing / session ---------------- */
+function getRole(){ try{ return sessionStorage.getItem(SESSION_KEY) || ""; }catch(e){ return ""; } }
+function setRole(k){ try{ if(k) sessionStorage.setItem(SESSION_KEY, k); else sessionStorage.removeItem(SESSION_KEY); }catch(e){} }
+function parseHash(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/").filter(Boolean);
+  return {view: parts[0]||"", arg: parts[1]||""};
+}
+function go(h){ location.hash = h; }
+
+/* ---------------- Rendering ---------------- */
+var app = document.getElementById("app"), bar = document.getElementById("appbar"), bottom = document.getElementById("bottom");
+
+function renderBar(opts){
+  var back = opts.back ? '<button class="back" data-act="back" data-to="'+esc(opts.back)+'">‹ 返回</button>' : '';
+  bar.innerHTML = back + '<div class="ttl"><b>'+esc(opts.title)+'</b>'+(opts.sub?'<small>'+esc(opts.sub)+'</small>':'')+'</div>'
+    + (opts.switchRole!==false ? '<button class="sw" data-act="switch">切换角色</button>' : '<a class="sw" href="../index.html" style="text-decoration:none">回主站</a>');
+}
+function renderBottom(role, cur){
+  var items;
+  if(role==="cg1"||role==="cg2") items=[["home","🏠","首页"],["res","🛏️","我的老人"],["warn","🔔","警示"],["report","📷","异常上报"]];
+  else if(role==="n1") items=[["home","💊","给药"],["chain","🧩","评估时刻表"],["warn","🔔","警示"],["res","🛏️","老人"]];
+  else if(role==="d1") items=[["home","🩺","首页"],["chain","🧩","评估时刻表"],["warn","🔔","警示"],["orders","📝","医嘱"]];
+  else if(role==="f1") items=[["home","👪","我的家人"]];
+  else items=[["home","🏥","总览"],["warn","🔔","警示"],["changes","📒","改动记录"],["log","🗒️","记录"]];
+  bottom.hidden = false;
+  bottom.innerHTML = items.map(function(i){ return '<button data-act="nav" data-to="'+i[0]+'" aria-current="'+(i[0]===cur?"page":"false")+'"><span class="i">'+i[1]+'</span>'+i[2]+'</button>'; }).join("");
+}
+
+/* ---- Role picker (entry) ---- */
+function viewPicker(){
+  renderBar({title:"养老院版 · Houyuan - LaoRenYuan", sub:"构建 build v1（按已定稿的原型 v4）· 请选择身份进入", switchRole:false});
+  bottom.hidden = true;
+  var html = '<section class="card hero"><h1>养老院版 · 角色首页</h1>'
+    + '<p>在现有平台上增加的「养老院」模块：一位老人一份档案，每个角色登录后进入自己的首页。任何角色的操作都会写回老人档案，其他角色马上看到。</p>'
+    + '<p class="small">原型登录：点选身份即可进入，不需要密码。数据只保存在本机浏览器。</p></section>';
+  html += '<div class="roles">';
+  var grp = "";
+  ROLES.forEach(function(r){
+    if(r.grp!==grp){ grp=r.grp; html += '<div class="grp">'+esc(grp)+'</div>'; }
+    html += '<button class="rolebtn" data-act="login" data-role="'+r.key+'"><span class="ic">'+r.ic+'</span><span><b>'+esc(r.title)+'</b><small>'+esc(r.sub)+'</small></span></button>';
+  });
+  html += '<div class="grp">默认角色 · 二期</div>';
+  [["🏃","康复治疗师","训练安排、康复评估"],["🥗","营养师","营养方案、进食跟进"],["🎨","社工 / 活动组织者","活动安排与登记（文娱 SOP 联动）"],["🗂️","运营 / 行政","入住登记、预收费合规、投诉"]].forEach(function(x){
+    html += '<div class="rolebtn soon"><span class="ic">'+x[0]+'</span><span><b>'+x[1]+' '+pill("二期","grey")+'</b><small>'+x[2]+'</small></span></div>';
+  });
+  html += '</div>';
+  html += '<section class="card"><h3>评估 → 等级 → 时刻表（v2 起）</h3><p class="small muted">护士或医生录入简化能力评估 → 能力等级和巡查频次自动改变 → 每日健康时刻表自动重算 → 发布后护工看到新任务。<b>锁：无基线报告，时刻表不能发布。</b>从「护士」或「医生」首页进入。</p></section>';
+  html += '<section class="card"><h3>老人档案（共用）</h3><p class="small muted">基本信息 · 国标能力等级 · 九防风险 · 健康风险四级 · 每日时刻表 · 任务打卡 · 用药医嘱与给药记录 · 警示 · 交接班 · 家属通知。护工、护士、医生、家属、管理层各自看到与自己相关的部分。</p>'
+    + '<details><summary class="small">原型说明 · About this prototype</summary><p class="small">Build candidate v1 (构建 build v1), made from the approved prototype v4, of the nursing-home module added on top of the current Houyuan site. Each role has its own front page; all pages read and write one shared resident file kept in this browser (localStorage). Sample data only. <a href="../index.html">← 返回主站 Back to main site</a> 原型时钟固定为 12:00（便于演示「超时」）；The prototype clock is fixed at 12:00 so that overdue logic can be demonstrated.</p><p class="small">· 数据：养老院老人目前只存在本机浏览器（localStorage），与测试站的共享测试数据库（Supabase 患者档案）是<b>两套数据</b>。正式版要把养老院字段挂在同一个患者编号上。<br>· 权限：原型只在页面上限制（前端跳转）；正式版必须在数据库层做隔离。<br>· 标签：常设风险只用风险标签和颜色（如「噎食风险·高」）；「紧急 / 较重 / 关注 / 提示」只用于事件。</p></details>'
+    + '<p class="tiny muted">恢复示例数据：请用「护理主管」或「院长」进入，在页面底部操作（只有这两个角色可以恢复、导出、导入）。</p></section>';
+  html += resetFoot();
+  html += '<p class="foot">Houyuan - LaoRenYuan version · Kiwi 构建 build v1 · 2026-12-11 · 构建候选，未上线</p>';
+  app.innerHTML = html;
+}
+
+/* ---- Caregiver ---- */
+function residentCard(r, linkPrefix){
+  var col = resColor(r);
+  var open = openWarnings(r.id);
+  var tags = standingSigns(r).map(function(s){ return standingPill(s); }).join("");
+  open.forEach(function(w){ tags += pill("⚠ 事件·"+SEV[w.sev].n+"："+w.text, SEV[w.sev].k); });
+  if(!tags) tags = pill("无常设风险 · 无未处理事件","green");
+  var next = resTasks(r.id).filter(function(t){ return !t.status; })[0];
+  var locked = scheduleState(r).status!=="published";
+  var ho = handoverSigns(r)[0];
+  return '<button class="rcard '+col+'" data-act="openres" data-id="'+r.id+'"><div class="top"><span class="nm">'+esc(r.name)+'</span><span class="meta">'+esc(r.bed)+' 床</span></div>'
+    + '<div class="meta">'+esc(r.level)+' · '+esc(r.patrol)+' · 健康风险：'+esc(r.risk)+(r.baseline?'':' · 🔒 无基线报告')+'</div>'
+    + '<div style="margin-top:.25rem">'+tags+'</div>'
+    + (ho?'<div class="small" style="margin-top:.2rem">护士交接：'+esc(ho.d)+'</div>':'')
+    + '<div class="small" style="margin-top:.2rem">'+(locked?'🔒 健康时刻表未发布（无基线报告）'+(next?' · 基本照护、观察期巡查照常 · 下一项 '+esc(next.time)+' '+esc(next.title):''):(next?'下一项 '+esc(next.time)+' '+esc(next.title):'今日任务已全部打卡 ✓'))+'</div></button>';
+}
+function medRows(list, editable, showResident){
+  if(!list.length) return '<p class="small muted">今天没有用药安排。</p>';
+  return list.map(function(m){
+    var r = R(m.r);
+    var right = editable ? medNurseActions(m) : medPill(m);
+    var cgView = getRole()==="cg1" || getRole()==="cg2";   /* Helen 12-11 13:08：护工页面不显示药名 */
+    if(cgView) return '<div class="row"><div class="t">'+esc(m.time)+'</div><div class="c"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b> · 用药（由护士执行）'
+      + (m.obs?' <span class="tiny" style="color:var(--orange)">护士交代：留意观察</span>':'')+'</div><div class="a">'+right+'</div></div>';
+    return '<div class="row"><div class="t">'+esc(m.time)+'</div><div class="c"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b> · '+esc(m.drug)+(m.dose?' <span class="tiny">剂量：'+esc(m.dose)+'</span>':'')
+      + (m.note?' <span class="tiny muted">'+esc(m.note)+'</span>':'')
+      + (m.obs?' <span class="tiny" style="color:var(--orange)">观察：'+esc(m.obs)+'</span>':'')
+      + (m.reason?' <div class="tiny muted">原因：'+esc(m.reason)+'</div>':'')
+      + (editable?'<div style="margin-top:.2rem">'+medPill(m)+(getRole()==="n1" ? editBtns("med", m.id) : '')+'</div>':'')+'</div><div class="a">'+right+'</div></div>';
+  }).join("");
+}
+function medNurseActions(m){
+  if(m.status!=="待给药") return '<button class="btn sm" data-act="medundo" data-id="'+m.id+'">撤销</button>';
+  return '<button class="btn sm pri" data-act="med" data-id="'+m.id+'" data-s="已给药">已给</button><button class="btn sm" data-act="med" data-id="'+m.id+'" data-s="拒服">拒服</button><button class="btn sm" data-act="med" data-id="'+m.id+'" data-s="漏服">漏服</button>';
+}
+function taskRows(list, editable){
+  if(!list.length) return '<p class="small muted">没有任务。</p>';
+  return list.map(function(t){
+    var r = t.r==="*"?null:R(t.r);
+    var shown = (t.r!=="*" && !t.detailView) ? taskDisplayTitle(t) : t.title;
+    return '<div class="row"><div class="t">'+esc(t.time)+'</div>'
+      + '<div class="c">'+(editable?'<button class="btn sm" style="border:0;padding:0;text-align:left;background:none;font-weight:400" data-act="task" data-id="'+t.id+'">':'<span>')
+      + esc(shown)+(t.gen?' '+pill("新时刻表","blue"):'')+(t.obs?' '+pill("入住观察期 · 示例","amber"):'')+(t.basic && !/基本照护/.test(t.title)?' '+pill("基本照护","grey"):'')+(editable?'</button>':'</span>')
+      + (t.status?' '+taskStatusPill(t):'')+(t.note?'<div class="tiny muted">'+esc(t.note)+'</div>':'')
+      + (t.by?'<div class="tiny muted">'+esc(whoRole(t.by))+' '+esc(t.at)+'</div>':'')+'</div>'
+      + '<div class="a">'+(editable?'<button style="border:0;background:none;padding:0" data-act="task" data-id="'+t.id+'" aria-label="打卡">'+taskIcon(t)+'</button>':taskIcon(t))+(canEditTask(getRole(), t)?editBtns("task", t.id):'')+'</div></div>';
+  }).join("");
+}
+function viewCaregiver(role, view){
+  var st = STAFF[role];
+  var mine = bySeverity(myResidents(role));
+  var tasks = taskListFor(role);
+  var done = tasks.filter(function(t){return t.status;}).length;
+  var ids = mine.map(function(r){return r.id;});
+  var meds = DB.meds.filter(function(m){ return ids.indexOf(m.r)>=0; }).sort(function(a,b){return a.time.localeCompare(b.time);});
+  var warns = DB.warnings.filter(function(w){ return ids.indexOf(w.r)>=0; }).sort(function(a,b){ return (a.status==="已处理")-(b.status==="已处理") || b.sev-a.sev; });
+  renderBar({title:"护工首页 · 我的今天", sub:st.name+"（"+st.role+"）"+st.shift+" · "+mine.length+" 位老人 · "+st.area});
+  renderBottom(role, view==="res"||view==="warn"?view:"home");
+  var html = "";
+  if(view==="warn"){
+    html += '<div class="sec"><h2><span class="dot"></span>我的老人的警示（事件）</h2></div><section class="card">'+warnList(warns, role)+'</section>';
+    html += '<button class="big btn red" data-act="report">📷 异常上报（可拍照）</button>';
+  } else if(view==="res"){
+    html += '<div class="sec"><h2><span class="dot"></span>我负责的老人</h2></div><p class="legend">排序：'+SORT_NOTE+'。卡片左边颜色：有未处理事件时＝事件紧急程度；否则＝常设风险颜色。'+LABEL_LEGEND+'</p>' + mine.map(function(r){return residentCard(r);}).join("");
+  } else {
+    html += schedUpdateBanner(role);
+    html += '<div class="sec"><h2><span class="dot"></span>我负责的老人</h2></div><p class="legend">排序：'+SORT_NOTE+'。'+LABEL_LEGEND+'</p>' + mine.map(function(r){return residentCard(r);}).join("");
+    html += handoverBlock(role);
+    html += '<div class="sec"><h2><span class="dot"></span>用药提醒（由护士交接）</h2><span class="r">护工只看、只提醒，不发药</span></div>'
+      + '<section class="card"><div class="small" style="background:#e6eefb;color:#2b4f8a;border-radius:8px;padding:.35rem .6rem;margin-bottom:.3rem">💊 今日用药时间（由护士执行）· 护工页面不显示药名</div>' + medRows(meds, false) + '<div class="smallnote">'+MED_BASIS+'</div></section>';
+    html += '<div class="sec"><h2><span class="dot"></span>今日任务</h2><span class="r">完成 '+done+' / '+tasks.length+' · 点一下打卡</span></div>'
+      + '<section class="card"><div style="text-align:right;margin-bottom:.2rem">'+addBtn("add-task","添加任务")+'</div><div class="bar"><i style="width:'+(tasks.length?Math.round(done/tasks.length*100):0)+'%"></i></div>' + taskRows(tasks, true) + '<p class="tiny muted">打卡可选：完成 / 部分完成 / 拒绝 / 异常。带「新时刻表」的任务来自评估后重新生成并发布的时刻表。</p></section>';
+    html += '<button class="big btn red" data-act="report">📷 异常上报（可拍照）</button>';
+  }
+  html += resetFoot();
+  app.innerHTML = html;
+}
+function handoverBlock(role){
+  var ids = myResidents(role).map(function(r){return r.id;});
+  var hs = DB.handovers.filter(function(h){ return h.r==="*" || ids.indexOf(h.r)>=0; });
+  return '<div class="sec"><h2><span class="dot"></span>交接班</h2><span class="r">接班时查看</span></div><section class="card">'
+    + hs.map(function(h){ return '<div class="row"><div class="c"><b>'+esc(h.from)+'</b> <span class="tiny muted">'+esc(h.at)+'</span>'+(h.r!=="*"?' · '+esc(R(h.r).name):'')+'<div class="small">'+esc(h.text)+'</div></div></div>'; }).join("")
+    + '</section>';
+}
+function viewResident(role, rid){
+  var r = R(rid); if(!r){ go("#/home"); return; }
+  var isCg = role==="cg1"||role==="cg2";
+  if(isCg && r.cg!==role){ toast("这位老人不是您负责的（原型权限示例）"); go("#/home"); return; }
+  if(role==="f1"){ if(STAFF.f1.of!==rid) toast("家属只能查看自己的老人"); go("#/home"); viewFamily(); return; }  /* Duet 补充第 2 条：家属只走家属自己的页面 */
+  var col = resColor(r);
+  var headBg = col==="red" ? "linear-gradient(135deg,#8e2f27,#a63d32)" : "linear-gradient(135deg,var(--deep),var(--teal))";
+  renderBar({title:r.name+" · "+r.bed+" 床", sub:r.level+" · "+r.patrol+" · 健康风险："+r.risk+" · 责任护士 "+who(r.nurse), back: (role==="cg1"||role==="cg2"||role==="n1") ? "#/res" : "#/home"});
+  renderBottom(role, "res");
+  var html = '<section class="card" style="background:'+headBg+';color:#fff;border:0"><div style="font-size:1.2rem;font-weight:700">'+esc(r.name)+' · '+esc(r.bed)+' 床</div><div class="small">'+esc(r.level)+' · '+esc(r.patrol)+' · 健康风险：'+esc(r.risk)+' · '+esc(r.card)+' · '+esc(r.diet)+'</div><div class="tiny" style="opacity:.85">护工 '+esc(who(r.cg))+' · 责任护士 '+esc(who(r.nurse))+' · 档案编号 '+esc(r.id.toUpperCase())+'（示例）</div></section>';
+  var open = openWarnings(rid);
+  var st = standingSigns(r), ho = handoverSigns(r);
+  html += '<div class="sec"><h2>🛡 常设风险（老人本身的风险）</h2><span class="r">风险标签 · 风险颜色</span></div><section class="card">';
+  st.forEach(function(g){ html += '<div class="warn '+g.rk+'"><div class="h"><b>'+esc(g.t)+'</b>'+pill("常设风险","grey")+'</div><div class="small">'+esc(g.d)+'</div></div>'; });
+  if(!st.length) html += '<p class="small muted">没有记录常设风险。</p>';
+  html += '<p class="tiny muted">常设风险是老人本身的情况，一直存在，不用「紧急 / 较重」标注。</p></section>';
+  html += '<div class="sec"><h2>⚠ 事件警示（这一次发生的事）</h2><span class="r">紧急 / 较重 / 关注 / 提示</span></div><section class="card">';
+  ho.forEach(function(g){ html += '<div class="warn"><div class="h"><b>'+esc(g.t)+'</b>'+pill("护士交接","blue")+'</div><div class="small">'+esc(g.d)+'</div></div>'; });
+  open.forEach(function(w){ html += warnItem(w, role); });
+  if(!ho.length && !open.length) html += '<p class="small muted">目前没有未处理的事件。</p>';
+  html += '</section>';
+  html += scheduleBlock(r, role);
+  if(role!=="f1"){
+    html += '<div class="sec"><h2>💊 用药（护士给药 · 护工查看）</h2></div><section class="card">'+medRows(medsFor(rid), role==="n1")+(r.medNote?'<div class="note">护士备注：'+esc(r.medNote)+'</div>':'')+'<div class="smallnote">'+MED_BASIS+'</div></section>';
+    var ts = resTasks(rid);
+    ts.forEach(function(t){ t.detailView = true; });
+    html += '<div class="sec"><h2>📋 今日任务（这位老人）</h2><span class="r">完成 '+ts.filter(function(t){return t.status;}).length+' / '+ts.length+'</span></div><section class="card">'+(canEditTasks(role)?'<div style="text-align:right;margin-bottom:.2rem">'+addBtn("add-task","添加任务", rid)+'</div>':'')+taskRows(ts, isCg || role==="n1")+'</section>';
+    ts.forEach(function(t){ delete t.detailView; });
+  }
+  var hs = DB.handovers.filter(function(h){ return h.r===rid; });
+  if(hs.length) html += '<div class="sec"><h2>交接班备注</h2></div><section class="card">'+hs.map(function(h){return '<div class="small"><b>'+esc(h.from)+'</b> '+esc(h.at)+'：'+esc(h.text)+'</div>';}).join("")+'</section>';
+  var hist = DB.warnings.filter(function(w){ return w.r===rid && w.status==="已处理"; });
+  if(hist.length) html += '<div class="sec"><h2>已处理的警示</h2></div><section class="card">'+hist.map(function(w){return '<div class="small">'+esc(w.at)+' '+esc(w.text)+' → '+esc(w.result||"已处理")+'</div>';}).join("")+'</section>';
+  html += customFieldsBlock(r, role);
+  html += resetFoot();
+  if(isCg) html += '<div class="grid2"><button class="big btn red" data-act="report" data-id="'+rid+'">📷 异常上报</button><button class="big btn blue" data-act="handover" data-id="'+rid+'">交接班备注</button></div>';
+  if(role==="f1") html += familyBody(r);
+  app.innerHTML = html;
+}
+
+/* ---- Warnings ---- */
+function warnItem(w, role){
+  var r = R(w.r);
+  var acts = "";
+  var open = w.status!=="已处理";
+  if(open && (role==="n1")){
+    if(w.status==="待护士查看") acts += '<button class="btn sm pri" data-act="wstart" data-id="'+w.id+'">开始处理</button>';
+    if(!w.toDoctor) acts += '<button class="btn sm" data-act="wdoc" data-id="'+w.id+'">转医生</button>';
+    acts += '<button class="btn sm" data-act="wresolve" data-id="'+w.id+'">处理完成</button>';
+    /* Helen 12-11 13:08：家属暂时不收单条警示，改为家属每日小结；「通知家属」按钮暂不显示 */
+  }
+  if(open && role==="d1"){
+    acts += '<button class="btn sm pri" data-act="dorder" data-id="'+w.id+'">写下处理意见</button>';
+    acts += '<button class="btn sm" data-act="wresolve" data-id="'+w.id+'">处理完成</button>';
+  }
+  if(open && (role==="m1"||role==="m2")){
+    acts += '<button class="btn sm pri" data-act="wsuper" data-id="'+w.id+'">督办</button>';
+  }
+  return '<div class="warn '+SEV[w.sev].k+'"><div class="h"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b>'+sevPill(w.sev)+'</div>'
+    + '<div>'+esc(w.text)+'</div><div class="tiny muted">'+esc(w.type)+' · '+esc(whoRole(w.by))+' 上报 '+esc(w.at)+' · 状态：'+esc(w.status)+(w.toDoctor?' · 已转医生':'')+overdueTag(w)+'</div>'+(isOverdue(w)?overdueResp(w):'')
+    + (w.result?'<div class="small">结果：'+esc(w.result)+'</div>':'')
+    + (w.nurseNote && !isCg(role) ? '<div class="small">护士记录：'+esc(w.nurseNote)+'</div>':'')
+    + (w.familyNotified?'<div class="tiny" style="color:var(--teal)">已通知家属</div>':'')
+    + (acts?'<div class="acts">'+acts+'</div>':'')
+    + '<details class="tiny" style="margin-top:.3rem"><summary>处理经过</summary><ul class="tl">'+w.timeline.map(function(x){return '<li><span class="tm">'+esc(x[0])+'</span> '+esc(x[1])+'</li>';}).join("")+'</ul></details></div>';
+}
+function warnList(list, role){
+  if(!list.length) return '<p class="small muted">目前没有警示。</p>';
+  return list.map(function(w){ return warnItem(w, role); }).join("");
+}
+function sortedWarnings(list){ return list.slice().sort(function(a,b){ return (a.status==="已处理")-(b.status==="已处理") || b.sev-a.sev || a.at.localeCompare(b.at); }); }
+
+/* ---- Nurse ---- */
+function viewNurse(view){
+  renderBar({title:"护士首页 · 给药与警示", sub:who("n1")+"（护士）白班 · 负责 "+DB.residents.length+" 位老人"});
+  renderBottom("n1", view==="warn"||view==="res"?view:((view==="chain"||view==="assess")?"chain":"home"));
+  var meds = medsFor();
+  var given = meds.filter(function(m){return m.status==="已给药";}).length;
+  var open = openWarnings();
+  var html = '<section class="card"><div class="kpis"><div class="kpi"><b>'+given+'/'+meds.length+'</b><span>已给药</span></div><div class="kpi"><b>'+meds.filter(function(m){return m.status==="待给药";}).length+'</b><span>待给药</span></div><div class="kpi"><b>'+meds.filter(function(m){return m.status==="拒服"||m.status==="漏服";}).length+'</b><span>拒服/漏服</span></div><div class="kpi"><b>'+open.length+'</b><span>未处理警示</span></div></div></section>';
+  if(view==="res"){
+    html += '<div class="sec"><h2><span class="dot"></span>全部老人</h2><span class="r">'+SORT_NOTE+'</span></div>' + bySeverity(DB.residents).map(function(r){return residentCard(r);}).join("");
+  } else if(view==="warn"){
+    html += '<div class="sec"><h2><span class="dot"></span>警示看板</h2><span class="r">护士先看、先处理</span></div><section class="card">'+warnList(sortedWarnings(DB.warnings), "n1")+'</section>';
+  } else if(view==="chain" || view==="assess"){
+    if(view==="assess") viewAssess("n1", parseHash().arg); else viewChainList("n1");
+    return;
+  } else {
+    html += chainEntryCard();
+    html += '<div class="sec"><h2><span class="dot"></span>给药时间表（今天）</h2><span class="r">按医嘱给药并记录</span></div><section class="card"><div style="text-align:right;margin-bottom:.2rem">'+addBtn("add-med","添加给药安排")+'</div>'+medRows(meds, true)+'<p class="tiny muted">网站只提醒、只记录给药；改药、停药、加药一律由医生决定。</p><div class="smallnote">'+MED_BASIS+'</div></section>';
+    html += '<div class="sec"><h2><span class="dot"></span>用药安全提示</h2></div><section class="card small">'
+      + '<div class="row"><div class="c">'+pill("用药后不适","amber")+' 示例·李奶奶：早上用药后头晕（护工上报）</div></div>'
+      + '<div class="row"><div class="c">'+pill("多重用药","amber")+' 示例·张爷爷：多种慢病用药（示例）</div></div>'
+      + '<div class="row"><div class="c">'+pill("过敏","grey")+' 示例数据中无过敏记录</div></div></section>';
+    html += '<div class="sec"><h2><span class="dot"></span>警示看板</h2><span class="r">'+open.length+' 条未处理</span></div><section class="card">'+warnList(sortedWarnings(DB.warnings), "n1")+'</section>';
+    var obs = DB.residents.filter(function(r){return r.medNote;});
+    html += '<div class="sec"><h2><span class="dot"></span>给药后观察（交给护工留意）</h2></div><section class="card">'+obs.map(function(r){return '<div class="row"><div class="c"><b>'+esc(r.name)+'</b> · 护工 '+esc(who(r.cg))+'<div class="small">'+esc(r.medNote)+'</div></div><div class="a"><button class="btn sm" data-act="obs" data-id="'+r.id+'">修改提醒</button></div></div>';}).join("")
+      + '<div class="row"><div class="c muted small">其他老人暂无观察提醒</div><div class="a"><button class="btn sm" data-act="obs">＋ 添加</button></div></div></section>';
+    var ev = DB.orders.filter(function(o){return o.status!=="已签发";});
+    html += '<div class="sec"><h2><span class="dot"></span>评估任务</h2></div><section class="card small">'
+      + '<div class="row"><div class="c">示例·张爷爷：年度能力评估（国标 26 项）· 本月到期</div>'+pill("待做","amber")+'</div>'
+      + DB.residents.filter(function(r){return !r.baseline;}).map(function(r){return '<div class="row"><div class="c">'+esc(r.name)+'：'+(r.level==="未评估"?"入住评估（简化）· 无基线报告":"基线报告缺失 · 时刻表未发布")+'</div><div class="a"><button class="btn sm pri" data-act="openassess" data-id="'+r.id+'">去评估</button></div></div>';}).join("")
+      + ev.map(function(o){return '<div class="row"><div class="c">'+esc(R(o.r).name)+'：'+esc(o.text)+'</div>'+pill(o.status,"blue")+'</div>';}).join("")+'</section>';
+  }
+  html += resetFoot(); app.innerHTML = html;
+}
+
+/* ---- Physician ---- */
+function viewDoctor(view){
+  renderBar({title:"医生首页 · 职责待确认", sub:who("d1")+"（医生）· 默认内容，待 Helen 定义"});
+  renderBottom("d1", view==="warn"||view==="orders"?view:((view==="chain"||view==="assess")?"chain":"home"));
+  var urgent = sortedWarnings(DB.warnings.filter(function(w){ return w.status!=="已处理" && (w.toDoctor || w.sev>=4); }));
+  var html = '<section class="card" style="background:var(--amber-bg);border-color:#ecd9a0"><b>医生的常见职责</b> '+pill("示例 / 待确认","amber")+'<ul class="small" style="margin:.3rem 0 0 1.1rem;padding:0">'
+    + '<li>入院健康评估，以及定期复评</li><li>医嘱：开药和调整用药</li><li>查看警示，决定是否转诊或转医院</li><li>查房</li><li>与家属沟通病情</li></ul>'
+    + '<div class="tiny muted" style="margin-top:.3rem">这是说明文字，不是新账号。下面是默认内容：待处理的紧急警示、待签发的评估和方案、待审核的医嘱变更。</div></section>';
+  if(view==="chain" || view==="assess"){
+    if(view==="assess") viewAssess("d1", parseHash().arg); else viewChainList("d1");
+    return;
+  }
+  if(view==="home" || !view) html += chainEntryCard();
+  if(view!=="orders"){
+    html += '<div class="sec"><h2><span class="dot"></span>紧急警示 / 需要医疗判断</h2><span class="r">'+urgent.length+' 条</span></div><section class="card">'+(urgent.length?warnList(urgent,"d1"):'<p class="small muted">目前没有转到医生的警示。</p>')
+      + '<p class="tiny muted">紧急情况同时电话或当面报告，不等网站回复。</p></section>';
+  }
+  if(view!=="warn"){
+    html += '<div class="sec"><h2><span class="dot"></span>待签发 / 待审核</h2><span class="r">'+addBtn("add-order","添加事项")+'</span></div><section class="card">'+(DB.orders.length?'':'<p class="small muted">没有事项。</p>')+DB.orders.map(function(o){
+      return '<div class="row"><div class="c"><b>'+esc(R(o.r).name)+'</b> · '+esc(o.text)+(o.opinion?'<div class="small">医生意见：'+esc(o.opinion)+'</div>':'')+'</div><div class="a">'+(o.status==="已签发"?pill("已签发 ✓","green"):'<button class="btn sm pri" data-act="sign" data-id="'+o.id+'">签发</button>'+pill(o.status,"blue"))+editBtns("order", o.id)+'</div></div>';
+    }).join("")+'</section>';
+    var reds = DB.residents.filter(function(r){return r.risk==="红"||r.risk==="橙";});
+    html += '<div class="sec"><h2><span class="dot"></span>健康风险 红 / 橙 的老人</h2></div>' + bySeverity(reds).map(function(r){return residentCard(r);}).join("");
+    html += '<div class="sec"><h2><span class="dot"></span>医嘱</h2><span class="r">处方标签默认关闭（决定 C2）</span></div><section class="card"><button class="btn pri" data-act="neworder">＋ 新增医嘱备注（示例）</button><p class="tiny muted">原型只记录文字备注，不做真实处方。</p>'
+      + DB.log.filter(function(l){return l[2].indexOf("医嘱备注")>=0;}).map(function(l){return '<div class="small">'+esc(l[0])+' '+esc(l[1])+'：'+esc(l[2])+'</div>';}).join("")+'</section>';
+  }
+  html += resetFoot(); app.innerHTML = html;
+}
+
+/* ---- Family ---- */
+/* Helen 12-11 13:08：家属暂时不收单条警示；改为家属每日小结。只列用药、任务、活动及完成情况，不显示内部警示、员工姓名、交接班备注。 */
+function famStatus(done, bad){ return done ? pill("已完成 ✓","green") : (bad ? pill(bad,"amber") : pill("未完成","grey")); }
+/* Helen 12-11 (v3): the daily summary shows the medication status (已服 / 拒服 / 漏服 / 待服), not just done / not done. */
+function medFamPill(m){
+  if(m.status==="已给药") return pill("已服 ✓","green");
+  if(m.status==="拒服") return pill("拒服","red");
+  if(m.status==="漏服") return pill("漏服","red");
+  return pill("待服","grey");
+}
+function familyDailySummary(r){
+  var meds = medsFor(r.id);
+  var ts = resTasks(r.id);
+  var acts = ts.filter(function(t){ return /运动|康复|认知|活动/.test(t.kind) || /活动|运动|康复|训练/.test(t.title); });
+  var care = ts.filter(function(t){ return acts.indexOf(t)<0; });
+  var md = meds.filter(function(m){return m.status==="已给药";}).length;
+  var mbad = meds.filter(function(m){return m.status==="拒服"||m.status==="漏服";}).length;
+  var td = ts.filter(function(t){return t.status==="完成";}).length;
+  function taskRow(t){ return '<div class="row"><div class="t">'+esc(t.time)+'</div><div class="c">'+esc(t.title.replace(/\s*·\s*交接班备注/,""))+'</div><div class="a">'+famStatus(t.status==="完成", t.status && t.status!=="完成" ? esc(t.status) : "")+'</div></div>'; }
+  var html = '<div class="sec"><h2>🗓 家属每日小结</h2><span class="r">'+esc(DB.date||"今天")+' · 截至示例 '+PROTO_NOW+'</span></div><section class="card small">';
+  html += '<div class="kpis"><div class="kpi"><b>'+md+' / '+meds.length+'</b><span>已服'+(mbad?'（拒服/漏服 '+mbad+'）':'')+'</span></div><div class="kpi"><b>'+td+' / '+ts.length+'</b><span>任务与活动已完成</span></div></div>';
+  html += '<div class="lbl">💊 今天安排的用药</div>' + (meds.length?meds.map(function(m){ return '<div class="row"><div class="t">'+esc(m.time)+'</div><div class="c">'+esc(m.drug)+(m.dose?' <span class="tiny">'+esc(m.dose)+'</span>':'')+'</div><div class="a">'+medFamPill(m)+'</div></div>'; }).join(""):'<p class="muted">今天没有安排用药。</p>');
+  html += '<div class="lbl">📋 今天安排的任务</div>' + (care.length?care.map(taskRow).join(""):'<p class="muted">今天没有安排任务。</p>');
+  html += '<div class="lbl">🎨 今天安排的活动</div>' + (acts.length?acts.map(taskRow).join(""):'<p class="muted">今天没有安排活动。</p>');
+  html += '<p class="tiny muted">「未完成」包括还没到时间的安排。小结不显示内部警示、员工姓名和交接班备注。</p><p class="tiny muted">用药显示药名、剂量和状态（已服 / 拒服 / 漏服 / 待服）。Helen 已确认（12-11 9:03 PM）：家属每日小结显示药名。</p></section>';
+  return html;
+}
+function familyBody(r){
+  var ts = resTasks(r.id), done = ts.filter(function(t){return t.status;}).length;
+  var meds = medsFor(r.id);
+  var notes = DB.familyNotes.filter(function(n){return n.r===r.id;});
+  var notified = DB.warnings.filter(function(w){return w.r===r.id && w.familyNotified;});
+  var html = '<div class="sec"><h2>📄 本月健康报告（示例）</h2></div><section class="card small">'
+    + '<div class="row"><div class="c"><b>能力等级</b>：'+esc(r.level)+'（与上月相同）</div></div>'
+    + '<div class="row"><div class="c"><b>今日健康时刻表执行</b>：'+done+' / '+ts.length+' 项已完成<div class="bar"><i style="width:'+(ts.length?Math.round(done/ts.length*100):0)+'%"></i></div></div></div>'
+    + '<div class="row"><div class="c"><b>今日给药</b>：'+meds.filter(function(m){return m.status==="已给药";}).length+' / '+meds.length+' 次已服'+(meds.filter(function(m){return m.status==="拒服"||m.status==="漏服";}).length?'（有拒服或漏服，详见下面的小结）':'')+'</div></div>'
+    + '<div class="row"><div class="c"><b>下阶段计划</b>：继续噎食与跌倒预防；每周床边康复活动（示例）</div></div></section>';
+  html += familyDailySummary(r);
+  html += '<div class="sec"><h2>💬 给照护团队留言</h2></div><section class="card"><textarea id="famnote" placeholder="例如：今天视频时看到爸爸精神不错…" style="width:100%;min-height:4rem;border:1px solid var(--border);border-radius:10px;padding:.5rem"></textarea><button class="btn pri" data-act="famnote" style="margin-top:.4rem">发送留言</button>'
+    + notes.map(function(n){return '<div class="small" style="margin-top:.3rem">'+esc(n.at)+' '+esc(n.text)+'</div>';}).join("")+'</section>';
+  html += '<section class="card small"><b>满意度问卷</b><p class="muted">二期功能，原型暂未开放。</p></section>';
+  return html;
+}
+function viewFamily(){
+  var r = R(STAFF.f1.of);
+  renderBar({title:"家属端 · 我的家人", sub:who("f1")+"（"+STAFF.f1.rel+"）· 只看 "+r.name});
+  renderBottom("f1", "home");
+  var html = '<section class="card hero"><div style="font-size:1.2rem;font-weight:700">'+esc(r.name)+' · '+esc(r.bed)+' 床</div><div class="small">'+esc(r.level)+' · 健康风险：'+esc(r.risk)+'</div></section>';
+  var sig = standingSigns(r);
+  html += '<div class="sec"><h2>需要留意的情况（常设风险）</h2><span class="r">风险标签 · 风险颜色</span></div><section class="card small">'+sig.map(function(s){return '<div class="row"><div class="c"><b>'+esc(s.t)+'</b><div class="tiny muted">'+esc(s.d)+'</div></div>'+pill("常设风险", s.rk)+'</div>';}).join("")
+    + '<p class="tiny muted">这些是老人本身的风险，需要日常留意，不代表发生了事情。</p></section>';
+  html += familyBody(r);
+  var famFields = (r.custom||[]).filter(function(f){ return f.fam===true; });
+  if(famFields.length) html += '<div class="sec"><h2>🏷 其他信息</h2><span class="r">员工已设为家属可见</span></div><section class="card small">'+famFields.map(function(f){return '<div class="row"><div class="c"><b>'+esc(f.label)+'</b>：'+esc(f.value||"—")+'</div></div>';}).join("")+'</section>';
+  html += resetFoot();
+  app.innerHTML = html;
+}
+
+/* ---- Management (v2: 院长 and 护理主管 are different pages) ---- */
+/* Duet 补充第 3 条：超时按级别时限自动计算。时限为示例，等 Helen 定。原型时钟固定为示例日 12:00。 */
+/* Helen 12-11 13:08 建议的示例时限（待 Helen 确认）：紧急 15 分钟 · 较重 1 小时 · 一般（关注、提示）当班内。
+   唯一的设置处：DB.overdueLimits（在护理主管页可修改，保存在本机浏览器）。 */
+var OVERDUE_DEFAULT = {urgent:15, serious:60, general:"shift", shiftEnd:"19:00"};
+function overdueLimits(){ var L = (DB && DB.overdueLimits) || {}; var o={}; Object.keys(OVERDUE_DEFAULT).forEach(function(k){ o[k] = (L[k]!==undefined && L[k]!==null && L[k]!=="") ? L[k] : OVERDUE_DEFAULT[k]; }); return o; }
+function limitLabel(v){ if(v==="shift") return "当班内（示例班次 "+overdueLimits().shiftEnd+" 结束）"; v=+v; return v%60===0 && v>=60 ? (v/60)+" 小时" : v+" 分钟"; }
+function overdueDue(w){ var L=overdueLimits(); var v = w.sev>=4 ? L.urgent : (w.sev===3 ? L.serious : L.general); return v==="shift" ? toMin(L.shiftEnd) : toMin(w.at) + (+v); }
+function toMin(hm){ var p=String(hm||"00:00").split(":"); return (+p[0])*60 + (+p[1]||0); }
+function isOverdue(w){
+  if(!w || w.status==="已处理") return false;
+  return toMin(PROTO_NOW) > overdueDue(w);
+}
+function overdueTag(w){ return isOverdue(w) ? ' · <span style="color:var(--red)">超时未处理</span>' : ''; }
+function overdueResp(w){
+  var r = R(w.r) || {};
+  var handler = (w.status==="待护士查看" || w.sev>=3) ? "责任护士 "+who(r.nurse||"n1") : "责任护工 "+who(r.cg)+" / 护士 "+who(r.nurse||"n1");
+  return '<div class="tiny" style="margin-top:.15rem">负责处理：'+esc(handler)+' · 超时督办：护理主管 '+esc(who("m2"))+' · 院长看超时数量</div>';
+}
+function overdueLimitsCard(role){
+  var L = overdueLimits();
+  var html = '<div class="sec"><h2><span class="dot"></span>超时示例时限</h2><span class="r">示例时限 · 待确认</span></div><section class="card small"><table class="tb"><tr><th>级别</th><th>处理时限（示例时限）</th></tr>'
+    + '<tr><td>紧急</td><td>'+esc(limitLabel(L.urgent))+'</td></tr><tr><td>较重</td><td>'+esc(limitLabel(L.serious))+'</td></tr><tr><td>一般（关注、提示）</td><td>'+esc(limitLabel(L.general))+'</td></tr></table>'
+    + '<div class="tiny" style="margin-top:.3rem"><b>超时后：</b>负责的护工或护士处理；护理主管收到超时项并督办；院长看到超时数量。</div>'
+    + '<div class="tiny muted">Helen 问过超时由谁负责，上面是建议分工，待确认。时限只在这里设置（本原型唯一设置处）。</div>';
+  if(role==="m2"){
+    html += '<div class="grid2" style="margin-top:.4rem"><div><label class="tiny">紧急（分钟）</label><input type="number" id="ol-urgent" min="1" value="'+(+L.urgent)+'"></div>'
+      + '<div><label class="tiny">较重（分钟）</label><input type="number" id="ol-serious" min="1" value="'+(+L.serious)+'"></div></div>'
+      + '<div class="grid2"><div><label class="tiny">一般</label><select id="ol-general"><option value="shift"'+(L.general==="shift"?" selected":"")+'>当班内</option>'+[60,120,240,480].map(function(v){return '<option value="'+v+'"'+(String(L.general)===String(v)?" selected":"")+'>'+limitLabel(v)+'</option>';}).join("")+'</select></div>'
+      + '<div><label class="tiny">示例班次结束</label><input type="text" id="ol-shift" value="'+esc(L.shiftEnd)+'"></div></div>'
+      + '<button class="btn sm pri" data-act="ol-save" style="margin-top:.4rem">保存示例时限</button>';
+  }
+  return html + '</section>';
+}
+function viewManage(role, view){
+  var st = STAFF[role];
+  renderBar({title:(role==="m1"?"院长首页 · 全院总览":"护理主管首页 · 当班护理管理"), sub:st.name+"（"+st.role+"）· 德善居试点（示例）"});
+  renderBottom(role, view==="warn"||view==="log"||view==="changes"?view:"home");
+  var tasks = cgTasks("cg1").concat(cgTasks("cg2"));
+  var done = tasks.filter(function(t){return t.status;}).length;
+  var open = openWarnings();
+  var html = "";
+  if(view==="log"){
+    html += '<div class="sec"><h2><span class="dot"></span>操作记录</h2><span class="r">只增加，不删除</span></div><section class="card"><ul class="tl">'+DB.log.map(function(l){return '<li><span class="tm">'+esc(l[0])+'</span> '+esc(l[1])+'：'+esc(l[2])+'</li>';}).join("")+'</ul></section>';
+    app.innerHTML = html; return;
+  }
+  if(view==="changes"){
+    html += changesBlock(role) + resetFoot();
+    app.innerHTML = html; return;
+  }
+  if(view==="warn"){
+    html += '<div class="sec"><h2><span class="dot"></span>全部事件警示</h2></div><section class="card">'+warnList(sortedWarnings(DB.warnings), role)+'</section><div class="smallnote">'+OVERDUE_NOTE+'</div>';
+    app.innerHTML = html; return;
+  }
+  if(role==="m2") html += headNurseBody(open, tasks, done);
+  else html += directorBody(open, tasks, done);
+  html += '<details class="card small" style="margin-top:.6rem"><summary><b>📋 今日任务（全部护工）· 原型可添加、修改、删除</b></summary><div style="text-align:right;margin:.3rem 0">'+addBtn("add-task","添加任务")+'</div>'+taskRows(tasks.slice().sort(function(a,b){return a.time.localeCompare(b.time);}), false)+'</details>';
+  html += '<p class="tiny muted" style="text-align:center">'+PERM_NOTE+'</p>';
+  html += ''+resetFoot()+'';
+  app.innerHTML = html;
+}
+
+/* 护理主管：当班排班与配比、漏巡告警、交接班记录、护工打卡率、超时警示督办 */
+function headNurseBody(open, tasks, done){
+  var html = "";
+  var od = open.filter(function(w){return isOverdue(w);});
+  html += '<section class="card"><div class="kpis"><div class="kpi"><b>3</b><span>当班护工</span></div><div class="kpi"><b>1</b><span>漏巡告警（示例）</span></div><div class="kpi"><b>'+(tasks.length?Math.round(done/tasks.length*100):0)+'%</b><span>护工打卡率</span></div><div class="kpi"><b>'+od.length+'</b><span>超时警示</span></div></div></section>';
+
+  html += '<div class="sec"><h2><span class="dot"></span>当班排班与配比</h2><span class="r">示例</span></div><section class="card small">'
+    + '<table class="tb"><tr><th>班次</th><th>护工</th><th>区域</th></tr>'
+    + '<tr><td>白班 07:00–19:00</td><td>'+esc(who("cg1"))+'</td><td>2楼东区 · '+myResidents("cg1").length+' 位</td></tr>'
+    + '<tr><td>白班 07:00–19:00</td><td>'+esc(who("cg2"))+'</td><td>2楼西区 · '+myResidents("cg2").length+' 位</td></tr>'
+    + '<tr><td>夜班 19:00–07:00</td><td>示例·郑阿姨</td><td>2楼全层</td></tr></table>';
+  var cnt = {"完全失能":0,"重度失能":0,"中度失能":0,"轻度失能":0,"能力完好":0,"未评估":0};
+  DB.residents.forEach(function(r){ cnt[r.level] = (cnt[r.level]||0)+1; });
+  var heavy = cnt["完全失能"]+cnt["重度失能"], mid = cnt["中度失能"], light = cnt["轻度失能"]+cnt["能力完好"];
+  var need = heavy/5 + mid/10 + light/15;
+  html += '<div class="row"><div class="c"><b>白班配比校验</b>：重度及以上 '+heavy+' 位（1:5）· 中度 '+mid+' 位（1:10）· 轻度/完好 '+light+' 位（1:15）'+(cnt["未评估"]?' · 未评估 '+cnt["未评估"]+' 位（暂按中度计）':'')
+    + '<div class="small">测算需要约 '+((need + cnt["未评估"]/10).toFixed(1))+' 名护工 · 当班 2 名</div></div>'+pill(((need + cnt["未评估"]/10)<=2)?"配比足够 ✓":"配比不足", ((need + cnt["未评估"]/10)<=2)?"green":"red")+'</div>'
+    + '<div class="smallnote">配比为按示例数据的简化计算（比例依据 GB 48013-2026 9.2.7 口径），正式版按排班实时校验。</div></section>';
+
+  html += '<div class="sec"><h2><span class="dot"></span>漏巡告警</h2><span class="r">示例</span></div><section class="card small">'
+    + '<div class="row"><div class="c"><b>示例·孙奶奶 · 210床</b> · 13:00 巡查（2h）'+pill("漏巡·示例","orange")+'<div class="tiny muted">护工 '+esc(who("cg2"))+' · 到 13:30 未见巡查打卡（示例）</div></div><div class="a"><button class="btn sm" data-act="remind" data-id="cg2">提醒护工</button></div></div>'
+    + '<div class="row"><div class="c">其他巡查按时完成（示例）</div>'+pill("正常","green")+'</div>'
+    + '<div class="smallnote">巡查与交接班功能（漏巡自动判断、床头交接清单、夜班视图）放到后续版本；这里只放示例。</div></section>';
+
+  html += '<div class="sec"><h2><span class="dot"></span>交接班记录</h2></div><section class="card small">'
+    + DB.handovers.map(function(h){ return '<div class="row"><div class="c"><b>'+esc(h.from)+'</b> <span class="tiny muted">'+esc(h.at)+'</span>'+(h.r!=="*"?' · '+esc(R(h.r).name):' · 全班')+'<div class="small">'+esc(h.text)+'</div></div></div>'; }).join("")
+    + '<div class="smallnote">床头交接清单自动列入（新入院 / 高风险 / 重度失能）：后续版本。</div></section>';
+
+  html += '<div class="sec"><h2><span class="dot"></span>护工打卡率</h2></div><section class="card small">'+["cg1","cg2"].map(function(cg){
+    var ts = taskListFor(cg), d = ts.filter(function(t){return t.status;}).length;
+    return '<div class="row"><div class="c"><b>'+esc(who(cg))+'</b> · '+myResidents(cg).length+' 位老人 · 完成 '+d+' / '+ts.length+'（'+(ts.length?Math.round(d/ts.length*100):0)+'%）<div class="bar"><i style="width:'+(ts.length?Math.round(d/ts.length*100):0)+'%"></i></div></div></div>';
+  }).join("")+'</section>';
+
+  html += '<div class="sec"><h2><span class="dot"></span>超时警示督办</h2><span class="r">超时 '+od.length+' 条 · 未处理 '+open.length+' 条</span></div><section class="card">'
+    + (od.length?warnList(sortedWarnings(od), "m2"):'<p class="small muted">目前没有超时警示。</p>')
+    + (open.length>od.length?'<details class="small"><summary>其他未处理警示（'+(open.length-od.length)+'）</summary>'+warnList(sortedWarnings(open.filter(function(w){return !isOverdue(w);})), "m2")+'</details>':'')
+    + '<div class="smallnote">'+OVERDUE_NOTE+'</div></section>' + overdueLimitsCard("m2");
+  return html;
+}
+
+/* 院长：全院分级分布、重大事件、合规提醒、统计报表 */
+function directorBody(open, tasks, done){
+  var html = "";
+  var major = DB.warnings.filter(function(w){ return w.sev>=4 || /跌倒|噎食|呛咳/.test(w.type); });
+  var odCount = open.filter(function(w){return isOverdue(w);}).length;
+  html += '<section class="card"><div class="kpis"><div class="kpi"><b>'+DB.residents.length+'</b><span>在院老人</span></div><div class="kpi"><b>'+DB.residents.filter(function(r){return !r.baseline;}).length+'</b><span>无基线报告</span></div><div class="kpi"><b>'+major.length+'</b><span>重大事件</span></div><div class="kpi"><b>'+open.filter(function(w){return w.sev>=4;}).length+'</b><span>紧急事件</span></div></div></section>';
+
+  var order = ["能力完好","轻度失能","中度失能","重度失能","完全失能","未评估"];
+  var lv = {}; DB.residents.forEach(function(r){ lv[r.level]=(lv[r.level]||0)+1; });
+  var rk = {"绿":0,"黄":0,"橙":0,"红":0}; DB.residents.forEach(function(r){ rk[r.risk]++; });
+  html += '<div class="sec"><h2><span class="dot"></span>全院分级分布</h2></div><section class="card small"><div class="lbl">能力等级（国标）</div>'
+    + order.filter(function(k){return lv[k];}).map(function(k){ var n=lv[k]; return '<div class="row"><div class="c">'+k+'</div><div style="width:45%"><div class="bar"><i style="width:'+Math.round(n/DB.residents.length*100)+'%"></i></div></div><div class="a"><b>'+n+'</b></div></div>'; }).join("")
+    + '<div class="lbl">健康风险四级</div><div>'+pill("绿 "+rk["绿"],"green")+pill("黄 "+rk["黄"],"amber")+pill("橙 "+rk["橙"],"orange")+pill("红 "+rk["红"],"red")+'</div>'
+    + '<div class="lbl">常设风险（老人本身）</div><div>'+(function(){ var c={}; DB.residents.forEach(function(r){ standingSigns(r).forEach(function(g){ c[g.t]=(c[g.t]||0)+1; }); }); return Object.keys(c).map(function(k){ var g=null; DB.residents.forEach(function(r){ standingSigns(r).forEach(function(x){ if(x.t===k) g=x; }); }); return pill(k+" "+c[k], g?g.rk:""); }).join("") || '<span class="muted">无</span>'; })()+'</div></section>';
+
+  html += '<div class="sec"><h2><span class="dot"></span>重大事件</h2><span class="r">紧急事件、跌倒、噎食</span></div><section class="card">'
+    + (major.length?warnList(sortedWarnings(major), "m1"):'<p class="small muted">近期没有重大事件。</p>')+'</section>';
+
+  html += '<div class="sec"><h2><span class="dot"></span>合规提醒（示例）</h2></div><section class="card small">'
+    + '<div class="row"><div class="c"><b>预收费</b>：本月无超过 12 个月的预收；1 笔预收将于 2027-01 到期（示例）</div>'+pill("留意","amber")+'</div>'
+    + '<div class="row"><div class="c"><b>满意度与投诉</b>：本月满意度问卷 二期；投诉 0 件未处理（示例）</div>'+pill("正常","green")+'</div>'
+    + '<div class="row"><div class="c"><b>演练到期</b>：噎食应急演练 2026-12-20 到期（示例）；消防演练下次 2027-03</div>'+pill("即将到期","amber")+'</div></section>';
+
+  var all = DB.tasks.filter(function(t){return t.r!=="*";});
+  var ad = all.filter(function(t){return t.status;}).length;
+  var meds = DB.meds;
+  var pub = DB.residents.filter(function(r){ return scheduleState(r).status==="published"; }).length;
+  html += '<div class="sec"><h2><span class="dot"></span>统计报表（今日 · 示例）</h2></div><section class="card small">'
+    + '<div class="row"><div class="c">时刻表任务完成率<div class="bar"><i style="width:'+(all.length?Math.round(ad/all.length*100):0)+'%"></i></div></div><div class="a"><b>'+ad+' / '+all.length+'</b></div></div>'
+    + '<div class="row"><div class="c">给药完成<div class="bar"><i style="width:'+Math.round(meds.filter(function(m){return m.status==="已给药";}).length/meds.length*100)+'%"></i></div></div><div class="a"><b>'+meds.filter(function(m){return m.status==="已给药";}).length+' / '+meds.length+'</b></div></div>'
+    + '<div class="row"><div class="c">事件警示：共 '+DB.warnings.length+' 条 · 已处理 '+DB.warnings.filter(function(w){return w.status==="已处理";}).length+' 条 · 未处理 '+open.length+' 条</div></div>'
+    + '<div class="row"><div class="c">超时未处理的警示（示例时限）· 由护理主管督办</div><div class="a"><b>'+odCount+'</b></div></div>'
+    + '<div class="row"><div class="c">已发布每日时刻表的老人</div><div class="a"><b>'+pub+' / '+DB.residents.length+'</b></div></div>'
+    + '<div class="smallnote">周报 / 月报（按日/周/月统计打卡率、按时率、异常响应时长）后续版本。</div></section>';
+
+  html += overdueLimitsCard("m1");
+  html += '<div class="sec"><h2><span class="dot"></span>全部老人</h2><span class="r">'+SORT_NOTE+'</span></div>' + bySeverity(DB.residents).map(function(r){return residentCard(r);}).join("");
+  return html;
+}
+
+/* ================= v2: 评估 → 等级 → 时刻表 (simplified, clickable) =================
+   Simplified ability assessment (4 domains, total 0–90, GB/T 42195-2022 level bands)
+   → ability/care level → patrol frequency (GB 48013-2026 7.1.3 wording as quoted in 需求清单三)
+   → daily health schedule (时刻表) recalculated → publish (locked without baseline report) → caregiver tasks. */
+var DOMAINS = [
+  {k:"adl", n:"自理能力", items:"8 项", max:32},
+  {k:"mob", n:"基础运动能力", items:"4 项", max:16},
+  {k:"men", n:"精神状态", items:"9 项", max:32},
+  {k:"soc", n:"感知觉与社会参与", items:"5 项", max:10}
+];
+function levelFromScore(total){
+  if(total>=90) return "能力完好";
+  if(total>=66) return "轻度失能";
+  if(total>=46) return "中度失能";
+  if(total>=30) return "重度失能";
+  return "完全失能";
+}
+function patrolFor(level){
+  if(level==="重度失能"||level==="完全失能") return "每2小时巡查";
+  if(level==="中度失能") return "每4小时巡查";
+  if(level==="未评估") return "待评估后确定";
+  return "每24小时至少2次";
+}
+function patrolTimes(level){
+  if(level==="重度失能"||level==="完全失能") return ["09:00","11:00","13:00","15:00","17:00","19:00"];
+  if(level==="中度失能") return ["09:00","13:00","17:00"];
+  return ["10:00","16:00"];
+}
+function patrolTag(level){
+  if(level==="重度失能"||level==="完全失能") return "（2h）";
+  if(level==="中度失能") return "（4h）";
+  return "";
+}
+function hasChoking(r){ return standingSigns(r).some(function(g){ return g.t.indexOf("噎食")>=0; }); }
+function hasPressure(r){ return standingSigns(r).some(function(g){ return g.t.indexOf("压疮")>=0; }); }
+function buildSchedule(r, level){
+  var L = [];
+  function a(time, title, kind){ L.push({time:time, title:title, kind:kind}); }
+  var heavy = level==="重度失能"||level==="完全失能";
+  var mid = level==="中度失能";
+  a("07:00", "晨间护理"+(heavy?" · 床上擦浴、皮肤检查":(mid?" · 协助洗漱":" · 自行洗漱，护工查看")), "生活护理");
+  a("07:30", "晨间测量（血压）与饮水记录", "测量");
+  if(heavy) a("07:45", "起床时段 · 床边被动活动", "康复");
+  else if(mid) a("07:45", "起床时段 · 床边坐起、站立激活（协助）", "康复");
+  else a("07:45", "起床时段 · 床边站立激活", "康复");
+  var meal = hasChoking(r) ? " · 进食速度观察（噎食风险·高）" : " · 进食观察";
+  a("08:00", "早餐"+meal, "进食");
+  patrolTimes(level).forEach(function(t){
+    var extra = heavy ? " · 翻身、皮肤检查" : (hasPressure(r) ? " · 皮肤检查" : "");
+    a(t, "巡查"+patrolTag(level)+extra, "巡查");
+  });
+  if(level==="能力完好"||level==="轻度失能") a("10:00", "上午运动 A 组 · 训练前先看血压", "运动");
+  else if(mid) a("10:00", "上午运动 · 坐位运动 B 组（协助）", "运动");
+  else a("10:00", "上午 · 床边康复活动（按康复计划）", "康复");
+  a("11:30", "午餐"+meal, "进食");
+  if(heavy) a("14:00", "午休后翻身、皮肤检查", "照护");
+  a("15:00", (level==="能力完好"||level==="轻度失能") ? "认知训练小组 · 陪伴前往" : "下午认知训练 · 床边/房间内", "认知");
+  a("17:30", "晚餐"+meal, "进食");
+  a("19:30", "睡前小结 · 交接班备注", "交接");
+  L.sort(function(x,y){ return x.time.localeCompare(y.time); });
+  return L;
+}
+function scheduleState(r){
+  if(r.sched) return r.sched;
+  if(r.level==="未评估") return {status:"none", items:[], level:r.level, patrol:r.patrol};
+  // seeded residents: the published schedule is exactly the tasks already on the caregiver's list
+  var items = r.baseline ? resTasks(r.id).filter(function(t){ return !t.custom; }).map(function(t){ return {time:t.time, title:t.title, kind:t.kind}; }) : buildSchedule(r, r.level);
+  if(r.baseline && !items.length) items = buildSchedule(r, r.level);
+  return {status: r.baseline ? "published" : "locked", items: items, level:r.level, patrol:r.patrol, seed:true};
+}
+function schedStatusPill(r){
+  var st = scheduleState(r);
+  if(st.status==="published") return pill(st.draft ? "已发布 · 有新草稿待发布" : "时刻表已发布 ✓","green");
+  if(st.status==="draft") return pill("草稿 · 待发布","amber");
+  if(st.status==="locked") return pill("🔒 未发布 · 无基线报告","red");
+  return pill("未评估","grey");
+}
+function schedRows(items){
+  if(!items || !items.length) return '<p class="small muted">还没有时刻表。</p>';
+  return '<div class="sched">'+items.map(function(t){ return '<div class="row"><div class="t">'+esc(t.time)+'</div><div class="c">'+esc(t.title)+'</div></div>'; }).join("")+'</div>';
+}
+function chainEntryCard(){
+  var nb = DB.residents.filter(function(r){return !r.baseline;}).length;
+  return '<button class="chainlink" data-act="openchain"><b>🧩 评估 → 等级 → 时刻表（v2 新链路）</b><span class="small">录入简化能力评估 → 等级和巡查频次自动改变 → 时刻表自动重算 → 发布后护工看到新任务。'+(nb?'目前 '+nb+' 位老人没有基线报告（时刻表锁定）。':'')+'</span></button>';
+}
+function chainSteps(n){
+  var names = ["1 评估","2 等级","3 时刻表","4 护工执行"];
+  return '<div class="steps">'+names.map(function(x,i){ return '<span class="'+(i+1===n?"on":(i+1<n?"done":""))+'">'+x+'</span>'; }).join("")+'</div>';
+}
+function canAssess(role){ return role==="n1" || role==="d1"; }
+
+function viewChainList(role){
+  renderBar({title:"评估 → 等级 → 时刻表", sub:whoRole(role)+" · 选择一位老人", back:"#/home"});
+  renderBottom(role, "chain");
+  var html = '<section class="card">'+chainSteps(1)+'<p class="small">选一位老人，录入<b>简化能力评估</b>（4 个方面，总分 90）。保存后系统自动判定<b>能力等级</b>，并自动重算<b>巡查频次</b>和<b>每日健康时刻表</b>。时刻表发布后，护工首页出现新任务。</p>'
+    + '<div class="lock" style="font-weight:600">🔒 规则：无基线报告，时刻表不能发布。<small>基线报告＝入住时的第一次完整评估报告（示例）。</small></div><div class="smallnote">'+OBS_NOTE+'</div>'
+    + '<p class="tiny muted">简化版：正式版按国标 26 项逐项评分；这里每个方面只选一个分数段。</p></section>';
+  html += '<div class="sec"><h2><span class="dot"></span>老人</h2></div><section class="card small">'
+    + DB.residents.map(function(r){
+      return '<div class="row"><div class="c"><b>'+esc(r.name)+' · '+esc(r.bed)+'床</b> · '+esc(r.level)+'<div class="tiny muted">'+esc(r.patrol)+' · 护工 '+esc(who(r.cg))+(r.admitted?' · 入住 '+esc(r.admitted):'')+'</div><div style="margin-top:.15rem">'+(r.baseline?pill("有基线报告","green"):pill("无基线报告","red"))+' '+schedStatusPill(r)+'</div></div>'
+        + '<div class="a"><button class="btn sm pri" data-act="openassess" data-id="'+r.id+'">'+(r.level==="未评估"?"开始评估":"重新评估")+'</button></div></div>';
+    }).join("")+'</section>';
+  html += '<p class="tiny muted" style="text-align:center">试试：示例·周奶奶（新入住，未评估，无基线报告）→ 看锁；再「登记基线报告」→ 发布。<br>或：示例·赵爷爷（能力完好）→ 评为中度 → 发布 → 切换到护工·王阿姨看新任务。</p>';
+  app.innerHTML = html;
+}
+
+function viewAssess(role, rid){
+  var r = R(rid); if(!r){ go("#/chain"); return; }
+  renderBar({title:"评估 · "+r.name, sub:r.bed+"床 · 当前："+r.level+" · "+r.patrol, back:"#/chain"});
+  renderBottom(role, "chain");
+  var hist = (DB.assessments||[]).filter(function(x){return x.r===rid;});
+  var last = hist.length ? hist[hist.length-1] : null;
+  var html = '<section class="card"><div style="font-size:1.1rem;font-weight:700">'+esc(r.name)+' · '+esc(r.bed)+' 床</div><div class="small muted">'+esc(r.level)+' · '+esc(r.patrol)+' · 护工 '+esc(who(r.cg))+'</div><div style="margin-top:.3rem">'+(r.baseline?pill("有基线报告","green"):pill("无基线报告","red"))+' '+schedStatusPill(r)+'</div></section>';
+
+  /* Step 1: assessment form */
+  html += '<div class="sec"><h2><span class="dot"></span>第 1 步 · 简化能力评估</h2><span class="r">总分 90</span></div><section class="card">' + chainSteps(1);
+  html += DOMAINS.map(function(d){
+    var opts = "";
+    var sel = last ? last.scores[d.k] : null;
+    for(var v=d.max; v>=0; v -= Math.max(1, Math.round(d.max/4))){
+      opts += '<option value="'+v+'"'+((sel===null ? v===d.max : sel===v) ? " selected":"")+'>'+v+' 分</option>';
+    }
+    if(d.max % Math.max(1, Math.round(d.max/4)) !== 0 && opts.indexOf('value="0"')<0) opts += '<option value="0">0 分</option>';
+    return '<div class="asrow"><div><b>'+d.n+'</b><div class="tiny muted">'+d.items+' · 满分 '+d.max+'</div></div><select id="as-'+d.k+'" data-dom="'+d.k+'">'+opts+'</select></div>';
+  }).join("");
+  html += '<div class="total"><span>总分</span><span id="as-total">–</span></div><div class="small" id="as-level" style="margin-top:.3rem"></div>'
+    + '<button class="big btn pri" data-act="assesssave" data-id="'+rid+'" style="margin-top:.6rem">保存评估 → 自动判定等级</button>'
+    + '<p class="tiny muted">等级划分（GB/T 42195-2022 口径）：90 能力完好 · 66–89 轻度失能 · 46–65 中度失能 · 30–45 重度失能 · 0–29 完全失能。</p></section>';
+
+  /* Steps 2–3: result */
+  if(last){
+    var st = scheduleState(r);
+    html += '<div class="sec"><h2><span class="dot"></span>第 2 步 · 等级与巡查频次（自动）</h2></div><section class="card">' + chainSteps(2)
+      + '<div class="small muted">最近评估 '+esc(last.at)+' · '+esc(whoRole(last.by))+' · 总分 '+last.total+'</div>'
+      + '<div class="cmp" style="margin-top:.4rem"><div class="b"><small>评估前</small><b>'+esc(last.prevLevel)+'</b><div class="tiny">'+esc(last.prevPatrol)+'</div></div><div>→</div><div class="b new"><small>评估后</small><b>'+esc(last.level)+'</b><div class="tiny">'+esc(last.patrol)+'</div></div></div>'
+      + '<div style="margin-top:.4rem">'+(last.prevLevel===last.level?pill("等级未变","grey"):pill("等级变化："+last.prevLevel+" → "+last.level,"blue"))+'</div></section>';
+
+    html += '<div class="sec"><h2><span class="dot"></span>第 3 步 · 每日健康时刻表（自动重算）</h2><span class="r">'+st.items.length+' 项</span></div><section class="card">' + chainSteps(3)
+      + '<div>'+schedStatusPill(r)+' '+pill("按「"+st.level+"」生成","grey")+'</div>'
+      + schedRows(st.items);
+    if(!r.baseline){
+      html += '<div class="lock">🔒 无基线报告，时刻表不能发布。<small>时刻表已按新等级算好，只能保存为草稿。登记基线报告后才能发布给护工。</small></div><div class="smallnote">'+OBS_NOTE+'</div>'
+        + '<div class="grid2"><button class="btn" disabled style="white-space:nowrap">🔒 发布（已锁定）</button><button class="btn pri" data-act="baseline" data-id="'+rid+'">登记基线报告（示例）</button></div>';
+    } else {
+      if(st.status!=="published" || st.draft){
+        html += '<div class="okbox">✓ 有基线报告，可以发布。'+(st.published?'<small style="font-weight:400">发布后替换护工今天这位老人尚未打卡的任务。</small>':'')+'</div>'
+          + '<button class="big btn pri" data-act="publish" data-id="'+rid+'">发布时刻表 → 护工首页</button>';
+      } else {
+        html += '<div class="okbox">✓ 时刻表已发布'+(st.publishedAt?' · '+esc(st.publishedAt):'')+'，护工「'+esc(who(r.cg))+'」首页已显示这些任务。</div>'
+          + '<button class="btn" data-act="switch">切换角色 → 看护工首页</button>';
+      }
+    }
+    html += '<p class="tiny muted" style="margin-top:.4rem">时刻表内容按「能力等级＋九防风险」生成（R-E01 模板简化）：起床活动、晨测、餐食观察（噎食风险·高者记进食速度）、巡查、运动、认知训练、睡前小结。</p></section>';
+  } else {
+    var st0 = scheduleState(r);
+    html += '<div class="sec"><h2><span class="dot"></span>当前时刻表</h2></div><section class="card"><div>'+schedStatusPill(r)+'</div>'+schedRows(st0.items)
+      + (!r.baseline ? '<div class="lock">🔒 无基线报告，时刻表不能发布。</div>' : '')+'</section>';
+  }
+  if(hist.length>1){
+    html += '<details class="card small"><summary>评估记录（'+hist.length+' 次）</summary><ul class="tl">'+hist.map(function(x){return '<li><span class="tm">'+esc(x.at)+'</span> '+esc(whoRole(x.by))+' · 总分 '+x.total+' · '+esc(x.prevLevel)+' → '+esc(x.level)+'</li>';}).join("")+'</ul></details>';
+  }
+  app.innerHTML = html;
+  updateAssessPreview();
+}
+function updateAssessPreview(){
+  var tot = 0, ok = true;
+  DOMAINS.forEach(function(d){ var el=document.getElementById("as-"+d.k); if(!el){ ok=false; return; } tot += +el.value; });
+  if(!ok) return;
+  var t = document.getElementById("as-total"); if(t) t.textContent = tot + " / 90";
+  var l = document.getElementById("as-level"); if(l){ var lv = levelFromScore(tot); l.innerHTML = '预计等级：<b>'+lv+'</b> · 巡查频次：<b>'+patrolFor(lv)+'</b>'; }
+}
+document.addEventListener("change", function(e){ if(e.target && e.target.getAttribute && e.target.getAttribute("data-dom")) updateAssessPreview(); });
+
+function chainBody(role, view, arg){
+  if(view==="assess"){ setTimeout(function(){ viewAssess(role, arg); }, 0); return '<p class="small muted">加载中…</p>'; }
+  setTimeout(function(){ viewChainList(role); }, 0); return '<p class="small muted">加载中…</p>';
+}
+
+/* caregiver: banner + schedule on resident detail */
+function schedUpdateBanner(role){
+  var ups = (DB.updates||[]).filter(function(u){ return u.cg===role; });
+  if(!ups.length) return "";
+  return '<section class="card" style="background:var(--accent-light);border-color:#c9dfda"><b>🔄 时刻表已更新</b>'
+    + ups.map(function(u){ return '<div class="small">'+esc(u.at)+' · '+esc(R(u.r).name)+'：'+esc(u.text)+'（'+esc(whoRole(u.by))+' 发布）</div>'; }).join("")
+    + '<div class="tiny muted">新任务在下面「今日任务」中，标有「新时刻表」。</div></section>';
+}
+function scheduleBlock(r, role){
+  var st = scheduleState(r);
+  var html = '<div class="sec"><h2>🗓 每日健康时刻表</h2><span class="r">'+esc(r.patrol)+'</span></div><section class="card small"><div>'+schedStatusPill(r)+' '+(r.baseline?pill("有基线报告","green"):pill("无基线报告","red"))+'</div>';
+  if(st.status==="locked") html += '<div class="lock">🔒 无基线报告，时刻表不能发布。<small>护工看不到健康时刻表（运动、认知训练等）。</small></div>';
+  if(!r.baseline) html += '<div class="smallnote">'+OBS_NOTE+'</div>';
+  if(canEditSchedule(role)) html += schedEditRows(r, role);
+  else if(st.status==="published") html += schedRows(st.items);
+  else if(st.items.length && role!=="f1" && !isCg(role)) html += '<details><summary class="small">查看草稿（未发布）</summary>'+schedRows(st.items)+'</details>';
+  if(canAssess(role)) html += '<button class="btn sm pri" data-act="openassess" data-id="'+r.id+'" style="margin-top:.4rem">🧩 评估 → 等级 → 时刻表</button>';
+  html += '</section>';
+  return html;
+}
+
+/* publish: write schedule items into caregiver + resident task lists */
+function publishSchedule(r, role){
+  var st = scheduleState(r);
+  var items = st.items;
+  // remove this resident's unfinished tasks (keep finished ones as history)
+  var removed = {};
+  DB.tasks = DB.tasks.filter(function(t){
+    if(t.status) return true;
+    if(t.custom) return true;   /* Duet v3 item 5: hand-added tasks stay */
+    if(t.r===r.id){ removed[t.id]=1; return false; }
+    if(t.r==="*" && !t.shift && t.cg===r.cg && t.title.indexOf(r.name)>=0){ removed[t.id]=1; return false; }
+    return true;
+  });
+  DB.tasks.forEach(function(t){ if(t.link) t.link = t.link.split(",").filter(function(x){ return !removed[x]; }).join(","); });
+  items.forEach(function(it){
+    var a = {id:"t"+(DB.seq++), time:it.time, r:r.id, title:it.title, kind:it.kind, cg:r.cg, status:"", note:"", by:"", at:"", link:"", gen:true};
+    DB.tasks.push(a);
+  });
+  r.sched = {status:"published", items:items, level:st.level, patrol:st.patrol, publishedAt:now(), publishedBy:role};
+}
+
+/* ===== v2: single task store (Duet supplementary review item 1) =====
+   Each resident task is stored once (t.r = resident id). The caregiver home list is built from
+   the tasks of the residents that caregiver is responsible for, plus whole-shift rows (r="*"). */
+function migrateTasks(){
+  var T = DB.tasks, drop = {};
+  T.forEach(function(a){
+    if(a.r!=="*") return;
+    if(!a.link) return;
+    var ids = a.link.split(",").filter(Boolean);
+    var kids = T.filter(function(b){ return b.r!=="*" && ids.indexOf(b.id)>=0; });
+    if(a.title.indexOf("全部老人")>=0){
+      kids.forEach(function(b){ b.group = a.title; });
+      a.shift = true;
+    } else if(kids.length){
+      drop[a.id] = 1; // duplicate copy of a resident task
+    } else a.shift = true;
+  });
+  T.forEach(function(a){ if(a.r==="*" && !a.link && !drop[a.id]) a.shift = true; });
+  DB.tasks = T.filter(function(t){ return !drop[t.id]; });
+  DB.tasks.forEach(function(t){ t.link = ""; if(t.r!=="*" && !t.cg){ var r=R(t.r); if(r) t.cg = r.cg; } });
+  // patrols generated from the ability level (day shift; night patrols belong to the deferred night view)
+  DB.residents.forEach(function(r){
+    if(!r.baseline || r.level==="未评估") return;
+    patrolTimes(r.level).forEach(function(tm){
+      var has = DB.tasks.some(function(t){ return t.r===r.id && t.kind==="巡查" && t.time===tm; });
+      if(has) return;
+      var heavy = r.level==="重度失能"||r.level==="完全失能";
+      DB.tasks.push({id:"t"+(DB.seq++), time:tm, r:r.id, title:"巡查"+patrolTag(r.level)+(heavy?" · 翻身、皮肤检查":""), kind:"巡查", cg:r.cg, status:"", note:"", by:"", at:"", link:"", auto:true});
+    });
+  });
+  ensureBasicCare();
+  DB.migrated = 3;
+  if(!DB.changes){ DB.changes = []; addChange("", "示例数据已载入", "系统"); }
+}
+/* Duet v3 item 2: the baseline lock blocks only PUBLISHING the health schedule. Residents without a baseline report
+   still get basic care, the three meals and 入住观察期 patrols on the caregiver list.
+   Patrol frequency in the observation period = every 2 hours (SAMPLE, Helen decides). */
+function ensureBasicCare(){
+  DB.residents.forEach(function(r){
+    if(r.baseline) return;
+    if(DB.tasks.some(function(t){ return t.r===r.id && (t.basic || t.obs); })) return;
+    var cg = r.cg;
+    function add(time, title, kind, obs){ DB.tasks.push({id:"t"+(DB.seq++), time:time, r:r.id, title:title, kind:kind, cg:cg, status:"", note:"", by:"", at:"", link:"", basic:!obs, obs:!!obs}); }
+    add("07:00","晨间护理 · 基本照护","生活护理");
+    add("08:00","早餐 · 进食观察","进食");
+    add("11:30","午餐 · 进食观察","进食");
+    add("17:30","晚餐 · 进食观察","进食");
+    OBS_PATROL_TIMES.forEach(function(tm){ add(tm,"入住观察期巡查（每2小时·示例）","巡查",true); });
+    add("19:30","睡前小结 · 基本照护","交接");
+  });
+}
+function cgTasks(cg){
+  var ids = myResidents(cg).map(function(r){ return r.id; });
+  return DB.tasks.filter(function(t){ return (t.r==="*" ? (t.cg===cg && t.shift) : ids.indexOf(t.r)>=0); })
+    .sort(function(a,b){ return a.time.localeCompare(b.time) || (a.r==="*"?-1:1); });
+}
+function cgRate(cg){ var ts = cgTasks(cg); return {all:ts.length, done:ts.filter(function(t){return t.status;}).length}; }
+function taskDisplayTitle(t){
+  if(t.r==="*") return t.title;
+  var r = R(t.r);
+  return (r ? r.name+" " : "") + t.title;
+}
+
+/* ================= v2: prototype editing (Helen, 12-11 12:43 PM ET) =================
+   Every role page can add / edit / delete its tasks or items; resident records can get custom fields
+   (add, rename, edit value, remove). Everything stays in this browser (localStorage). Delete asks for confirmation.
+   Nothing is sent anywhere; no database. */
+var EDIT_ROLES_TASKS = ["cg1","cg2","n1","d1","m1","m2"];
+function canEditTasks(role){ return EDIT_ROLES_TASKS.indexOf(role)>=0; }   /* may ADD tasks (and check off / write notes) */
+function isCg(role){ return role==="cg1"||role==="cg2"; }
+function isMgmt(role){ return role==="m1"||role==="m2"; }
+/* Duet v3 item 6: patrols and schedule items can be edited / deleted only by 护士 or 护理主管.
+   A caregiver can add tasks, check them off and write notes; a hand-added task (not a patrol) can be changed by whoever added it. */
+function canEditTask(role, t){
+  if(!t) return false;
+  if(role==="n1" || role==="m2") return true;
+  if(!t.custom || t.kind==="巡查") return false;
+  if(isCg(role)) return t.addedBy===role;
+  return role==="d1" || role==="m1";
+}
+function canEditSchedule(role){ return role==="n1" || role==="m2"; }
+var NO_EDIT_MSG = "巡查和时刻表项目只有护士或护理主管可以修改或删除";
+function editBtns(kind, id){
+  return '<span class="edits"><button class="eb" data-act="ed-'+kind+'" data-id="'+esc(id)+'" aria-label="编辑">✎</button><button class="eb del" data-act="del-'+kind+'" data-id="'+esc(id)+'" aria-label="删除">🗑</button></span>';
+}
+function addBtn(act, label, arg){ return '<button class="btn sm addb" data-act="'+act+'"'+(arg?' data-id="'+esc(arg)+'"':'')+'>＋ '+esc(label)+'</button>'; }
+function resetFoot(){
+  var role = getRole();
+  if(!role || role==="f1") return '';   /* Duet v3 item 1: no change log, export, import or restore for families (or before sign-in) */
+  if(isMgmt(role)) return '<p class="foot"><button class="btn sm" data-act="reset">↺ 恢复示例数据 / Reset sample data</button><br><span class="tiny">原型编辑：可以添加、修改、删除任务和自定义字段；所有修改只保存在本机浏览器，点这里可以恢复。恢复、导出、导入只有护理主管和院长可以做。</span><br><button class="btn sm" data-act="gochanges" style="margin-top:.3rem">📒 改动记录 · 导出 / 导入</button></p>';
+  return '<p class="foot"><span class="tiny">改错了？请找护理主管或院长恢复示例数据。</span><br><button class="btn sm" data-act="gochanges" style="margin-top:.3rem">📒 '+(isCg(role)?'我的改动记录':'改动记录（与我有关）')+'</button></p>';
+}
+function residentOptions(sel, includeShift, cg){
+  var list = DB.residents.filter(function(r){ return !cg || r.cg===cg; });
+  return (includeShift?'<option value="*"'+(sel==="*"?" selected":"")+'>全班（不指定老人）</option>':'')
+    + list.map(function(r){ return '<option value="'+r.id+'"'+(sel===r.id?" selected":"")+'>'+esc(r.name)+' · '+esc(r.bed)+'床</option>'; }).join("");
+}
+function findTask(id){ return DB.tasks.filter(function(t){return t.id===id;})[0]; }
+
+/* task editor */
+function taskEditModal(id, presetR){
+  var role = getRole();
+  var t = id ? findTask(id) : null;
+  var cg = (role==="cg1"||role==="cg2") ? role : null;
+  var r = t ? t.r : (presetR || "");
+  modal('<h3>'+(t?"✎ 编辑任务":"＋ 添加任务")+'</h3>'
+    + '<label>时间</label><input type="text" id="te-time" value="'+esc(t?t.time:"10:00")+'" placeholder="例如 14:30">'
+    + '<label>哪位老人</label><select id="te-r">'+residentOptions(r, true, cg)+'</select>'
+    + '<label>任务内容</label><input type="text" id="te-title" value="'+esc(t?t.title:"")+'" placeholder="例如 下午散步陪同（示例）">'
+    + '<label>类型</label><select id="te-kind">'+["照护","生活护理","巡查","进食","运动","康复","认知","交接","测量","其他"].filter(function(k){ return !(isCg(role) && k==="巡查" && !(t && t.kind==="巡查")); }).map(function(k){return '<option'+(t&&t.kind===k?" selected":"")+'>'+k+'</option>';}).join("")+'</select>'
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="te-save" data-id="'+esc(id||"")+'">保存</button></div>');
+}
+/* medication round editor (nurse) */
+function medEditModal(id){
+  var m = id ? DB.meds.filter(function(x){return x.id===id;})[0] : null;
+  modal('<h3>'+(m?"✎ 编辑给药安排":"＋ 添加给药安排")+'</h3>'
+    + '<label>时间</label><input type="text" id="me-time" value="'+esc(m?m.time:"12:00")+'" placeholder="例如 12:00">'
+    + '<label>哪位老人</label><select id="me-r">'+residentOptions(m?m.r:"", false)+'</select>'
+    + '<label>药品 / 安排（示例）</label><input type="text" id="me-drug" value="'+esc(m?m.drug:"")+'" placeholder="例如 午间药（示例）">'
+    + '<label>剂量（示例）</label><input type="text" id="me-dose" value="'+esc(m?(m.dose||""):"")+'" placeholder="例如 1 片（示例）">'
+    + '<label>备注</label><input type="text" id="me-note" value="'+esc(m?m.note:"")+'" placeholder="例如 餐后">'
+    + '<div class="smallnote">'+MED_BASIS+'</div>'
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="me-save" data-id="'+esc(id||"")+'">保存</button></div>');
+}
+/* doctor items (orders / sign-off list) */
+function orderEditModal(id){
+  var o = id ? DB.orders.filter(function(x){return x.id===id;})[0] : null;
+  modal('<h3>'+(o?"✎ 编辑医生事项":"＋ 添加医生事项")+'</h3>'
+    + '<label>哪位老人</label><select id="oe-r">'+residentOptions(o?o.r:"", false)+'</select>'
+    + '<label>内容（示例）</label><textarea id="oe-text">'+esc(o?o.text:"")+'</textarea>'
+    + '<label>状态</label><select id="oe-st">'+["待签发","待审核","已签发"].map(function(k){return '<option'+(o&&o.status===k?" selected":"")+'>'+k+'</option>';}).join("")+'</select>'
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="oe-save" data-id="'+esc(id||"")+'">保存</button></div>');
+}
+/* schedule (时刻表) entry editor: works on the resident's schedule items; if published, syncs tasks */
+function schedItemsOf(r){
+  var st = scheduleState(r);
+  if(!r.sched){ r.sched = {status:st.status, items:st.items.slice(), level:st.level, patrol:st.patrol, published:st.status==="published"}; }
+  return r.sched;
+}
+function syncPublishedTasks(r){
+  if(!r.sched || r.sched.status!=="published" || r.sched.draft) return;
+  var items = r.sched.items;
+  // update existing unfinished generated/resident tasks to match items: simplest safe approach — keep finished tasks, replace unfinished with items not yet finished
+  var finished = DB.tasks.filter(function(t){ return t.r===r.id && t.status && !t.custom; }).map(function(t){ return t.time+"|"+t.title; });
+  DB.tasks = DB.tasks.filter(function(t){ return !(t.r===r.id && !t.status && !t.custom); });   /* Duet v3 item 5: keep hand-added tasks */
+  items.forEach(function(it){
+    if(finished.indexOf(it.time+"|"+it.title)>=0) return;
+    DB.tasks.push({id:"t"+(DB.seq++), time:it.time, r:r.id, title:it.title, kind:it.kind||"照护", cg:r.cg, status:"", note:"", by:"", at:"", link:"", gen:true});
+  });
+}
+function schedEditModal(rid, idx){
+  var r = R(rid); var sc = schedItemsOf(r); var it = (idx!=="" && idx!=null) ? sc.items[+idx] : null;
+  modal('<h3>'+(it?"✎ 编辑时刻表项目":"＋ 添加时刻表项目")+' · '+esc(r.name)+'</h3>'
+    + '<label>时间</label><input type="text" id="se-time" value="'+esc(it?it.time:"10:00")+'" placeholder="例如 14:30">'
+    + '<label>内容</label><input type="text" id="se-title" value="'+esc(it?it.title:"")+'" placeholder="例如 下午音乐活动（示例）">'
+    + (sc.status==="published" && !sc.draft ? '<p class="tiny muted">这张时刻表已发布：保存后护工的任务会同步更新（已打卡的保留）。</p>' : '<p class="tiny muted">这张时刻表尚未发布：修改保存在草稿中，发布后护工才会看到。</p>')
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="se-save" data-id="'+esc(rid)+'" data-i="'+esc(idx==null?"":idx)+'">保存</button></div>');
+}
+function schedEditRows(r, role){
+  var sc = schedItemsOf(r);
+  var editable = canEditSchedule(role);
+  var html = sc.items.length ? '<div class="sched">'+sc.items.map(function(t,i){ return '<div class="row"><div class="t">'+esc(t.time)+'</div><div class="c">'+esc(t.title)+'</div>'+(editable?'<div class="a"><span class="edits"><button class="eb" data-act="ed-se" data-id="'+r.id+'" data-i="'+i+'" aria-label="编辑">✎</button><button class="eb del" data-act="del-se" data-id="'+r.id+'" data-i="'+i+'" aria-label="删除">🗑</button></span></div>':'')+'</div>'; }).join("")+'</div>' : '<p class="small muted">还没有时刻表。</p>';
+  if(editable) html += '<div style="margin-top:.3rem">'+addBtn("add-se","添加时刻表项目", r.id)+'</div>';
+  return html;
+}
+
+/* custom fields on resident records */
+function customFieldsBlock(r, role){
+  var fs = r.custom || [];
+  var editable = role!=="f1" || true;
+  var html = '<div class="sec"><h2>🏷 自定义字段</h2><span class="r">原型可自由添加</span></div><section class="card small">';
+  if(!fs.length) html += '<p class="muted small">还没有自定义字段。</p>';
+  fs.forEach(function(f){
+    html += '<div class="row"><div class="c"><b>'+esc(f.label)+'</b>：'+esc(f.value||"—")+' '+(f.fam===true?pill("家属可见","green"):pill("仅员工","grey"))+'</div>'
+      + (editable?'<div class="a"><span class="edits"><button class="eb" data-act="ed-cf" data-id="'+r.id+'" data-f="'+f.id+'" aria-label="编辑">✎</button><button class="eb del" data-act="del-cf" data-id="'+r.id+'" data-f="'+f.id+'" aria-label="删除">🗑</button></span></div>':'')+'</div>';
+  });
+  if(editable) html += '<div style="margin-top:.3rem">'+addBtn("add-cf","添加字段", r.id)+'</div>';
+  html += '</section>';
+  return html;
+}
+function cfModal(rid, fid){
+  var r = R(rid); var f = fid ? (r.custom||[]).filter(function(x){return x.id===fid;})[0] : null;
+  modal('<h3>'+(f?"✎ 编辑字段（可改名称）":"＋ 添加字段")+' · '+esc(r.name)+'</h3>'
+    + '<label>字段名称</label><input type="text" id="cf-l" value="'+esc(f?f.label:"")+'" placeholder="例如 喜欢的活动（示例）">'
+    + '<label>内容</label><input type="text" id="cf-v" value="'+esc(f?f.value:"")+'" placeholder="例如 听戏（示例）">'
+    + (isCg(getRole()) ? '<p class="tiny muted">这个字段只有员工能看到。要让家属看到，请护士或护理主管在这里勾选「家属可见」。</p>' : '<label class="chk" style="display:flex;gap:.5rem;align-items:center;margin-top:.7rem"><input type="checkbox" id="cf-fam"'+(f&&f.fam===true?" checked":"")+'> 家属可见（默认不勾选）</label><p class="tiny muted">不勾选＝只有员工能看到；勾选后家属页的「其他信息」会显示这个字段。</p>')
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="cf-save" data-id="'+esc(rid)+'" data-f="'+esc(fid||"")+'">保存</button></div>');
+}
+function validTime(v){ return /^([01]?\d|2[0-3]):[0-5]\d$/.test(v); }
+function normTime(v){ v=(v||"").trim(); if(/^\d:/.test(v)) v="0"+v; return v; }
+
+/* ================= v2: 改动记录 · 导出 / 导入 · 语音输入 ================= */
+/* Change log: append-only, never trimmed. */
+function stamp(){ var d=new Date(); function z(n){return ("0"+n).slice(-2);} return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds()); }
+function changeKind(text){
+  if(/^(添加|新增)/.test(text)) return "添加";
+  if(/^(编辑|修改)/.test(text)) return "修改";
+  if(/^删除/.test(text)) return "删除";
+  if(/打卡/.test(text)) return "任务完成/打卡";
+  if(/语音/.test(text)) return "语音记录";
+  if(/导入/.test(text)) return "导入";
+  if(/导出/.test(text)) return "导出";
+  if(/恢复示例数据|重置/.test(text)) return "恢复示例数据";
+  return "操作";
+}
+function addChange(actor, text, kind){
+  DB.changes = DB.changes || [];
+  DB.changes.push({n:DB.changes.length+1, real:stamp(), proto:now(), actor: actor||"", role: actor ? whoRole(actor) : "系统", kind: kind || changeKind(text), text:text});
+}
+/* Duet v3 item 1: who sees which log entries. Management sees all and is the only one who can export / import / restore.
+   护工 sees only their own entries with drug names and doses removed. 家属 has no change log. */
+function actorOf(c){
+  if(c.actor!==undefined) return c.actor;
+  var k = Object.keys(STAFF).filter(function(x){ return whoRole(x)===c.role; })[0];
+  return k || "";
+}
+var MGMT_KINDS = ["导入","导出","恢复示例数据"];
+function visibleChanges(role){
+  var all = DB.changes || [];
+  if(isMgmt(role)) return all;
+  if(isCg(role)) return all.filter(function(c){ return actorOf(c)===role; }).map(function(c){ var x={}; Object.keys(c).forEach(function(k){ x[k]=c[k]; }); x.text = redactMeds(c.text); return x; });
+  if(role==="n1" || role==="d1"){
+    var team = role==="n1" ? ["n1","cg1","cg2","d1"] : ["d1","n1"];
+    return all.filter(function(c){ return team.indexOf(actorOf(c))>=0 && MGMT_KINDS.indexOf(c.kind)<0 && c.text.indexOf("超时示例时限")<0; });
+  }
+  return [];
+}
+/* remove drug names and doses (every name / dose in the medication list) from a text */
+function redactMeds(text){
+  var out = String(text==null?"":text);
+  var words = [];
+  (DB.meds||[]).forEach(function(m){
+    [m.drug, m.dose].forEach(function(w){ if(w) words.push(String(w)); });
+    String(m.drug||"").split(/\s*[·，,、]\s*|[（）()]/).forEach(function(w){ w=w.trim(); if(w && w.length>=2 && w!=="示例" && w!=="随餐") words.push(w); });
+  });
+  words.sort(function(a,b){ return b.length-a.length; });
+  words.forEach(function(w){ out = out.split(w).join("用药"); });
+  out = out.replace(/\d+(?:\.\d+)?\s*(?:mg|MG|毫克|ml|mL|毫升|μg|ug|IU|iu|单位|片|粒|滴|袋|支)/g,"某剂量").replace(/剂量[:：][^\s，。；）)]*/g,"").replace(/用药(?:\s*用药)+/g,"用药");
+  return out;
+}
+function changesBlock(role){
+  var cs = visibleChanges(role).slice().reverse();
+  var html = '<div class="sec"><h2><span class="dot"></span>改动记录</h2><span class="r">'+cs.length+' 条 · 只增加，不删除</span></div>';
+  if(!isMgmt(role)){
+    html += '<section class="card small"><b>'+(isCg(role)?'这里只显示您自己的记录（不含药名和剂量）。':'这里只显示与您角色有关的记录。')+'</b><p class="tiny muted">导出、导入和恢复示例数据只有护理主管和院长可以做。正式版的改动记录要按角色和老人做权限。</p></section>';
+  } else
+  html += '<section class="card"><div class="grid2"><button class="btn pri" data-act="exp-json">⬇ 导出改动（JSON）</button><button class="btn pri" data-act="exp-csv">⬇ 导出改动（CSV/Excel）</button></div>'
+    + '<div style="margin-top:.4rem"><label class="btn sm" style="display:inline-block">⬆ 导入改动（JSON）<input type="file" id="imp-file" accept=".json,application/json" style="display:none" data-act="imp-file"></label></div>'
+    + '<p class="tiny muted">导出的文件保存在本机「下载」文件夹，可以上传到 LaoRenYuan 云端文件夹保存，用来改进程序。如果一次点了两个导出、浏览器只下载了一个文件，请允许「下载多个文件」，或分开再点一次。导入会先确认，然后用文件里的数据替换本机原型数据（只在本机浏览器，不连接数据库）。</p></section>';
+  html += '<section class="card small">'+(cs.length?'<table class="tb"><tr><th>#</th><th>时间</th><th>角色</th><th>类型</th><th>内容</th></tr>'+cs.map(function(c){ return '<tr><td>'+c.n+'</td><td>'+esc(c.real)+'<div class="tiny muted">示例 '+esc(c.proto)+'</div></td><td>'+esc(c.role)+'</td><td>'+esc(c.kind)+'</td><td>'+esc(c.text)+'</td></tr>'; }).join("")+'</table>':'<p class="muted">还没有改动。</p>')+'</section>';
+  return html;
+}
+function download(name, content, type){
+  try{
+    var blob = new Blob([content], {type:type});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+    return true;
+  }catch(e){ toast("这个浏览器不能下载文件"); return false; }
+}
+function exportName(ext){ var d=new Date(); function z(n){return ("0"+n).slice(-2);} return "Houyuan_LaoRenYuan_改动记录_"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())+"."+ext; }
+function csvCell(v){ v = String(v==null?"":v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function changesCSV(){
+  var rows = [["编号","真实时间","示例时间","角色","类型","内容"]];
+  (DB.changes||[]).forEach(function(c){ rows.push([c.n, c.real, c.proto, c.role, c.kind, c.text]); });
+  rows.push([]); rows.push(["当前任务清单"]); rows.push(["编号","时间","老人","任务","类型","打卡结果","备注","打卡人"]);
+  DB.tasks.forEach(function(t){ rows.push([t.id, t.time, t.r==="*"?"全班":(R(t.r)?R(t.r).name:t.r), t.title, t.kind, t.status, t.note, t.by?whoRole(t.by):""]); });
+  rows.push([]); rows.push(["当前给药安排"]); rows.push(["编号","时间","老人","药品（示例）","剂量（示例）","备注","状态"]);
+  DB.meds.forEach(function(m){ rows.push([m.id, m.time, R(m.r)?R(m.r).name:m.r, m.drug, m.dose||"", m.note, m.status]); });
+  rows.push([]); rows.push(["自定义字段"]); rows.push(["老人","字段名称","内容","家属可见"]);
+  DB.residents.forEach(function(r){ (r.custom||[]).forEach(function(f){ rows.push([r.name, f.label, f.value, f.fam===true?"是":"否"]); }); });
+  return "\ufeff" + rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+}
+function changesJSON(){
+  return JSON.stringify({format:"Houyuan-LaoRenYuan build v1 changes", exportedAt:stamp(), note:"示例数据 · SAMPLE DATA · 仅原型", changes:DB.changes||[], data:DB}, null, 1);
+}
+function importChanges(file){
+  if(!isMgmt(getRole())){ toast("导入只有护理主管和院长可以做"); return; }
+  var fr = new FileReader();
+  fr.onload = function(){
+    try{
+      var obj = JSON.parse(fr.result);
+      var data = obj && obj.data ? obj.data : obj;
+      if(!data || !data.residents || !data.tasks){ toast("文件格式不对，未导入"); return; }
+      if(!confirm("导入「"+file.name+"」？本机原型数据会替换为文件中的数据。改动记录会保留，并加上一条「导入」记录。")) return;
+      var keep = DB.changes || [];
+      DB = data; DB.changes = keep.concat((obj.changes||[]).filter(function(c){ return !keep.some(function(k){ return k.real===c.real && k.text===c.text; }); }));
+      DB.changes.forEach(function(c,i){ c.n = i+1; });
+      if(!DB.migrated || DB.migrated<3) migrateTasks();
+      addChange(getRole(), "导入改动："+file.name, "导入");
+      save(DB); render(); toast("已导入");
+    }catch(e){ toast("无法读取文件，未导入"); }
+  };
+  fr.readAsText(file);
+}
+document.addEventListener("change", function(e){ if(e.target && e.target.id==="imp-file" && e.target.files && e.target.files[0]){ importChanges(e.target.files[0]); e.target.value=""; } });
+
+/* ---- Voice input (语音输入) for caregivers ---- */
+function SR(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function voiceSupported(){ return !!SR() && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1" || location.protocol==="file:"); }
+function voiceFab(role){
+  if(role!=="cg1" && role!=="cg2") return "";
+  return '<button class="voicefab" data-act="voice" aria-label="语音输入">🎤<span>语音输入</span></button>';
+}
+var voiceRec = null;
+function voiceModal(presetTask){
+  var role = getRole();
+  var tasks = cgTasks(role).filter(function(t){ return !t.status; });
+  var ok = voiceSupported();
+  var html = '<h3>🎤 语音输入</h3>'
+    + '<label>记录到哪里</label><div class="chips" id="vc-mode"><button data-act="vc-mode" data-m="note" class="'+(presetTask||!presetTask?"on":"")+'">任务备注</button><button data-act="vc-mode" data-m="report">异常上报</button></div>'
+    + '<div id="vc-taskwrap"><label>哪一项任务</label><select id="vc-task">'+tasks.map(function(t){ return '<option value="'+t.id+'"'+(t.id===presetTask?" selected":"")+'>'+esc(t.time)+' '+esc(taskDisplayTitle(t))+'</option>'; }).join("")+'</select></div>'
+    + '<div id="vc-repwrap" hidden><label>哪位老人</label><select id="vc-r">'+residentOptions("", false, role)+'</select>'
+    + '<label>异常类型（点一下选择）</label><div class="chips" id="rp-t">'+REPORT_TYPES.map(function(x,i){return '<button data-act="rppick" data-i="'+i+'">'+REPORT_ICONS[i]+' '+x[0]+'</button>';}).join("")+'</div></div>'
+    + '<div style="text-align:center;margin:.7rem 0"><button class="micbig" data-act="vc-start" '+(ok?"":"disabled")+'>🎤<span>'+(ok?"点一下，开始说话":"此浏览器不支持语音")+'</span></button>'
+    + '<div class="small" id="vc-status">'+(ok?"说完后会显示识别的文字，请确认后再保存。":"这个浏览器不能语音输入，请用下面的按钮选择，或直接打字。")+'</div></div>'
+    + '<label>识别的文字（可以修改）</label><textarea id="vc-text" placeholder="说话后文字出现在这里，也可以直接打字"></textarea>'
+    + '<p class="tiny muted">语音识别由浏览器提供；不支持时，照常点按钮或打字即可。最终用哪种语音识别方案还没定，等 Helen 决定。</p>'
+    + '<div class="grid2" style="margin-top:.5rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="vc-save">确认保存</button></div>';
+  modal(html);
+  overlay.setAttribute("data-vcmode","note"); overlay.setAttribute("data-rp","");
+}
+var REPORT_ICONS = ["🤕","🍚","🆘","🩹","🥣","💊","😟","📝"];
+function voiceStart(){
+  var C = SR(); if(!C){ toast("这个浏览器不能语音输入"); return; }
+  try{
+    if(voiceRec){ try{ voiceRec.stop(); }catch(e){} }
+    voiceRec = new C(); voiceRec.lang = "zh-CN"; voiceRec.interimResults = true; voiceRec.continuous = false;
+    var st = document.getElementById("vc-status"); if(st) st.textContent = "正在听…请说话";
+    voiceRec.onresult = function(ev){
+      var txt = ""; for(var i=0;i<ev.results.length;i++) txt += ev.results[i][0].transcript;
+      var ta = document.getElementById("vc-text"); if(ta) ta.value = txt;
+    };
+    voiceRec.onerror = function(ev){ var s=document.getElementById("vc-status"); if(s) s.textContent = "没有识别成功（"+ev.error+"），可以再试一次，或直接打字、点按钮。"; };
+    voiceRec.onend = function(){ var s=document.getElementById("vc-status"); if(s && s.textContent==="正在听…请说话") s.textContent = "已停止。请检查下面的文字，确认后再保存。"; };
+    voiceRec.start();
+  }catch(e){ var s2=document.getElementById("vc-status"); if(s2) s2.textContent = "不能开始语音输入，请直接打字或点按钮。"; }
+}
+
+/* ---------------- Modals ---------------- */
+var overlay = document.getElementById("overlay");
+function closeModal(){ overlay.innerHTML = ""; }
+function modal(html){ overlay.innerHTML = '<div class="modal" data-act="modalbg"><div class="box">'+html+'</div></div>'; }
+function toast(msg){ var t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 2200); }
+
+function taskModal(id){
+  var role0 = getRole();
+  var t = DB.tasks.filter(function(x){return x.id===id;})[0]; if(!t) return;
+  modal('<h3>'+esc(t.time)+' '+esc(t.title)+'</h3><p class="small muted">打卡结果</p><div class="chips" id="tk-st">'
+    + ["完成","部分完成","拒绝","异常"].map(function(s){return '<button data-act="tkpick" data-s="'+s+'" class="'+(t.status===s?"on":"")+'">'+s+'</button>';}).join("")
+    + (t.status?'<button data-act="tkpick" data-s="">取消打卡</button>':'')+'</div>'
+    + '<label>备注（可选）</label><textarea id="tk-note">'+esc(t.note||"")+'</textarea>'
+    + ((role0==="cg1"||role0==="cg2")?'<button class="btn sm" data-act="voice-note" data-id="'+id+'" style="margin-top:.4rem">🎤 语音输入备注</button>':'')
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="tksave" data-id="'+id+'">保存</button></div>');
+  overlay.setAttribute("data-pick", t.status||"");
+}
+var REPORT_TYPES = [["跌倒 / 差点跌倒","red",4],["呛咳不止（噎食）","red",4],["意识不清 / 胸痛 / 呼吸困难","red",4],["皮肤发红或破损","orange",3],["进食量突然减半","amber",2],["用药后不适","amber",2],["情绪或睡眠变化","green",1],["其他","amber",2]];
+function reportModal(rid){
+  var role = getRole();
+  var list = (role==="cg1"||role==="cg2") ? myResidents(role) : DB.residents;
+  modal('<h3>📷 异常上报</h3><label>哪位老人</label><select id="rp-r">'+list.map(function(r){return '<option value="'+r.id+'"'+(r.id===rid?" selected":"")+'>'+esc(r.name)+' · '+esc(r.bed)+'床</option>';}).join("")+'</select>'
+    + '<label>异常类型（点一下选择）</label><div class="chips" id="rp-t">'+REPORT_TYPES.map(function(x,i){return '<button data-act="rppick" data-i="'+i+'">'+REPORT_ICONS[i]+' '+x[0]+'</button>';}).join("")+'</div>'
+    + ((role==="cg1"||role==="cg2")?'<button class="btn sm" data-act="voice" style="margin-top:.4rem">🎤 改用语音上报</button>':'')
+    + '<label>情况说明</label><textarea id="rp-d" placeholder="看到了什么、什么时候、做了什么"></textarea>'
+    + '<label>拍照（可选）</label><input type="file" accept="image/*" id="rp-f"><div id="rp-prev" class="tiny muted">原型不上传照片，只记录“已附照片”。</div>'
+    + '<p class="tiny muted">上报后马上出现在护士首页；紧急情况同时电话或当面报告，不等网站回复。</p>'
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn red" data-act="rpsave">提交上报</button></div>');
+  overlay.setAttribute("data-rp", "");
+}
+function textModal(title, label, act, id, placeholder){
+  modal('<h3>'+esc(title)+'</h3><label>'+esc(label)+'</label><textarea id="tx-v" placeholder="'+esc(placeholder||"")+'"></textarea>'
+    + '<div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="'+act+'" data-id="'+esc(id||"")+'">保存</button></div>');
+}
+
+/* ---------------- Actions ---------------- */
+function rerender(){ render(); }
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]"); if(!b) return;
+  var act = b.getAttribute("data-act"), role = getRole();
+  if(act==="modalbg"){ if(e.target===b) closeModal(); return; }
+  if(act==="close"){ closeModal(); return; }
+  if(act==="login"){ setRole(b.getAttribute("data-role")); go("#/home"); render(); return; }
+  if(act==="switch"){ setRole(""); go("#/"); render(); return; }
+  if(act==="back"){ go(b.getAttribute("data-to")); return; }
+  if(act==="nav"){ var to=b.getAttribute("data-to"); if(to==="report"){ reportModal(); return; } go("#/"+to); return; }
+  if(act==="openres"){ go("#/res/"+b.getAttribute("data-id")); return; }
+  if(act==="gochanges"){ if(!role || role==="f1"){ return; } go("#/changes"); return; }
+  if((act==="exp-json"||act==="exp-csv"||act==="reset"||act==="imp-file") && !isMgmt(role)){ toast("导出、导入和恢复示例数据只有护理主管和院长可以做"); return; }
+  if(act==="exp-json"){ if(download(exportName("json"), changesJSON(), "application/json")){ addChange(role,"导出改动（JSON）","导出"); save(DB); render(); toast("已导出 JSON"); } return; }
+  if(act==="exp-csv"){ if(download(exportName("csv"), changesCSV(), "text/csv;charset=utf-8")){ addChange(role,"导出改动（CSV）","导出"); save(DB); render(); toast("已导出 CSV"); } return; }
+  if(act==="voice"){ voiceModal(""); return; }
+  if(act==="voice-note"){ voiceModal(b.getAttribute("data-id")||""); return; }
+  if(act==="vc-mode"){
+    overlay.setAttribute("data-vcmode", b.getAttribute("data-m"));
+    var mb=b.parentElement.querySelectorAll("button"); for(var q=0;q<mb.length;q++) mb[q].classList.remove("on"); b.classList.add("on");
+    var tw=document.getElementById("vc-taskwrap"), rw=document.getElementById("vc-repwrap");
+    if(b.getAttribute("data-m")==="report"){ tw.hidden=true; rw.hidden=false; } else { tw.hidden=false; rw.hidden=true; }
+    return;
+  }
+  if(act==="vc-start"){ voiceStart(); return; }
+  if(act==="vc-save"){
+    var vt = document.getElementById("vc-text").value.trim();
+    var mode = overlay.getAttribute("data-vcmode")||"note";
+    if(mode==="note"){
+      var vtid = (document.getElementById("vc-task")||{}).value;
+      var vtk = vtid ? findTask(vtid) : null;
+      if(!vtk){ toast("请选择任务"); return; }
+      if(!vt){ toast("请先说话或输入备注"); return; }
+      vtk.note = vtk.note ? vtk.note+"；"+vt : vt;
+      logIt(role, "语音记录 · 任务备注："+vtk.time+" "+taskDisplayTitle(vtk)+"："+vt);
+      save(DB); closeModal(); render(); toast("已保存任务备注"); return;
+    }
+    var vri = overlay.getAttribute("data-rp");
+    if(vri===""||vri==null){ toast("请选择异常类型"); return; }
+    var vty = REPORT_TYPES[+vri]; var vrid = document.getElementById("vc-r").value;
+    var vw = {id:"w"+(DB.seq++), r:vrid, sev:vty[2], type:vty[0], text:vty[0]+(vt?"："+vt:""), by:role, at:now(), status:"待护士查看", toDoctor:vty[2]>=4, overdue:false, result:"", familyNotified:false, voice:true, timeline:[[now(), whoRole(role)+"语音上报"]]};
+    if(vw.toDoctor) vw.timeline.push([now(), "紧急：同时通知护士和医生"]);
+    DB.warnings.push(vw); logIt(role, "语音记录 · 异常上报："+R(vrid).name+" "+vw.text);
+    save(DB); closeModal(); render(); toast("已上报，护士首页会马上看到"); return;
+  }
+  /* ---- prototype editing (Helen 12-11) ---- */
+  if(act==="add-task"){ taskEditModal("", b.getAttribute("data-id")||""); return; }
+  if(act==="ed-task"){ if(!canEditTask(role, findTask(b.getAttribute("data-id")))){ toast(NO_EDIT_MSG); return; } taskEditModal(b.getAttribute("data-id")); return; }
+  if(act==="te-save"){
+    var tid=b.getAttribute("data-id");
+    if(tid && !canEditTask(role, findTask(tid))){ toast(NO_EDIT_MSG); return; } var tm=normTime(document.getElementById("te-time").value); var rr=document.getElementById("te-r").value;
+    var ti=document.getElementById("te-title").value.trim(); var kd=document.getElementById("te-kind").value;
+    if(!validTime(tm)){ toast("时间格式应为 小时:分钟，例如 14:30"); return; }
+    if(!ti){ toast("请填写任务内容"); return; }
+    if(isCg(role) && kd==="巡查" && !(tid && findTask(tid) && findTask(tid).kind==="巡查")){ toast(NO_EDIT_MSG); return; }
+    var cgOf = rr==="*" ? ((role==="cg1"||role==="cg2")?role:"cg1") : R(rr).cg;
+    if(tid){ var et=findTask(tid); if(et){ et.time=tm; et.r=rr; et.title=ti; et.kind=kd; et.cg=cgOf; if(rr==="*") et.shift=true; logIt(role,"编辑任务："+tm+" "+ti); } }
+    else { DB.tasks.push({id:"t"+(DB.seq++), time:tm, r:rr, title:ti, kind:kd, cg:cgOf, status:"", note:"", by:"", at:"", link:"", shift: rr==="*", custom:true, addedBy:role}); logIt(role,"添加任务："+tm+" "+(rr==="*"?"":R(rr).name+" ")+ti); }
+    save(DB); closeModal(); render(); toast("已保存任务"); return;
+  }
+  if(act==="del-task"){ var dt=findTask(b.getAttribute("data-id")); if(dt && !canEditTask(role, dt)){ toast(NO_EDIT_MSG); return; } if(dt && confirm("确定删除这项任务？\n"+dt.time+" "+taskDisplayTitle(dt)+"\n（可以点「恢复示例数据」找回）")){ DB.tasks=DB.tasks.filter(function(x){return x.id!==dt.id;}); logIt(role,"删除任务："+dt.time+" "+taskDisplayTitle(dt)); save(DB); render(); toast("已删除任务"); } return; }
+  if(act==="add-med"){ if(role!=="n1"){ toast("只有护士可以修改给药安排"); return; } medEditModal(""); return; }
+  if(act==="ed-med"){ if(role!=="n1"){ toast("只有护士可以修改给药安排"); return; } medEditModal(b.getAttribute("data-id")); return; }
+  if(act==="me-save"){
+    var mid=b.getAttribute("data-id"); var mt=normTime(document.getElementById("me-time").value); var mr=document.getElementById("me-r").value;
+    if(role!=="n1"){ toast("只有护士可以修改给药安排"); return; }
+    var md=document.getElementById("me-drug").value.trim(); var mn=document.getElementById("me-note").value.trim(); var mdo=document.getElementById("me-dose").value.trim();
+    if(!validTime(mt)){ toast("时间格式应为 小时:分钟，例如 12:00"); return; }
+    if(!md){ toast("请填写药品或安排"); return; }
+    if(mid){ var em=DB.meds.filter(function(x){return x.id===mid;})[0]; if(em){ var before=em.time+" "+(R(em.r)?R(em.r).name:"")+" "+em.drug+(em.dose?" 剂量："+em.dose:"")+(em.note?" "+em.note:""); em.time=mt; em.r=mr; em.drug=md; em.note=mn; em.dose=mdo; logIt(role,"编辑给药安排："+before+" → "+mt+" "+R(mr).name+" "+md+(mdo?" 剂量："+mdo:"")+(mn?" "+mn:"")); } }
+    else { DB.meds.push({id:"m"+(DB.seq++), time:mt, r:mr, drug:md, dose:mdo, note:mn, status:"待给药", at:"", by:"", reason:"", obs:""}); logIt(role,"添加给药安排："+R(mr).name+" "+mt+" "+md+(mdo?" 剂量："+mdo:"")+(mn?" "+mn:"")); }
+    save(DB); closeModal(); render(); toast("已保存给药安排"); return;
+  }
+  if(act==="del-med" && role!=="n1"){ toast("只有护士可以修改给药安排"); return; }
+  if(act==="del-med"){ var dm=DB.meds.filter(function(x){return x.id===b.getAttribute("data-id");})[0]; if(dm && confirm("确定删除这条给药安排？\n"+dm.time+" "+R(dm.r).name+" "+dm.drug+"\n（可以点「恢复示例数据」找回）")){ DB.meds=DB.meds.filter(function(x){return x.id!==dm.id;}); logIt(role,"删除给药安排："+R(dm.r).name+" "+dm.time+" "+dm.drug); save(DB); render(); toast("已删除给药安排"); } return; }
+  if(act==="add-order"){ orderEditModal(""); return; }
+  if(act==="ed-order"){ orderEditModal(b.getAttribute("data-id")); return; }
+  if(act==="oe-save"){
+    var oid=b.getAttribute("data-id"); var orr=document.getElementById("oe-r").value; var ot=document.getElementById("oe-text").value.trim(); var os=document.getElementById("oe-st").value;
+    if(!ot){ toast("请填写内容"); return; }
+    if(oid){ var eo=DB.orders.filter(function(x){return x.id===oid;})[0]; if(eo){ eo.r=orr; eo.text=ot; eo.status=os; logIt(role,"编辑医生事项："+R(orr).name+" "+ot); } }
+    else { DB.orders.push({id:"o"+(DB.seq++), r:orr, text:ot, status:os, by:role}); logIt(role,"添加医生事项："+R(orr).name+" "+ot); }
+    save(DB); closeModal(); render(); toast("已保存"); return;
+  }
+  if(act==="del-order"){ var dor=DB.orders.filter(function(x){return x.id===b.getAttribute("data-id");})[0]; if(dor && confirm("确定删除这条医生事项？\n"+R(dor.r).name+" · "+dor.text)){ DB.orders=DB.orders.filter(function(x){return x.id!==dor.id;}); logIt(role,"删除医生事项："+R(dor.r).name+" "+dor.text); save(DB); render(); toast("已删除"); } return; }
+  if((act==="add-se"||act==="ed-se"||act==="se-save"||act==="del-se") && !canEditSchedule(role)){ toast(NO_EDIT_MSG); return; }
+  if(act==="add-se"){ schedEditModal(b.getAttribute("data-id"), ""); return; }
+  if(act==="ed-se"){ schedEditModal(b.getAttribute("data-id"), b.getAttribute("data-i")); return; }
+  if(act==="se-save"){
+    var sr=R(b.getAttribute("data-id")); var si=b.getAttribute("data-i"); var sc=schedItemsOf(sr);
+    var stime=normTime(document.getElementById("se-time").value); var stitle=document.getElementById("se-title").value.trim();
+    if(!validTime(stime)){ toast("时间格式应为 小时:分钟，例如 14:30"); return; }
+    if(!stitle){ toast("请填写内容"); return; }
+    if(si!=="" && si!=null){ sc.items[+si].time=stime; sc.items[+si].title=stitle; logIt(role,"编辑时刻表项目："+sr.name+" "+stime+" "+stitle); }
+    else { sc.items.push({time:stime, title:stitle, kind:"照护"}); logIt(role,"添加时刻表项目："+sr.name+" "+stime+" "+stitle); }
+    sc.items.sort(function(x,y){return x.time.localeCompare(y.time);});
+    syncPublishedTasks(sr);
+    save(DB); closeModal(); render(); toast("已保存时刻表项目"); return;
+  }
+  if(act==="del-se"){
+    var dr=R(b.getAttribute("data-id")); var di=+b.getAttribute("data-i"); var dsc=schedItemsOf(dr); var dit=dsc.items[di];
+    if(dit && confirm("确定删除这个时刻表项目？\n"+dit.time+" "+dit.title)){ dsc.items.splice(di,1); logIt(role,"删除时刻表项目："+dr.name+" "+dit.time+" "+dit.title); syncPublishedTasks(dr); save(DB); render(); toast("已删除时刻表项目"); }
+    return;
+  }
+  if(act==="add-cf"){ cfModal(b.getAttribute("data-id"), ""); return; }
+  if(act==="ed-cf"){ cfModal(b.getAttribute("data-id"), b.getAttribute("data-f")); return; }
+  if(act==="cf-save"){
+    var cr=R(b.getAttribute("data-id")); var cfid=b.getAttribute("data-f"); var cl=document.getElementById("cf-l").value.trim(); var cv=document.getElementById("cf-v").value.trim();
+    if(!cl){ toast("请填写字段名称"); return; }
+    cr.custom = cr.custom || [];
+    var famEl = document.getElementById("cf-fam"); var cfam = famEl ? !!famEl.checked : null;   /* caregivers have no checkbox: stays as is (default off) */
+    if(cfid){ var cf=cr.custom.filter(function(x){return x.id===cfid;})[0]; if(cf){ var oldFam = cf.fam===true; if(cfam===null) cfam = oldFam; logIt(role,"编辑字段："+cr.name+" "+cf.label+(cf.label!==cl?" → "+cl:"")+(cfam!==oldFam?"（家属可见："+(oldFam?"开":"关")+" → "+(cfam?"开":"关")+"）":"")); cf.label=cl; cf.value=cv; cf.fam=cfam; } }
+    else { cr.custom.push({id:"f"+(DB.seq++), label:cl, value:cv, fam:cfam===true}); logIt(role,"添加字段："+cr.name+" "+cl+"（家属可见："+(cfam===true?"开":"关")+"）"); }
+    save(DB); closeModal(); render(); toast("已保存字段"); return;
+  }
+  if(act==="del-cf"){
+    var dcr=R(b.getAttribute("data-id")); var dcf=(dcr.custom||[]).filter(function(x){return x.id===b.getAttribute("data-f");})[0];
+    if(dcf && confirm("确定删除这个字段？\n"+dcf.label+"："+(dcf.value||""))){ dcr.custom=dcr.custom.filter(function(x){return x.id!==dcf.id;}); logIt(role,"删除字段："+dcr.name+" "+dcf.label); save(DB); render(); toast("已删除字段"); }
+    return;
+  }
+  if(act==="openchain"){ go("#/chain"); return; }
+  if(act==="openassess"){ go("#/assess/"+b.getAttribute("data-id")); return; }
+  if(act==="remind"){ logIt(role, "提醒护工："+who(b.getAttribute("data-id"))+" 漏巡（示例）"); save(DB); toast("已提醒护工（示例）"); return; }
+  if(act==="assesssave"){
+    if(!canAssess(role)){ toast("只有护士或医生可以录入评估（原型权限示例）"); return; }
+    var ra = R(b.getAttribute("data-id")); var scores = {}, total = 0;
+    DOMAINS.forEach(function(d){ var v = +document.getElementById("as-"+d.k).value; scores[d.k]=v; total += v; });
+    var lv = levelFromScore(total), pt = patrolFor(lv);
+    var rec = {r:ra.id, at:now(), by:role, scores:scores, total:total, prevLevel:ra.level, prevPatrol:ra.patrol, level:lv, patrol:pt};
+    DB.assessments = DB.assessments || []; DB.assessments.push(rec);
+    ra.level = lv; ra.patrol = pt;
+    var prev = scheduleState(ra);
+    var items = buildSchedule(ra, lv);
+    if(!ra.baseline) ra.sched = {status:"locked", items:items, level:lv, patrol:pt, generatedAt:now()};
+    else if(prev.status==="published") ra.sched = {status:"published", items:items, level:lv, patrol:pt, draft:true, published:true, prevItems:prev.items};
+    else ra.sched = {status:"draft", items:items, level:lv, patrol:pt, generatedAt:now()};
+    logIt(role, "能力评估（简化）："+ra.name+" 总分 "+total+" → "+lv+"；巡查 "+pt+"；时刻表已重算（"+items.length+" 项）"+(ra.baseline?"":"；无基线报告，不能发布"));
+    save(DB); render(); toast("已保存：等级 "+lv+"，时刻表已自动重算");
+    var el = document.querySelector(".cmp"); if(el) el.scrollIntoView({block:"start"});
+    return;
+  }
+  if(act==="baseline"){
+    var rb = R(b.getAttribute("data-id")); rb.baseline = true; rb.baselineAt = now();
+    if(rb.sched && rb.sched.status==="locked") rb.sched.status = "draft";
+    logIt(role, "登记基线报告（示例）："+rb.name); save(DB); render(); toast("已登记基线报告，现在可以发布时刻表"); return;
+  }
+  if(act==="publish"){
+    var rp = R(b.getAttribute("data-id"));
+    if(!rp.baseline){ toast("无基线报告，时刻表不能发布"); return; }
+    var before = rp.sched && rp.sched.prevItems ? rp.sched.prevItems.length : null;
+    publishSchedule(rp, role);
+    DB.updates = DB.updates || [];
+    DB.updates = DB.updates.filter(function(u){ return u.r!==rp.id; });
+    DB.updates.push({r:rp.id, cg:rp.cg, at:now(), by:role, text:"等级 "+rp.level+" · "+rp.patrol+" · 时刻表 "+rp.sched.items.length+" 项"});
+    logIt(role, "发布时刻表："+rp.name+"（"+rp.level+" · "+rp.patrol+" · "+rp.sched.items.length+" 项）→ 护工 "+who(rp.cg));
+    save(DB); render(); toast("时刻表已发布，护工首页会看到新任务"); return;
+  }
+  if(act==="ol-save"){
+    if(role!=="m2"){ toast("只有护理主管可以修改示例时限"); return; }
+    var ou=+document.getElementById("ol-urgent").value, os=+document.getElementById("ol-serious").value, og=document.getElementById("ol-general").value, oe=normTime(document.getElementById("ol-shift").value);
+    if(!(ou>0) || !(os>0)){ toast("时限要填大于 0 的分钟数"); return; }
+    if(!validTime(oe)){ toast("班次结束时间格式应为 小时:分钟，例如 19:00"); return; }
+    var oldL=overdueLimits();
+    DB.overdueLimits = {urgent:ou, serious:os, general:(og==="shift"?"shift":+og), shiftEnd:oe};
+    logIt(role,"修改超时示例时限：紧急 "+oldL.urgent+"→"+ou+" 分钟，较重 "+oldL.serious+"→"+os+" 分钟，一般 "+limitLabel(oldL.general)+"→"+limitLabel(og)+"，班次结束 "+oldL.shiftEnd+"→"+oe);
+    save(DB); render(); toast("已保存示例时限"); return;
+  }
+  if(act==="reset"){ if(confirm("恢复为最初的示例数据？您添加、修改、删除的内容都会被清除。")){ resetAll(); toast("已恢复示例数据"); render(); } return; }
+  if(act==="task"){ taskModal(b.getAttribute("data-id")); return; }
+  if(act==="tkpick"){ overlay.setAttribute("data-pick", b.getAttribute("data-s")); var ch=b.parentElement.querySelectorAll("button"); for(var i=0;i<ch.length;i++) ch[i].classList.remove("on"); if(b.getAttribute("data-s")) b.classList.add("on"); return; }
+  if(act==="tksave"){
+    var t = DB.tasks.filter(function(x){return x.id===b.getAttribute("data-id");})[0];
+    var s = overlay.getAttribute("data-pick")||""; var note = (document.getElementById("tk-note")||{}).value||"";
+    t.status = s; t.note = note; t.by = s?role:""; t.at = s?now():"";
+    // keep the caregiver's list and the resident's list in step (same time + same resident name)
+    if(t.r==="*" && t.group){ DB.tasks.forEach(function(o){ if(o.r!=="*" && o.group===t.group && o.time===t.time && o.cg===t.cg){ o.status=s; o.note=note; o.by=t.by; o.at=t.at; } }); }
+    logIt(role, (s?"打卡「"+s+"」":"取消打卡")+"：" + t.time + " " + t.title);
+    if(s==="异常"){ save(DB); closeModal(); render(); reportModal(t.r==="*"?"":t.r); return; }
+    save(DB); closeModal(); render(); toast(s?"已打卡："+s:"已取消打卡"); return;
+  }
+  if(act==="report"){ reportModal(b.getAttribute("data-id")||""); return; }
+  if(act==="rppick"){ overlay.setAttribute("data-rp", b.getAttribute("data-i")); var cs=b.parentElement.querySelectorAll("button"); for(var j=0;j<cs.length;j++) cs[j].classList.remove("on"); b.classList.add("on"); return; }
+  if(act==="rpsave"){
+    var rid = document.getElementById("rp-r").value; var ti = overlay.getAttribute("data-rp");
+    if(ti===""||ti==null){ toast("请选择异常类型"); return; }
+    var ty = REPORT_TYPES[+ti]; var d = document.getElementById("rp-d").value.trim();
+    var f = document.getElementById("rp-f"); var photo = f && f.files && f.files.length;
+    var w = {id:"w"+(DB.seq++), r:rid, sev:ty[2], type:ty[0], text:ty[0]+(d?"："+d:"")+(photo?"（已附照片）":""), by:role, at:now(), status:"待护士查看", toDoctor:ty[2]>=4, overdue:false, result:"", familyNotified:false, timeline:[[now(), whoRole(role)+"上报"]]};
+    if(w.toDoctor) w.timeline.push([now(), "紧急：同时通知护士和医生"]);
+    DB.warnings.push(w); logIt(role, "异常上报："+R(rid).name+" "+w.text);
+    save(DB); closeModal(); render(); toast("已上报，护士首页会马上看到"); return;
+  }
+  if(act==="handover"){ textModal("交接班备注", "给下一班的备注", "hosave", b.getAttribute("data-id"), "例如：下午精神好，进食正常"); return; }
+  if(act==="hosave"){ var v=document.getElementById("tx-v").value.trim(); if(v){ DB.handovers.push({r:b.getAttribute("data-id")||"*", from:whoRole(role), text:v, at:now()}); logIt(role,"交接班备注："+v); save(DB);} closeModal(); render(); return; }
+  if(act==="med"){
+    var m = DB.meds.filter(function(x){return x.id===b.getAttribute("data-id");})[0]; var s2 = b.getAttribute("data-s");
+    if(s2!=="已给药"){ var rs = prompt(s2+"原因（可选）",""); if(rs===null) return; m.reason = rs; }
+    m.status = s2; m.at = now(); m.by = role;
+    logIt(role, "给药记录："+R(m.r).name+" "+m.time+" "+m.drug+" → "+s2);
+    if(s2!=="已给药"){ var nw = {id:"w"+(DB.seq++), r:m.r, sev:2, type:"用药", text:m.time+" 用药 "+s2+"（详见护士记录）", nurseNote:(m.reason||""), by:role, at:now(), status:"护士处理中", toDoctor:false, overdue:false, result:"", familyNotified:false, timeline:[[now(), whoRole(role)+"记录"+s2]]}; DB.warnings.push(nw); m.warnId = nw.id; }
+    save(DB); render(); toast("已记录："+s2); return;
+  }
+  if(act==="medundo"){ var m2 = DB.meds.filter(function(x){return x.id===b.getAttribute("data-id");})[0]; logIt(role,"撤销给药记录："+R(m2.r).name+" "+m2.time+" （原："+m2.status+"）");
+    if(m2.warnId){ var aw = DB.warnings.filter(function(x){return x.id===m2.warnId;})[0]; if(aw && aw.status!=="已处理"){ aw.status="已处理"; aw.result="给药记录已撤销，警示自动撤回"; aw.timeline.push([now(), whoRole(role)+"撤销给药记录，警示自动撤回"]); logIt(role,"自动撤回警示："+R(m2.r).name+" "+aw.text); } m2.warnId=""; }
+    m2.status="待给药"; m2.at=""; m2.by=""; m2.reason=""; save(DB); render(); return; }
+  if(act==="obs"){
+    var rid2 = b.getAttribute("data-id")||"";
+    modal('<h3>给药后观察提醒（交给护工）</h3><label>哪位老人</label><select id="ob-r">'+DB.residents.map(function(r){return '<option value="'+r.id+'"'+(r.id===rid2?" selected":"")+'>'+esc(r.name)+'</option>';}).join("")+'</select><label>提醒内容</label><textarea id="tx-v">'+esc(rid2?R(rid2).medNote:"")+'</textarea><div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="obsave">保存</button></div>');
+    return;
+  }
+  if(act==="obsave"){ var rr=R(document.getElementById("ob-r").value); rr.medNote=document.getElementById("tx-v").value.trim(); logIt(role,"给药后观察提醒："+rr.name+"："+(rr.medNote||"（清空）")); save(DB); closeModal(); render(); return; }
+  var wid = b.getAttribute("data-id");
+  var w = DB.warnings.filter(function(x){return x.id===wid;})[0];
+  if(act==="wstart" && w){ w.status="护士处理中"; w.timeline.push([now(), whoRole(role)+"开始处理"]); logIt(role,"开始处理警示："+R(w.r).name+" "+w.text); save(DB); render(); return; }
+  if(act==="wdoc" && w){ w.toDoctor=true; if(w.status==="待护士查看") w.status="护士处理中"; w.timeline.push([now(), whoRole(role)+"转给医生"]); logIt(role,"警示转医生："+R(w.r).name+" "+w.text); save(DB); render(); toast("已转到医生首页"); return; }
+  if(act==="wresolve" && w){ textModal("处理完成", "处理结果", "wressave", wid, "例如：已观察，情况好转"); return; }
+  if(act==="wressave" && w){ w.result=document.getElementById("tx-v").value.trim()||"已处理"; w.status="已处理"; w.overdue=false; w.timeline.push([now(), whoRole(role)+"处理完成："+w.result]); logIt(role,"警示处理完成："+R(w.r).name); save(DB); closeModal(); render(); return; }
+  if(act==="wfam" && w){ textModal("通知家属", "给家属的说明（家属看到的是这句话，员工上报原文留在内部记录）", "wfamsave", wid, "例如：今天上午老人有一点不舒服，护士已查看并继续观察，请放心。"); return; }
+  if(act==="wfamsave" && w){ var fm=document.getElementById("tx-v").value.trim(); w.familyNotified=true; w.familyMsg = fm || "照护团队已查看并处理，如有需要会再联系您。"; w.timeline.push([now(), whoRole(role)+"通知家属："+w.familyMsg]); logIt(role,"通知家属："+R(w.r).name); save(DB); closeModal(); render(); toast("已通知家属"); return; }
+  if(act==="dorder" && w){ textModal("医生处理意见", "意见（示例）", "dordsave", wid, "例如：继续观察，明日查房"); return; }
+  if(act==="dordsave" && w){ var op=document.getElementById("tx-v").value.trim(); w.timeline.push([now(), whoRole(role)+"意见："+(op||"（无）")]); if(w.status==="待护士查看") w.status="护士处理中"; logIt(role,"医生意见："+R(w.r).name+"："+op); save(DB); closeModal(); render(); return; }
+  if(act==="wsuper" && w){ w.timeline.push([now(), whoRole(role)+"督办"]); logIt(role,"督办警示："+R(w.r).name); save(DB); render(); toast("已记录督办"); return; }
+  if(act==="sign"){ var o=DB.orders.filter(function(x){return x.id===wid;})[0]; o.status="已签发"; logIt(role,"签发："+R(o.r).name+" "+o.text); save(DB); render(); toast("已签发（示例）"); return; }
+  if(act==="neworder"){ modal('<h3>新增医嘱备注（示例）</h3><label>哪位老人</label><select id="ob-r">'+DB.residents.map(function(r){return '<option value="'+r.id+'">'+esc(r.name)+'</option>';}).join("")+'</select><label>备注</label><textarea id="tx-v"></textarea><div class="grid2" style="margin-top:.7rem"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="ordersave">保存</button></div>'); return; }
+  if(act==="ordersave"){ var v3=document.getElementById("tx-v").value.trim(); if(v3){ logIt(role,"医嘱备注："+R(document.getElementById("ob-r").value).name+"："+v3); save(DB);} closeModal(); render(); return; }
+  if(act==="famnote"){ var fn=document.getElementById("famnote").value.trim(); if(fn){ DB.familyNotes.push({r:STAFF.f1.of, text:fn, at:now()}); logIt(role,"家属留言："+fn); save(DB); render(); toast("留言已发送给照护团队"); } return; }
+});
+
+function renderChanges(role){
+  var st = STAFF[role]||{};
+  if(role==="f1"){ go("#/home"); return; }
+  renderBar({title:(isMgmt(role)?"改动记录 · 导出 / 导入":"改动记录"), sub:(st.name||"")+"（"+(st.role||"")+"）· 只保存在本机浏览器", back:"#/home"});
+  renderBottom(role, "changes");
+  app.innerHTML = changesBlock(role) + resetFoot();
+}
+/* ---------------- Main render ---------------- */
+function render(){
+  DB = load();
+  var role = getRole();
+  document.body.classList.toggle("cg", role==="cg1"||role==="cg2");
+  var oldfab = document.getElementById("voicefab-wrap"); if(oldfab) oldfab.remove();
+  var h = parseHash();
+  window.scrollTo(0, 0);
+  if(!role || !STAFF[role] || !h.view){ viewPicker(); return; }
+  var view = h.view;
+  if(view==="resident" || (view==="res" && h.arg)){ viewResident(role, h.arg); return; }
+  if((view==="chain" || view==="assess") && !canAssess(role)){ go("#/home"); return; }
+  if(view==="changes"){ renderChanges(role); return; }
+  if(role==="cg1"||role==="cg2") return viewCaregiver(role, view);
+  if(role==="n1") return viewNurse(view);
+  if(role==="d1") return viewDoctor(view);
+  if(role==="f1") return viewFamily();
+  return viewManage(role, view);
+}
+function placeVoiceFab(){
+  var role = getRole();
+  var old = document.getElementById("voicefab"); if(old) old.remove();
+  if((role==="cg1"||role==="cg2") && getRole() && parseHash().view && parseHash().view!=="changes"){
+    var d=document.createElement("div"); d.innerHTML = voiceFab(role); var b=d.firstChild; if(b){ b.id="voicefab"; document.body.appendChild(b); }
+  }
+}
+window.addEventListener("hashchange", function(){ setTimeout(placeVoiceFab, 0); });
+window.addEventListener("hashchange", render);
+window.addEventListener("storage", function(e){ if(e.key===STORE_KEY) render(); });
+var _render = render;
+render = function(){ _render(); placeVoiceFab(); };
+render();
+</script>
+</body>
+</html>

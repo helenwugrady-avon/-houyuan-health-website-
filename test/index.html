@@ -5077,5 +5077,40 @@ setTimeout(p2Run, 0);
 })();
 </script>
 
+
+<!-- ===== Yuanhou - LaoRenYuan version entry (Kiwi build v1) — ADDED ONLY; existing code above is unchanged =====
+     Adds one tile to the welcome card and one link in the side menu that open test/laorenyuan/ (nursing-home module).
+     Remove this block to restore the original page exactly. -->
+<script>
+(function(){
+  "use strict";
+  var HREF = "laorenyuan/index.html";
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 12.5v5M9.5 15h5"/></svg>';
+  function en(){ return document.documentElement.lang === "en" || (document.getElementById("lang-en") && document.getElementById("lang-en").getAttribute("aria-pressed") === "true"); }
+  function addTile(){
+    var wt = document.getElementById("welcome-tiles");
+    if(!wt || wt.querySelector("[data-lry-entry]")) return;
+    var a = document.createElement("a");
+    a.className = "starttile"; a.href = HREF; a.setAttribute("data-lry-entry", "1");
+    a.style.textDecoration = "none"; a.style.color = "inherit";
+    a.innerHTML = ICON + (en() ? "Nursing-home version" : "养老院版") + "<span>" + (en() ? "Houyuan · LaoRenYuan · prototype" : "Houyuan · LaoRenYuan · 原型") + "</span>";
+    wt.appendChild(a);
+  }
+  function addNav(){
+    var nav = document.getElementById("mainnav");
+    if(!nav || nav.querySelector("[data-lry-entry]")) return;
+    var g = document.createElement("div");
+    g.className = "navgrp"; g.setAttribute("data-lry-entry", "1");
+    g.innerHTML = '<h4>' + (en() ? "Nursing home" : "养老院") + '</h4><a class="navbtn" href="' + HREF + '" style="text-decoration:none">' + ICON + '<span>' + (en() ? "Nursing-home version" : "养老院版") + '</span></a>';
+    nav.appendChild(g);
+  }
+  function run(){ addTile(); addNav(); }
+  var pending = false;
+  new MutationObserver(function(){ if(pending) return; pending = true; setTimeout(function(){ pending = false; run(); }, 30); })
+    .observe(document.body, { childList: true, subtree: true });
+  run(); setTimeout(run, 300);
+})();
+</script>
+<!-- ===== end LaoRenYuan entry ===== -->
 </body>
 </html>
