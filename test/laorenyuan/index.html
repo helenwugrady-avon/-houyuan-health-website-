@@ -154,6 +154,7 @@ body.cg .fab{right:auto;left:.8rem}
 <nav class="bottom" id="bottom" hidden></nav>
 <div id="overlay"></div>
 <noscript>请开启 JavaScript 以使用本原型。</noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -301,8 +302,388 @@ function load(){
   try{ var s = localStorage.getItem(STORE_KEY); if(s){ var d = JSON.parse(s); if(d && d.v===1){ DB = d; if(!d.migrated || d.migrated<3){ migrateTasks(); } if(!d.changes){ d.changes=[]; } save(d); return d; } } }catch(e){}
   var d = seed(); DB = d; migrateTasks(); save(d); return d;
 }
-function save(d){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} }
+function save(d){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} sbScheduleSync(); }
 var DB = load();
+
+/* =====================================================================
+   Supabase wiring — added by Muse, 2026-12-12. DATA LAYER ONLY:
+   no screen, wording or behaviour above this layer changes.
+   How it works:
+   - The page first boots exactly as before (localStorage / built-in
+     sample data), so it always works, online or off.
+   - sbBoot() then tries the lry_ tables in the Yuanhou Supabase
+     project. If they hold rows (Helen has run the seed SQL), the
+     page's DB is rebuilt from the tables and every later save()
+     writes the changes back (diff against the last synced snapshot).
+   - If the tables are empty or unreachable, the page simply stays on
+     its local data, unchanged — seed the tables first, then reload.
+   - localStorage remains as the local cache, as before.
+   The publishable key below is the same pattern the main Yuanhou test
+   site uses; the database's row-level security decides access.
+   Test stage only — production gets per-role database policies.
+   ===================================================================== */
+var SB_URL = "https://irnienajeojeuorimafh.supabase.co";
+var SB_KEY = "sb_publishable_0LNhU4J_kEWdpSyolmxVtQ_rHcRbu3f";
+var sb = null;            /* supabase client */
+var sbLive = false;       /* true only after a successful load from seeded tables */
+var sbSnap = null;        /* last DB state known to match the database */
+var sbSyncTimer = null, sbSyncBusy = false, sbSyncQueued = false;
+
+function sbStaffId(v){ return (v && STAFF[v]) ? v : null; }
+function sbClone(o){ return JSON.parse(JSON.stringify(o)); }
+function sbSampleDate(){ var m = /(\d{4}-\d{2}-\d{2})/.exec((DB && DB.date) || ""); return m ? m[1] : "2026-12-11"; }
+function sbRealText(iso){ return String(iso || "").replace("T", " ").slice(0, 19); }
+function sbOp(p){ return p.then(function(res){ if(res && res.error) throw res.error; return res; }); }
+function sbGet(table, orderCol){
+  var q = sb.from(table).select("*");
+  if(orderCol) q = q.order(orderCol, { ascending:true });
+  return sbOp(q).then(function(res){ return res.data || []; });
+}
+
+function sbBoot(){
+  try{
+    if(!window.supabase || typeof window.supabase.createClient !== "function") return;
+    sb = window.supabase.createClient(SB_URL, SB_KEY);
+  }catch(e){ sb = null; return; }
+  Promise.all([
+    sbGet("lry_residents"), sbGet("lry_resident_signs"), sbGet("lry_custom_fields"),
+    sbGet("lry_assessments"), sbGet("lry_schedules"), sbGet("lry_schedule_items"),
+    sbGet("lry_tasks"), sbGet("lry_medication_logs"), sbGet("lry_warnings"),
+    sbGet("lry_warning_events"), sbGet("lry_orders"), sbGet("lry_handovers"),
+    sbGet("lry_family_notes"), sbGet("lry_schedule_updates"), sbGet("lry_settings"),
+    sbGet("lry_change_log", "id"), sbGet("lry_activity_log", "id")
+  ]).then(function(a){
+    var data = { residents:a[0], signs:a[1], custom:a[2], assessments:a[3], schedules:a[4],
+      schedItems:a[5], tasks:a[6], meds:a[7], warnings:a[8], events:a[9], orders:a[10],
+      handovers:a[11], familyNotes:a[12], updates:a[13], settings:a[14], changes:a[15], log:a[16] };
+    if(!data.residents.length) return;      /* tables not seeded yet → stay local */
+    var built = sbBuildDB(data);
+    if(!built) return;
+    DB = built;
+    sbSnap = sbClone(DB);
+    sbLive = true;
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
+    render();
+  }).catch(function(){ /* unreachable → stay on local data */ });
+}
+
+function sbBuildDB(data){
+  var signsBy = {}, customBy = {}, schedBy = {}, itemsBy = {}, eventsBy = {};
+  data.signs.forEach(function(s){ (signsBy[s.resident_id] = signsBy[s.resident_id] || []).push(s); });
+  data.custom.forEach(function(c){ (customBy[c.resident_id] = customBy[c.resident_id] || []).push(c); });
+  data.schedules.forEach(function(s){ schedBy[s.resident_id] = s; });
+  data.schedItems.forEach(function(it){ (itemsBy[it.schedule_id] = itemsBy[it.schedule_id] || []).push(it); });
+  data.events.forEach(function(e){ (eventsBy[e.warning_id] = eventsBy[e.warning_id] || []).push(e); });
+
+  var residents = data.residents.map(function(r){
+    var o = { id:r.id, name:r.name, bed:r.bed, age:r.age, level:r.level, patrol:r.patrol,
+      risk:r.risk_level, card:r.card, risks:[], cg:r.caregiver_id || "", nurse:r.nurse_id || "",
+      family:r.family_staff_id || null,
+      signs:(signsBy[r.id] || []).map(function(s){ return { t:s.title, d:s.detail, rk:s.risk_key, kind:s.kind, by:s.created_by || "评估", _sbid:s.id }; }),
+      medNote:r.med_note, diet:r.diet, baseline:!!r.baseline };
+    if(r.admitted_on) o.admitted = r.admitted_on;
+    var cf = (customBy[r.id] || []).map(function(c){ return { id:c.id, label:c.label, value:c.value, fam:!!c.family_visible }; });
+    if(cf.length) o.custom = cf;
+    var sc = schedBy[r.id];
+    if(sc){
+      var items = (itemsBy[sc.id] || []).slice().sort(function(x, y){ return (x.sort || 0) - (y.sort || 0); })
+        .map(function(it){ return { time:it.time, title:it.title, kind:it.kind }; });
+      o.sched = { status:sc.status, items:items, level:sc.level, patrol:sc.patrol,
+        generatedAt:sc.generated_at || "", publishedAt:sc.published_at || "", publishedBy:sc.published_by || "", _sbid:sc.id };
+      if(sc.is_revision) o.sched.draft = true;
+    }
+    return o;
+  });
+  var resById = {}; residents.forEach(function(r){ resById[r.id] = r; });
+
+  var tasks = data.tasks.map(function(t){
+    var o = { id:t.id, time:t.time, r:t.resident_id || "*", title:t.title, kind:t.kind,
+      cg:t.caregiver_id || "", status:t.status || "", note:t.note || "", by:t.done_by || "",
+      at:t.done_at || "", link:t.link_group || "" };
+    if(t.scope === "shift") o.shift = true;
+    /* basic/obs flags have no columns; for a no-baseline resident they are
+       exactly the page's own basic-care template (patrols = obs, rest = basic) */
+    var res = t.resident_id ? resById[t.resident_id] : null;
+    if(res && !res.baseline){ if(t.kind === "巡查") o.obs = true; else o.basic = true; }
+    return o;
+  });
+  var meds = data.meds.map(function(m){
+    return { id:m.id, time:m.time, r:m.resident_id, drug:m.drug_name, note:m.meal_timing,
+      status:m.status, at:m.given_at || "", by:m.given_by || "", reason:m.reason || "", obs:m.observation || "" };
+  });
+  var warnings = data.warnings.map(function(w){
+    return { id:w.id, r:w.resident_id, sev:w.severity, type:w.type, text:w.text,
+      by:w.reported_by || "", at:w.reported_at || "", status:w.status, toDoctor:!!w.to_doctor,
+      overdue:false, result:w.result || "", familyNotified:!!w.family_notified,
+      timeline:(eventsBy[w.id] || []).map(function(e){ return [e.event_time, e.text]; }) };
+  });
+  var orders = data.orders.map(function(o){
+    return { id:o.id, r:o.resident_id, text:o.text, status:o.status, by:o.created_by || "" };
+  });
+  var handovers = data.handovers.map(function(h){
+    return { r:h.resident_id || "*", from:h.from_text, text:h.text, at:h.handover_at || "", _sbid:h.id };
+  });
+  var familyNotes = data.familyNotes.map(function(f){
+    return { r:f.resident_id, text:f.text, at:f.note_at || "", _sbid:f.id };
+  });
+  var assessments = data.assessments.map(function(a){
+    return { r:a.resident_id, at:a.assessed_at || "", by:a.assessed_by || "", scores:a.scores || {},
+      total:a.total || 0, prevLevel:a.prev_level || "", prevPatrol:a.prev_patrol || "",
+      level:a.new_level || "", patrol:a.new_patrol || "", _sbid:a.id };
+  });
+  var updates = data.updates.map(function(u){
+    /* the page clock is fixed at 12:00, so a stored update's page-time is 12:00 */
+    return { r:u.resident_id, cg:u.caregiver_id || "", at:"12:00", by:u.created_by || "", text:u.text || "", _sbid:u.id };
+  });
+  var changes = data.changes.map(function(c, i){
+    return { n:i + 1, real:sbRealText(c.real_at), proto:c.proto_time || "", actor:c.actor_id || "",
+      role:c.actor_role || "", kind:c.kind || "", text:c.text || "" };
+  });
+  var log = data.log.slice().sort(function(x, y){ return y.id - x.id; })
+    .map(function(l){ return [l.time_text, l.actor, l.text]; });
+
+  var seq = 100;
+  function bump(id){ var m = /(\d+)$/.exec(id || ""); if(m) seq = Math.max(seq, (+m[1]) + 1); }
+  tasks.forEach(function(t){ bump(t.id); }); meds.forEach(function(m){ bump(m.id); });
+  warnings.forEach(function(w){ bump(w.id); }); orders.forEach(function(o){ bump(o.id); });
+  residents.forEach(function(r){ (r.custom || []).forEach(function(f){ bump(f.id); }); });
+
+  var built = { v:1, residents:residents, tasks:tasks, meds:meds, warnings:warnings, orders:orders,
+    handovers:handovers, familyNotes:familyNotes, log:log, seq:seq, assessments:assessments,
+    updates:updates, changes:changes, date:(DB && DB.date) || "2026-12-11（示例）", migrated:3 };
+  var srow = data.settings.filter(function(s){ return s.key === "overdue_limits"; })[0];
+  if(srow && srow.value) built.overdueLimits = srow.value;
+  return built;
+}
+
+/* ---------------- write-through sync (diff vs last synced snapshot) ---------------- */
+function sbScheduleSync(){
+  if(!sbLive || !sb) return;
+  if(sbSyncTimer) clearTimeout(sbSyncTimer);
+  sbSyncTimer = setTimeout(sbSyncNow, 700);
+}
+function sbSyncNow(){
+  if(!sbLive || !sb || !sbSnap) return;
+  if(sbSyncBusy){ sbSyncQueued = true; return; }
+  var sent = sbClone(DB);
+  sbSyncBusy = true;
+  sbDoSync(sbSnap, sent).then(function(){
+    sbAdoptIds(sent, DB);
+    sbSnap = sent;
+    sbSyncBusy = false;
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
+    if(sbSyncQueued){ sbSyncQueued = false; sbScheduleSync(); }
+  }).catch(function(){
+    sbSyncBusy = false;   /* stay local; the next save retries from the same snapshot */
+  });
+}
+/* copy database ids assigned during sync from the live DB into the snapshot
+   (collections whose page objects carry no id of their own) */
+function sbAdoptIds(snap, live){
+  function byRes(list){ var m = {}; (list || []).forEach(function(r){ m[r.id] = r; }); return m; }
+  var lm = byRes(live.residents), i, j;
+  (snap.residents || []).forEach(function(r){
+    var lr = lm[r.id]; if(!lr) return;
+    (r.signs || []).forEach(function(s, k){ if(lr.signs && lr.signs[k] && lr.signs[k]._sbid) s._sbid = lr.signs[k]._sbid; });
+    if(r.sched && lr.sched && lr.sched._sbid) r.sched._sbid = lr.sched._sbid;
+  });
+  [["handovers"], ["familyNotes"], ["assessments"], ["updates"]].forEach(function(pair){
+    var key = pair[0], a = snap[key] || [], b = live[key] || [];
+    for(i = 0; i < a.length && i < b.length; i++){ if(b[i]._sbid) a[i]._sbid = b[i]._sbid; }
+  });
+}
+
+function sbResidentRow(r){
+  return { id:r.id, name:r.name || "", bed:r.bed || "", age:r.age || 0, level:r.level || "",
+    patrol:r.patrol || "", risk_level:r.risk || "", card:r.card || "", diet:r.diet || "",
+    med_note:r.medNote || "", baseline:!!r.baseline, admitted_on:r.admitted || null,
+    caregiver_id:sbStaffId(r.cg), nurse_id:sbStaffId(r.nurse), family_staff_id:sbStaffId(r.family) };
+}
+function sbTaskRow(t){
+  var shift = (t.r === "*");
+  return { id:t.id, resident_id:shift ? null : t.r, scope:shift ? "shift" : "resident",
+    task_date:sbSampleDate(), time:t.time || "", title:t.title || "", kind:t.kind || "照护",
+    caregiver_id:sbStaffId(t.cg), status:t.status || "", note:t.note || "",
+    done_by:sbStaffId(t.by), done_at:t.at || "", link_group:t.link || "" };
+}
+function sbMedRow(m){
+  return { id:m.id, resident_id:m.r, dose_date:sbSampleDate(), time:m.time || "",
+    drug_name:m.drug || "", dose:"", meal_timing:m.note || "", status:m.status || "待给药",
+    given_at:m.at || "", given_by:sbStaffId(m.by), reason:m.reason || "", observation:m.obs || "" };
+}
+function sbWarningRow(w){
+  return { id:w.id, resident_id:w.r, severity:w.sev || 1, type:w.type || "", text:w.text || "",
+    reported_by:sbStaffId(w.by), reported_at:w.at || "", status:w.status || "",
+    to_doctor:!!w.toDoctor, result:w.result || "", family_notified:!!w.familyNotified };
+}
+function sbOrderRow(o){
+  return { id:o.id, resident_id:o.r, text:o.text || "", status:o.status || "", created_by:sbStaffId(o.by) };
+}
+function sbSignRow(rid, s){
+  var row = { resident_id:rid, title:s.t || "", detail:s.d || "", risk_key:s.rk || "",
+    kind:s.kind || "standing", created_by:sbStaffId(s.by) };
+  if(s._sbid) row.id = s._sbid;
+  return row;
+}
+function sbSchedRow(rid, sc){
+  var row = { resident_id:rid, status:sc.status || "draft", level:sc.level || "", patrol:sc.patrol || "",
+    is_revision:!!sc.draft, generated_at:sc.generatedAt || "", published_at:sc.publishedAt || "",
+    published_by:sbStaffId(sc.publishedBy) };
+  if(sc._sbid) row.id = sc._sbid;
+  return row;
+}
+
+/* generic diff for collections whose page objects carry a stable text id */
+function sbKeyDiff(oldList, newList, rowFn){
+  var oldMap = {}, up = [], del = [], seen = {};
+  (oldList || []).forEach(function(o){ oldMap[o.id] = JSON.stringify(rowFn(o)); });
+  (newList || []).forEach(function(n){
+    seen[n.id] = true;
+    var row = rowFn(n);
+    if(oldMap[n.id] !== JSON.stringify(row)) up.push(row);
+  });
+  Object.keys(oldMap).forEach(function(id){ if(!seen[id]) del.push(id); });
+  return { up:up, del:del };
+}
+function sbApplyDiff(ops, table, diff){
+  if(diff.up.length) ops.push(function(){ return sbOp(sb.from(table).upsert(diff.up, { onConflict:"id" })); });
+  if(diff.del.length) ops.push(function(){ return sbOp(sb.from(table).delete().in("id", diff.del)); });
+}
+/* diff for collections whose page objects have no id (database id kept in _sbid) */
+function sbAnonDiff(ops, table, oldList, newList, rowFn, liveList){
+  var oldBy = {}, seen = {};
+  (oldList || []).forEach(function(o){ if(o._sbid) oldBy[o._sbid] = JSON.stringify(rowFn(o)); });
+  (newList || []).forEach(function(n, idx){
+    var row = rowFn(n);
+    if(n._sbid){
+      seen[n._sbid] = true;
+      if(oldBy[n._sbid] !== JSON.stringify(row)) ops.push(function(){ return sbOp(sb.from(table).upsert([row], { onConflict:"id" })); });
+    }else{
+      ops.push(function(){
+        return sbOp(sb.from(table).insert([row]).select("id")).then(function(res){
+          var id = res.data && res.data[0] && res.data[0].id;
+          if(id && liveList && liveList[idx]) liveList[idx]._sbid = id;
+        });
+      });
+    }
+  });
+  var del = Object.keys(oldBy).filter(function(id){ return !seen[id]; });
+  if(del.length) ops.push(function(){ return sbOp(sb.from(table).delete().in("id", del)); });
+}
+
+function sbDoSync(old, cur){
+  var ops = [];
+  var oldRes = {}; (old.residents || []).forEach(function(r){ oldRes[r.id] = r; });
+
+  /* residents first (other rows reference them) */
+  sbApplyDiff(ops, "lry_residents", sbKeyDiff(old.residents, cur.residents, sbResidentRow));
+
+  /* per-resident embedded collections: signs, custom fields, schedule */
+  (cur.residents || []).forEach(function(r){
+    var or = oldRes[r.id] || {};
+    var liveR = (DB.residents || []).filter(function(x){ return x.id === r.id; })[0] || {};
+    sbAnonDiff(ops, "lry_resident_signs", or.signs, r.signs,
+      function(s){ return sbSignRow(r.id, s); }, liveR.signs);
+    sbApplyDiff(ops, "lry_custom_fields", sbKeyDiff(or.custom, r.custom, function(f){
+      return { id:f.id, resident_id:r.id, label:f.label || "", value:f.value || "", family_visible:f.fam === true };
+    }));
+    /* schedule: one row per resident; items replaced wholesale when changed */
+    var osc = or.sched || null, nsc = r.sched || null;
+    if(nsc){
+      var nrow = sbSchedRow(r.id, nsc);
+      var orow = osc ? sbSchedRow(r.id, osc) : null;
+      var itemsChanged = JSON.stringify((nsc.items || []).map(function(it){ return [it.time, it.title, it.kind]; }))
+        !== JSON.stringify(((osc || {}).items || []).map(function(it){ return [it.time, it.title, it.kind]; }));
+      if(!orow || JSON.stringify(nrow) !== JSON.stringify(orow) || itemsChanged){
+        ops.push(function(){
+          return sbOp(sb.from("lry_schedules").upsert([nrow], { onConflict:"id" }).select("id")).then(function(res){
+            var sid = (res.data && res.data[0] && res.data[0].id) || nsc._sbid;
+            if(!sid) return;
+            if(!nsc._sbid){ nsc._sbid = sid; var lr = (DB.residents || []).filter(function(x){ return x.id === r.id; })[0]; if(lr && lr.sched) lr.sched._sbid = sid; }
+            return sbOp(sb.from("lry_schedule_items").delete().eq("schedule_id", sid)).then(function(){
+              var rows = (nsc.items || []).map(function(it, i){ return { schedule_id:sid, time:it.time || "", title:it.title || "", kind:it.kind || "照护", sort:i }; });
+              if(rows.length) return sbOp(sb.from("lry_schedule_items").insert(rows));
+            });
+          });
+        });
+      }
+    }else if(osc && osc._sbid){
+      ops.push(function(){ return sbOp(sb.from("lry_schedules").delete().eq("id", osc._sbid)); });
+    }
+  });
+
+  /* id-keyed day-to-day collections */
+  sbApplyDiff(ops, "lry_tasks", sbKeyDiff(old.tasks, cur.tasks, sbTaskRow));
+  sbApplyDiff(ops, "lry_medication_logs", sbKeyDiff(old.meds, cur.meds, sbMedRow));
+  sbApplyDiff(ops, "lry_warnings", sbKeyDiff(old.warnings, cur.warnings, sbWarningRow));
+  sbApplyDiff(ops, "lry_orders", sbKeyDiff(old.orders, cur.orders, sbOrderRow));
+
+  /* warning timeline events: append-only, count-based (the page only ever appends) */
+  var oldTl = {};
+  (old.warnings || []).forEach(function(w){ (w.timeline || []).forEach(function(e){ var k = w.id + "\u0000" + e[0] + "\u0000" + e[1]; oldTl[k] = (oldTl[k] || 0) + 1; }); });
+  (cur.warnings || []).forEach(function(w){
+    (w.timeline || []).forEach(function(e){
+      var k = w.id + "\u0000" + e[0] + "\u0000" + e[1];
+      if(oldTl[k]){ oldTl[k]--; return; }
+      ops.push(function(){ return sbOp(sb.from("lry_warning_events").insert([{ warning_id:w.id, event_time:e[0], text:e[1], actor_id:null }])); });
+    });
+  });
+
+  /* anonymous collections */
+  sbAnonDiff(ops, "lry_handovers", old.handovers, cur.handovers, function(h){
+    return { resident_id:(h.r === "*" ? null : h.r), from_text:h.from || "", text:h.text || "",
+      handover_at:h.at || "", shift_date:sbSampleDate() };
+  }, DB.handovers);
+  sbAnonDiff(ops, "lry_family_notes", old.familyNotes, cur.familyNotes, function(f){
+    return { resident_id:f.r, family_staff_id:"f1", text:f.text || "", note_at:f.at || "" };
+  }, DB.familyNotes);
+  sbAnonDiff(ops, "lry_assessments", old.assessments, cur.assessments, function(a){
+    return { resident_id:a.r, scores:a.scores || {}, total:a.total || 0, prev_level:a.prevLevel || "",
+      new_level:a.level || "", prev_patrol:a.prevPatrol || "", new_patrol:a.patrol || "",
+      assessed_by:sbStaffId(a.by), assessed_at:a.at || "" };
+  }, DB.assessments);
+  sbAnonDiff(ops, "lry_schedule_updates", old.updates, cur.updates, function(u){
+    return { resident_id:u.r, caregiver_id:sbStaffId(u.cg), text:u.text || "", created_by:sbStaffId(u.by) };
+  }, DB.updates);
+
+  /* change log: append-only */
+  var oldCh = {};
+  (old.changes || []).forEach(function(c){ var k = c.n + "\u0000" + c.real + "\u0000" + c.text; oldCh[k] = (oldCh[k] || 0) + 1; });
+  (cur.changes || []).forEach(function(c){
+    var k = c.n + "\u0000" + c.real + "\u0000" + c.text;
+    if(oldCh[k]){ oldCh[k]--; return; }
+    ops.push(function(){ return sbOp(sb.from("lry_change_log").insert([{ actor_id:sbStaffId(c.actor),
+      actor_role:c.role || "", kind:c.kind || "", text:c.text || "", proto_time:c.proto || "" }])); });
+  });
+
+  /* activity log: append-only; a shorter page log means a reset → replace all */
+  var oldLog = {};
+  (old.log || []).forEach(function(e){ var k = e[0] + "\u0000" + e[1] + "\u0000" + e[2]; oldLog[k] = (oldLog[k] || 0) + 1; });
+  var logShorter = false, newEntries = [];
+  (cur.log || []).forEach(function(e){
+    var k = e[0] + "\u0000" + e[1] + "\u0000" + e[2];
+    if(oldLog[k]) oldLog[k]--; else newEntries.push(e);
+  });
+  Object.keys(oldLog).forEach(function(k){ if(oldLog[k] > 0) logShorter = true; });
+  if(logShorter){
+    ops.push(function(){ return sbOp(sb.from("lry_activity_log").delete().gte("id", 0)); });
+    newEntries = (cur.log || []).slice();
+  }
+  newEntries.slice().reverse().forEach(function(e){
+    ops.push(function(){ return sbOp(sb.from("lry_activity_log").insert([{ log_date:sbSampleDate(), time_text:e[0], actor:e[1], text:e[2] }])); });
+  });
+
+  /* settings: overdue limits */
+  var oldSet = JSON.stringify(old.overdueLimits || null), newSet = JSON.stringify(cur.overdueLimits || null);
+  if(cur.overdueLimits && oldSet !== newSet){
+    ops.push(function(){ return sbOp(sb.from("lry_settings").upsert([{ key:"overdue_limits", value:cur.overdueLimits }], { onConflict:"key" })); });
+  }
+
+  var chain = Promise.resolve();
+  ops.forEach(function(op){ chain = chain.then(op); });
+  return chain;
+}
+sbBoot();
 function resetAll(){ var keep = DB.changes || []; DB = seed(); migrateTasks(); DB.changes = keep; addChange(getRole(), "恢复示例数据", "恢复示例数据"); save(DB); }
 
 /* ---------------- Helpers ---------------- */
