@@ -450,6 +450,36 @@ body{-webkit-tap-highlight-color:rgba(18,59,58,.12)}
 @media(hover:none){.navbtn:hover,.starttile:hover,tbody tr:hover td{background:inherit}.navbtn[aria-current="page"]{background:var(--accent-light)}}
 
 </style>
+<style>
+/* ===== Login-first front door + Administrator portal (2026-12) =====
+   The old self-service sign-in card is retired: staff accounts are
+   created by the administrator, so the panel stays hidden and the
+   gate below is the only way in. */
+#sb-auth-card{display:none!important}
+/* Logged out: the whole app shell is hidden; only the gate shows. */
+body.yh-locked .shell,body.yh-locked #bottombar{display:none!important}
+/* The header role switcher is the administrator's preview tool now;
+   nobody else sees it. */
+body:not(.yh-admin) .viewas{display:none!important}
+#yh-gate{position:fixed;inset:0;overflow:auto;z-index:300;background:#eef3f1;padding:1.2rem .8rem 3rem}
+#yh-gate .yh-gate-in{max-width:880px;margin:0 auto}
+#yh-gate .yh-brand{display:flex;align-items:center;gap:.7rem;margin:.4rem 0 1rem}
+#yh-gate .yh-brand .logo{display:inline-flex;width:42px;height:42px;border-radius:10px;background:var(--teal);color:#fff;align-items:center;justify-content:center}
+#yh-gate .yh-brand .logo svg{width:26px;height:26px}
+#yh-gate .yh-brand b{font-size:1.25rem;color:var(--text)}
+#yh-gate .yh-brand .small{display:block}
+#yh-gate .yh-lang{margin-left:auto}
+#yh-gate label.fl{margin-bottom:.6rem}
+#yh-gate input.inp{width:100%}
+#yh-login-msg.err{color:#b3261e}
+#yh-login-msg.ok{color:#1d7a3a}
+#yh-preview-bar{position:fixed;left:0;right:0;bottom:0;z-index:260;background:var(--amber-bg);border-top:2px solid var(--teal);padding:.55rem 1rem;display:flex;gap:1rem;align-items:center;justify-content:center;font-size:.92rem}
+#yh-session-card{margin-top:.8rem}
+.yh-tag{display:inline-block;background:var(--amber-bg);border-radius:6px;padding:.05rem .4rem;font-size:.78rem;margin-left:.35rem}
+.yh-status-on{color:#1d7a3a;font-weight:600}
+.yh-status-off{color:#b3261e;font-weight:600}
+
+</style>
 </head>
 <body>
 <header class="appbar">
@@ -5112,5 +5142,493 @@ setTimeout(p2Run, 0);
 })();
 </script>
 <!-- ===== end LaoRenYuan entry ===== -->
+<script>
+/* ============================================================
+   Login-first front door + Administrator personnel portal
+   (Helen's decision, 2026-12-12)
+   ------------------------------------------------------------
+   - The public front page lists NOBODY: brand, the public
+     introduction, and a sign-in form. The personnel list moved
+     behind the administrator's login; it was not deleted.
+   - Staff never self-register. The ADMINISTRATOR — a dedicated
+     staff role (the platform-lead function), not the platform
+     owner — creates each person's account in the 人员管理
+     (Personnel) page, assigns their role from the full 13-role
+     MDT list, can change the role, deactivate / reactivate the
+     account, and reset a password.
+   - After sign-in, each person lands on their own role's
+     existing home page ("我的首页"), which already shows only
+     their role's responsibilities. No role switching — except
+     the administrator, whose header switcher becomes a labelled
+     preview tool.
+   - Sign-in paths: (1) directory accounts (the example test
+     accounts and anyone the administrator adds) checked against
+     the staff directory; (2) real accounts through Supabase
+     Auth (email or phone + password), with the role read from
+     the account's profiles row — a real account with no role
+     assigned is told to ask the administrator.
+   - Directory storage: localStorage on this device, seeded
+     with ALL the example personnel the site already shows
+     (org-chart PEOPLE: every example care aide, nurse, manager,
+     family member, physician slot and the sample client), and
+     shared through the staff_directory table once Helen runs
+     supabase-staff_MUSE.sql. The page never blocks on the
+     table. Passwords are never written to the database.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------- the 13 MDT v2.1 roles: [code, site view key, zh, en] ---------- */
+  var YH_ROLES = [
+    ["platform_lead", "lead", "平台总负责人", "Platform lead"],
+    ["care_manager", "manager", "健康管理师", "Care manager"],
+    ["nurse", "nurse", "护士", "Nurse"],
+    ["physician", "physician", "合作会诊医师", "Consulting physician"],
+    ["dietitian", "dietitian", "营养师", "Dietitian"],
+    ["rehab_therapist", "exercise", "运动康复师", "Rehab therapist / Exercise trainer"],
+    ["psychologist", "counselor", "心理咨询师", "Psychologist"],
+    ["lifestyle_navigator", "lifestyle_navigator", "生活管家", "Lifestyle navigator"],
+    ["care_aide", "care_aide", "护工", "Care aide"],
+    ["records_clerk", "clerk", "档案录入员", "Records clerk"],
+    ["sales_consultant", "sales", "销售顾问", "Sales consultant"],
+    ["family", "family", "家人", "Family"],
+    ["client", "patient", "客户（患者）", "Client (patient)"]
+  ];
+  function yhRoleByCode(code) { for (var i = 0; i < YH_ROLES.length; i++) if (YH_ROLES[i][0] === code) return YH_ROLES[i]; return null; }
+  function yhRoleByKey(key) { for (var i = 0; i < YH_ROLES.length; i++) if (YH_ROLES[i][1] === key) return YH_ROLES[i]; return null; }
+  function yhRoleAny(v) { return yhRoleByCode(v) || yhRoleByKey(v); }
+  function yhRoleLabel(code) {
+    var r = yhRoleByCode(code); if (!r) return code || "";
+    if (code === "platform_lead") return T("管理员（平台总负责人）", "Administrator (Platform lead)");
+    return T(r[2], r[3]);
+  }
+  function yhLegacyRoleLabel(key) {
+    if (typeof ROLES !== "undefined") for (var i = 0; i < ROLES.length; i++) if (ROLES[i][0] === key) return T(ROLES[i][1], ROLES[i][2]);
+    var r = yhRoleByKey(key); return r ? T(r[2], r[3]) : key;
+  }
+  function yhName(x) { if (!x) return ""; return (typeof L === "function") ? L(x.name || "") : (x.name || ""); }
+  function yhEsc(s) { return (typeof esc === "function") ? esc(s) : String(s == null ? "" : s); }
+
+  /* ---------- example personnel: every person the site already shows ---------- */
+  var YH_EXAMPLE_NAMES = ["示例家属甲 Sample family A", "示例家属乙 Sample family B", "示例家属丙 Sample family C", "方示范 Fang Shifan",
+    "示例管理员 Example administrator", "示例销售顾问 Example sales consultant", "示例档案员 Example records clerk",
+    "示例健康管理师 Example care manager", "示例营养师 Example dietitian", "示例运动康复师 Example rehab therapist",
+    "示例心理咨询师 Example psychologist", "示例护士 Example nurse", "示例生活管家 Example lifestyle navigator",
+    "示例护工 Example care aide", "示例医师·内分泌科 Example physician · Endocrinology",
+    "示例医师·心血管内科 Example physician · Cardiology", "示例医师·老年医学科 Example physician · Geriatrics",
+    "示例医师·精神心理科 Example physician · Psychiatry", "示例医师·临床营养科 Example physician · Clinical nutrition"];
+  var YH_EXAMPLE_LOGINS = ["family1", "family2", "family3", "patient", "lead", "sales", "clerk", "manager", "dietitian",
+    "exercise", "counselor", "nurse", "lifestyle_navigator", "care_aide", "physician1", "physician2", "physician3", "physician4", "physician5"];
+  var YH_TEST_PASSWORD = "Demo1234"; /* test site only — printed on the test login page */
+  function yhSeedDirectory() {
+    var out = [], people = (typeof PEOPLE !== "undefined" && PEOPLE) ? PEOPLE : [];
+    for (var i = 0; i < people.length; i++) {
+      var rk = yhRoleByKey(people[i].role); if (!rk) continue;
+      var login = YH_EXAMPLE_LOGINS[i] || ("person" + i);
+      out.push({
+        id: "sd-" + login, name: people[i].name || YH_EXAMPLE_NAMES[i] || "", login: login,
+        phone: "", email: "", role_code: rk[0], role_key: rk[1], person_index: i,
+        active: true, profile_id: null, note: people[i].note || "", is_test: true, password: YH_TEST_PASSWORD
+      });
+    }
+    return out;
+  }
+
+  /* ---------- directory storage (local + optional staff_directory table) ---------- */
+  var YH_DIR_KEY = "yuanhou-directory-v1", YH_SES_KEY = "yuanhou-session-v1";
+  var yhDir = null, yhSes = null, yhDirFromDb = false, yhAdminMsg = null, yhGateMsgState = null;
+  function yhFindDir(id) { if (!yhDir || id == null) return null; for (var i = 0; i < yhDir.length; i++) if (yhDir[i].id === id) return yhDir[i]; return null; }
+  function yhSaveDir() { try { localStorage.setItem(YH_DIR_KEY, JSON.stringify(yhDir)); } catch (e) { /* storage unavailable */ } }
+  function yhLoadLocalDir() {
+    try { var raw = localStorage.getItem(YH_DIR_KEY); if (raw) { var d = JSON.parse(raw); if (d && d.length) return d; } } catch (e) { /* ignore */ }
+    return null;
+  }
+  function yhRowToRec(r) {
+    return {
+      id: r.id, name: r.name || "", login: r.login || "", phone: r.phone || "", email: r.email || "",
+      role_code: r.role_code || "", role_key: r.role_key || "", person_index: (r.person_index == null ? null : r.person_index),
+      active: r.active !== false, profile_id: r.profile_id || null, note: r.note || "", is_test: !!r.is_test, password: null
+    };
+  }
+  function yhRecToRow(rec) { /* passwords are never written to the database */
+    return {
+      id: rec.id, name: rec.name, login: rec.login, phone: rec.phone || "", email: rec.email || "",
+      role_code: rec.role_code, role_key: rec.role_key, person_index: rec.person_index,
+      active: !!rec.active, profile_id: rec.profile_id || null, note: rec.note || "", is_test: !!rec.is_test,
+      updated_at: new Date().toISOString()
+    };
+  }
+  function yhPushRec(rec) {
+    if (typeof sb === "undefined" || !sb) return;
+    try { sb.from("staff_directory").upsert(yhRecToRow(rec)).then(function () { /* shared */ }, function () { /* stays local */ }); } catch (e) { /* stays local */ }
+  }
+  function yhSyncDirFromDb() {
+    if (typeof sb === "undefined" || !sb) return;
+    try {
+      sb.from("staff_directory").select("id,name,login,phone,email,role_code,role_key,person_index,active,profile_id,note,is_test")
+        .then(function (res) {
+          if (!res || res.error || !res.data || !res.data.length) return;
+          var localPw = {}; yhDir.forEach(function (r) { if (r.password) localPw[r.login] = r.password; });
+          yhDir = res.data.map(function (row) { var rec = yhRowToRec(row); if (!rec.password && localPw[rec.login]) rec.password = localPw[rec.login]; return rec; });
+          yhDirFromDb = true; yhSaveDir();
+          if (yhSes && location.hash === "#admin" && typeof render === "function") render();
+        }).catch(function () { /* table not created yet — local directory keeps working */ });
+    } catch (e) { /* local directory keeps working */ }
+  }
+  function yhDirInit() { yhDir = yhLoadLocalDir() || yhSeedDirectory(); yhSaveDir(); yhSyncDirFromDb(); }
+
+  /* ---------- session ---------- */
+  function yhSaveSes() {
+    try { if (yhSes) localStorage.setItem(YH_SES_KEY, JSON.stringify(yhSes)); else localStorage.removeItem(YH_SES_KEY); } catch (e) { /* ignore */ }
+  }
+  function yhLoadSes() { try { var raw = localStorage.getItem(YH_SES_KEY); if (raw) return JSON.parse(raw); } catch (e) { /* ignore */ } return null; }
+  function yhIsAdmin() { return !!(yhSes && yhSes.role_code === "platform_lead"); }
+  function yhPersonIndexFor(rec) {
+    if (rec && rec.person_index != null) return rec.person_index;
+    if (typeof PEOPLE !== "undefined" && rec) for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].role === rec.role_key) return i;
+    return 4;
+  }
+
+  /* ---------- the gate (logged-out front page) ---------- */
+  function yhGateMsg(zh, en, kind) {
+    yhGateMsgState = zh ? { zh: zh, en: en, kind: kind || "note" } : null;
+    var el = document.getElementById("yh-login-msg");
+    if (el) { el.textContent = zh ? T(zh, en) : ""; el.className = kind === "err" ? "err" : (kind === "ok" ? "ok" : ""); }
+  }
+  function yhTestAccountRows() {
+    var wanted = ["lead", "manager", "nurse", "physician1", "dietitian", "exercise", "counselor", "lifestyle_navigator", "care_aide", "clerk", "sales", "family1", "patient"];
+    var rows = "";
+    wanted.forEach(function (login) {
+      var rec = null; yhDir.forEach(function (r) { if (r.login === login) rec = r; });
+      if (!rec) return;
+      rows += "<tr><td>" + yhEsc(yhRoleLabel(rec.role_code)) + "</td><td>" + yhEsc(rec.login) + "</td><td>" + YH_TEST_PASSWORD + "</td></tr>";
+    });
+    return rows;
+  }
+  function yhRenderGate() {
+    var gate = document.getElementById("yh-gate");
+    if (!gate) { gate = document.createElement("section"); gate.id = "yh-gate"; gate.setAttribute("aria-label", "Sign in"); document.body.appendChild(gate); }
+    gate.style.display = "";
+    var h = '<div class="yh-gate-in">';
+    h += '<div class="yh-brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-6.5 10-8.5"/></svg></span>'
+      + "<div><b>" + T("院后健康", "Yuanhou Health") + '</b><span class="small">' + T("数据平台 · 测试版", "Data platform · Test version") + "</span></div>"
+      + '<div class="yh-lang langswitch"><button type="button" id="yh-lang-zh">中文</button><button type="button" id="yh-lang-en">EN</button></div></div>';
+    h += '<div class="card"><h3 style="margin-top:0">' + T("登录", "Sign in") + "</h3>"
+      + '<p class="small" style="margin:.2rem 0 .8rem">' + T("工作人员请用管理员为您开通的账号登录 — 员工账号由管理员统一开通，本站不开放自助注册。登录后直接进入您岗位的首页。", "Staff sign in with the account the administrator created for you — staff accounts are opened by the administrator; there is no self-registration. After signing in you land on your own role's home page.") + "</p>"
+      + '<label class="fl">' + T("账号（登录名 / 手机号 / 邮箱）", "Account (sign-in name / phone / email)") + '<input class="inp" id="yh-f-id" autocomplete="username"></label>'
+      + '<label class="fl">' + T("密码", "Password") + '<input class="inp" id="yh-f-pw" type="password" autocomplete="current-password"></label>'
+      + '<p id="yh-login-msg" style="min-height:1.2em;margin:.3rem 0"></p>'
+      + '<p style="margin:.4rem 0 0"><button type="button" class="btn" id="yh-login-btn">' + T("登录", "Sign in") + '</button> '
+      + '<button type="button" class="btn-ghost" id="yh-intro-btn">' + T("查看网站介绍", "View the introduction") + "</button></p>"
+      + '<div id="yh-intro-slot" style="display:none;margin-top:1rem"></div></div>';
+    h += '<div class="card"><h4 style="margin:.2rem 0 .5rem">' + T("测试账号（示例）", "Test accounts (examples)") + "</h4>"
+      + '<p class="small" style="margin:.2rem 0 .6rem">' + T("下面是测试网站的示例账号，密码统一为 " + YH_TEST_PASSWORD + "，只用于试用这个测试版。正式环境里，账号由管理员逐个开通，密码不会公开列出。", "The accounts below are examples for this test site only, all with the password " + YH_TEST_PASSWORD + ". On the real system, accounts are opened one by one by the administrator and passwords are never listed publicly.") + "</p>"
+      + '<div class="tblwrap"><table class="tbl"><thead><tr><th>' + T("岗位", "Role") + "</th><th>" + T("登录名", "Sign-in name") + "</th><th>" + T("密码", "Password") + "</th></tr></thead><tbody>" + yhTestAccountRows() + "</tbody></table></div></div>";
+    h += '<p class="small">' + T("这里只有示例数据，请不要填写真实姓名和病历。", "Sample data only — please do not enter real names or medical records.") + "</p>";
+    h += "</div>";
+    gate.innerHTML = h;
+    var btn = document.getElementById("yh-login-btn"); if (btn) btn.addEventListener("click", yhTryLogin);
+    var pw = document.getElementById("yh-f-pw"); if (pw) pw.addEventListener("keydown", function (e) { if (e.key === "Enter") yhTryLogin(); });
+    var ib = document.getElementById("yh-intro-btn"); if (ib) ib.addEventListener("click", yhToggleIntro);
+    var lz = document.getElementById("yh-lang-zh"); if (lz) lz.addEventListener("click", function () { if (typeof setLang === "function") setLang("zh"); yhRenderGate(); });
+    var le = document.getElementById("yh-lang-en"); if (le) le.addEventListener("click", function () { if (typeof setLang === "function") setLang("en"); yhRenderGate(); });
+    if (yhGateMsgState) yhGateMsg(yhGateMsgState.zh, yhGateMsgState.en, yhGateMsgState.kind);
+  }
+  function yhToggleIntro() {
+    var slot = document.getElementById("yh-intro-slot"); if (!slot) return;
+    if (slot.style.display === "none") {
+      try { slot.innerHTML = (typeof RENDER !== "undefined" && RENDER.intro) ? RENDER.intro() : ""; } catch (e) { slot.innerHTML = ""; }
+      slot.style.display = "";
+    } else slot.style.display = "none";
+  }
+
+  /* ---------- sign-in ---------- */
+  function yhStartSession(rec, kind) {
+    yhSes = { dirId: rec.id || null, name: rec.name || "", role_code: rec.role_code, role_key: rec.role_key, kind: kind || "test", profile_id: rec.profile_id || null };
+    yhSaveSes(); location.hash = "home"; yhApplySession();
+  }
+  function yhTryLogin() {
+    var idEl = document.getElementById("yh-f-id"), pwEl = document.getElementById("yh-f-pw");
+    var id = idEl ? String(idEl.value || "").trim() : "", pw = pwEl ? String(pwEl.value || "") : "";
+    if (!id || !pw) { yhGateMsg("请填账号和密码。", "Please enter your account and password.", "err"); return; }
+    var rec = null;
+    for (var i = 0; i < yhDir.length; i++) { var r = yhDir[i]; if (r.login === id || (r.phone && r.phone === id) || (r.email && r.email === id)) { rec = r; break; } }
+    if (rec) {
+      if (!rec.active) { yhGateMsg("这个账号已被管理员停用，请联系管理员。", "This account has been deactivated by the administrator. Please contact the administrator.", "err"); return; }
+      if ((rec.password && pw === rec.password) || (rec.is_test && pw === YH_TEST_PASSWORD)) { yhGateMsg(null); yhStartSession(rec, "test"); return; }
+      yhGateMsg("密码不对，请再试一次。", "The password is not right. Please try again.", "err"); return;
+    }
+    yhRealLogin(id, pw);
+  }
+  function yhRealLogin(id, pw) {
+    if (typeof sb === "undefined" || !sb || typeof sbPhoneToEmail !== "function") {
+      yhGateMsg("没有找到这个账号。如果您是工作人员，请确认管理员已经为您开通账号。", "No such account. If you are a staff member, please check that the administrator has created your account.", "err"); return;
+    }
+    var email = id;
+    if (id.indexOf("@") < 0) { var e164 = (typeof sbToE164 === "function") ? sbToE164("+86", id) : ("+" + id.replace(/\D/g, "")); email = sbPhoneToEmail(e164); }
+    yhGateMsg("正在登录…", "Signing in…", "note");
+    sb.auth.signInWithPassword({ email: email, password: pw }).then(function (res) {
+      if (res && res.error) { yhGateMsg("登录没有成功：账号或密码不对，或账号还没有开通。", "Sign-in failed: the account or password is not right, or the account is not open yet.", "err"); return; }
+      var user = res && res.data ? res.data.user : null;
+      if (!user) { yhGateMsg("登录没有成功，请再试一次。", "Sign-in failed. Please try again.", "err"); return; }
+      sb.from("profiles").select("display_name, phone, role").eq("id", user.id).maybeSingle().then(function (pr) {
+        var prof = pr && pr.data ? pr.data : null;
+        var rk = prof ? yhRoleAny(prof.role) : null;
+        if (!rk) {
+          yhGateMsg("这个账号还没有分配岗位，请联系管理员在「人员管理」里为您分配。", "This account has no role yet. Please ask the administrator to assign you a role in Personnel.", "err");
+          try { sb.auth.signOut(); } catch (e) { /* ignore */ } return;
+        }
+        var rec = null;
+        for (var i = 0; i < yhDir.length; i++) { var r = yhDir[i]; if (r.profile_id === user.id || r.login === id || (r.email && r.email === id) || (prof.phone && r.phone === prof.phone)) { rec = r; break; } }
+        if (rec && !rec.active) {
+          yhGateMsg("这个账号已被管理员停用，请联系管理员。", "This account has been deactivated by the administrator. Please contact the administrator.", "err");
+          try { sb.auth.signOut(); } catch (e) { /* ignore */ } return;
+        }
+        yhGateMsg(null);
+        if (rec) { rec.profile_id = user.id; yhSaveDir(); yhPushRec(rec); yhStartSession(rec, "real"); }
+        else {
+          yhSes = { dirId: null, name: prof.display_name || id, role_code: rk[0], role_key: rk[1], kind: "real", profile_id: user.id };
+          yhSaveSes(); location.hash = "home"; yhApplySession();
+        }
+      }).catch(function () { yhGateMsg("登录后读取岗位信息失败，请再试一次。", "Could not read your role after sign-in. Please try again.", "err"); });
+    }).catch(function () { yhGateMsg("登录没有成功，请检查网络后再试。", "Sign-in failed. Please check the connection and try again.", "err"); });
+  }
+  function yhSignOut() {
+    yhSes = null; yhSaveSes();
+    if (typeof sb !== "undefined" && sb && sb.auth) { try { sb.auth.signOut(); } catch (e) { /* ignore */ } }
+    if (typeof VIEW !== "undefined") { VIEW.person = 4; VIEW.role = "lead"; }
+    location.hash = "home";
+    yhApplySession();
+  }
+  function yhTryRestoreReal() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (yhSes) { clearInterval(iv); return; }
+      if (typeof sbUser !== "undefined" && sbUser && typeof sbProfile !== "undefined" && sbProfile) {
+        clearInterval(iv);
+        var rk = yhRoleAny(sbProfile.role); if (!rk) return;
+        var rec = null;
+        for (var i = 0; i < yhDir.length; i++) if (yhDir[i].profile_id === sbUser.id) { rec = yhDir[i]; break; }
+        if (rec && !rec.active) return;
+        if (rec) { yhSes = { dirId: rec.id, name: rec.name, role_code: rec.role_code, role_key: rec.role_key, kind: "real", profile_id: sbUser.id }; }
+        else yhSes = { dirId: null, name: sbProfile.display_name || "", role_code: rk[0], role_key: rk[1], kind: "real", profile_id: sbUser.id };
+        yhSaveSes(); yhApplySession();
+      }
+      if (tries > 20) clearInterval(iv);
+    }, 150);
+  }
+
+  /* ---------- applying a session to the site ---------- */
+  function yhApplySession() {
+    var gate = document.getElementById("yh-gate");
+    if (!yhSes) {
+      document.body.classList.add("yh-locked"); document.body.classList.remove("yh-admin");
+      yhRenderGate(); yhRenderSessionCard(); yhRenderPreviewBar();
+      return;
+    }
+    var rec = yhSes.dirId ? yhFindDir(yhSes.dirId) : null;
+    if (rec) { yhSes.name = rec.name; yhSes.role_code = rec.role_code; yhSes.role_key = rec.role_key; }
+    document.body.classList.remove("yh-locked");
+    document.body.classList.toggle("yh-admin", yhIsAdmin());
+    if (gate) gate.style.display = "none";
+    if (typeof VIEW !== "undefined") {
+      VIEW.person = yhPersonIndexFor(rec || yhSes); VIEW.role = yhSes.role_key;
+      var sel = document.getElementById("viewer-role"); if (sel) sel.value = VIEW.person;
+      var rl = document.getElementById("role-label"); if (rl && yhIsAdmin()) rl.textContent = T("预览 Preview as", "Preview as");
+    }
+    if (typeof syncRoleText === "function") syncRoleText();
+    yhRenderSessionCard(); yhRenderPreviewBar();
+    if (typeof render === "function") render();
+  }
+  function yhRenderSessionCard() {
+    var host = document.querySelector(".side-in"); if (!host) return;
+    var card = document.getElementById("yh-session-card");
+    if (!yhSes) { if (card) card.remove(); return; }
+    if (!card) {
+      card = document.createElement("div"); card.id = "yh-session-card"; card.className = "rolecard";
+      var rc = host.querySelector(".rolecard");
+      if (rc && rc.nextSibling) host.insertBefore(card, rc.nextSibling); else host.appendChild(card);
+    }
+    card.innerHTML = "<span>" + T("登录人：", "Signed in: ") + "<strong>" + yhEsc(yhName(yhSes)) + "</strong> · " + yhEsc(yhRoleLabel(yhSes.role_code)) + "</span>"
+      + '<p style="margin:.5rem 0 0">' + (yhIsAdmin() ? '<button type="button" class="btn-ghost" data-yh="goto-admin">' + T("人员管理", "Personnel") + "</button> " : "")
+      + '<button type="button" class="btn-ghost" data-yh="signout">' + T("退出登录", "Sign out") + "</button></p>";
+  }
+  function yhRenderPreviewBar() {
+    var bar = document.getElementById("yh-preview-bar");
+    var show = yhIsAdmin() && typeof VIEW !== "undefined" && VIEW.role !== "lead";
+    if (!show) { if (bar) bar.style.display = "none"; return; }
+    if (!bar) { bar = document.createElement("div"); bar.id = "yh-preview-bar"; document.body.appendChild(bar); }
+    bar.style.display = "";
+    bar.innerHTML = "<span>" + T("管理员预览中：您正在以「", "Admin preview: you are viewing as “") + yhEsc(yhLegacyRoleLabel(VIEW.role)) + T("」身份查看网站。", "”.") + "</span>"
+      + '<button type="button" class="btn" data-yh="preview-exit">' + T("返回管理员视图", "Back to administrator view") + "</button>";
+  }
+
+  /* ---------- the administrator's Personnel page ---------- */
+  function yhRegisterAdminTab() {
+    try {
+      if (typeof TABS !== "undefined") { var has = false; for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === "admin") has = true; if (!has) TABS.push(["admin", "人员管理", "Personnel"]); }
+      if (typeof TAB_ACCESS !== "undefined") TAB_ACCESS.admin = ["lead"];
+      if (typeof NAV_GROUPS !== "undefined") for (var g = 0; g < NAV_GROUPS.length; g++) if (NAV_GROUPS[g][2].indexOf("safety") >= 0 && NAV_GROUPS[g][2].indexOf("admin") < 0) NAV_GROUPS[g][2].push("admin");
+      if (typeof NAV_ICONS !== "undefined") NAV_ICONS.admin = '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/>';
+      if (typeof RENDER !== "undefined") RENDER.admin = yhRenderAdmin;
+    } catch (e) { /* the rest of the site is untouched */ }
+  }
+  function yhRoleOptions(selected) {
+    return YH_ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === selected ? " selected" : "") + ">" + yhEsc(yhRoleLabel(r[0])) + "</option>"; }).join("");
+  }
+  function yhRenderAdmin() {
+    if (!yhIsAdmin()) return '<h2 class="page">' + T("人员管理", "Personnel") + '</h2><p class="note">' + T("只有管理员（平台总负责人）可以打开这一页。", "Only the administrator (platform lead) can open this page.") + "</p>";
+    var h = '<h2 class="page">' + T("人员管理 · 管理员", "Personnel · Administrator") + "</h2>";
+    h += '<p class="sub">' + T("这一页只有管理员能看。公司了解自己的员工：账号由管理员在这里统一开通、分配岗位，员工自己不注册。停用只是关掉登录，这个人的历史记录都会保留。", "Only the administrator sees this page. The company knows its own staff: accounts are created here and roles are assigned here — staff do not register themselves. Deactivating only turns off the sign-in; the person's records stay.") + "</p>";
+    if (yhAdminMsg) { h += '<p class="' + (yhAdminMsg.kind === "err" ? "note" : "goodbox") + '">' + yhEsc(yhAdminMsg.text) + "</p>"; yhAdminMsg = null; }
+    /* 1) all roles, who holds each, assign from here */
+    h += '<div class="card"><h3 style="margin-top:0">' + T("岗位一览：每个岗位是谁", "All roles: who holds each role") + "</h3>"
+      + '<div class="tblwrap"><table class="tbl"><thead><tr><th>' + T("岗位", "Role") + "</th><th>" + T("现在是谁", "Current holders") + "</th><th>" + T("把人员指派到此岗位", "Assign a person to this role") + "</th></tr></thead><tbody>";
+    YH_ROLES.forEach(function (r) {
+      var holders = yhDir.filter(function (x) { return x.role_code === r[0] && x.active; });
+      var names = holders.length ? holders.map(function (x) { return yhEsc(yhName(x)); }).join("、") : '<span class="small">' + T("暂缺", "Vacant") + "</span>";
+      var opts = yhDir.map(function (x) { return '<option value="' + x.id + '">' + yhEsc(yhName(x)) + "（" + yhEsc(yhRoleLabel(x.role_code)) + "）</option>"; }).join("");
+      h += "<tr><td><strong>" + yhEsc(yhRoleLabel(r[0])) + '</strong><br><span class="small">' + r[0] + "</span></td><td>" + names + '</td><td><select class="inp" id="yh-assign-' + r[0] + '">' + opts + '</select> <button type="button" class="btn-ghost" data-yh="assign" data-role="' + r[0] + '">' + T("指派", "Assign") + "</button></td></tr>";
+    });
+    h += "</tbody></table></div></div>";
+    /* 2) the full personnel list, with role + status */
+    h += '<div class="card"><h3 style="margin-top:0">' + T("人员名单", "Personnel list") + '</h3><div class="tblwrap"><table class="tbl"><thead><tr><th>' + T("姓名", "Name") + "</th><th>" + T("登录名", "Sign-in name") + "</th><th>" + T("岗位（可改）", "Role (changeable)") + "</th><th>" + T("状态", "Status") + "</th><th>" + T("操作", "Actions") + "</th></tr></thead><tbody>";
+    yhDir.forEach(function (rec) {
+      h += "<tr><td><strong>" + yhEsc(yhName(rec)) + "</strong>" + (rec.is_test ? '<span class="yh-tag">' + T("示例", "Example") + "</span>" : "")
+        + (rec.note ? '<br><span class="small">' + yhEsc((typeof L === "function") ? L(rec.note) : rec.note) + "</span>" : "") + "</td>"
+        + "<td>" + yhEsc(rec.login) + (rec.phone ? "<br><span class=\"small\">" + yhEsc(rec.phone) + "</span>" : "") + "</td>"
+        + '<td><select class="inp" data-yh-role-for="' + rec.id + '">' + yhRoleOptions(rec.role_code) + "</select></td>"
+        + "<td>" + (rec.active ? '<span class="yh-status-on">' + T("在职", "Active") + "</span>" : '<span class="yh-status-off">' + T("已停用", "Deactivated") + "</span>") + "</td>"
+        + '<td><button type="button" class="btn-ghost" data-yh="toggle-active" data-id="' + rec.id + '">' + (rec.active ? T("停用", "Deactivate") : T("恢复", "Reactivate")) + "</button> "
+        + '<button type="button" class="btn-ghost" data-yh="reset-pw" data-id="' + rec.id + '">' + T("重置密码", "Reset password") + "</button> "
+        + '<button type="button" class="btn-ghost" data-yh="preview" data-id="' + rec.id + '">' + T("以此身份预览", "Preview as this person") + "</button></td></tr>";
+    });
+    h += "</tbody></table></div></div>";
+    /* 3) add a person */
+    h += '<div class="card"><h3 style="margin-top:0">' + T("新增人员（管理员开通账号）", "Add a person (administrator opens the account)") + "</h3>"
+      + '<div class="fgrid">'
+      + '<label class="fl">' + T("姓名", "Name") + '<input class="inp" id="yh-add-name"></label>'
+      + '<label class="fl">' + T("手机号（可作登录名）", "Phone (can be the sign-in name)") + '<input class="inp" id="yh-add-phone"></label>'
+      + '<label class="fl">' + T("邮箱（可不填）", "Email (optional)") + '<input class="inp" id="yh-add-email"></label>'
+      + '<label class="fl">' + T("岗位", "Role") + '<select class="inp" id="yh-add-role">' + yhRoleOptions("care_aide") + "</select></label>"
+      + "</div>"
+      + '<p style="margin:.7rem 0 0"><button type="button" class="btn" data-yh="add">' + T("开通账号", "Create the account") + "</button></p>"
+      + '<p class="small" style="margin:.5rem 0 0">' + T("开通后，页面会给出登录名和临时密码 — 请把它们告诉本人。本人登录后进入自己岗位的首页。正式环境同样由管理员这样开通。", "After creating the account, this page shows the sign-in name and a temporary password — please pass them to the person. They then sign in and land on their own role's home page. The production system works the same way.") + "</p></div>";
+    h += '<p class="small">' + (yhDirFromDb
+      ? T("人员名单已连接测试数据库（staff_directory 表）。", "The personnel list is connected to the test database (staff_directory table).")
+      : T("人员名单暂时只保存在这台设备上；运行建表 SQL（staff_directory）后，名单会存进测试数据库，团队共用。", "For now the personnel list is kept on this device only. Once the staff_directory setup SQL has been run, the list is shared through the test database.")) + "</p>";
+    return h;
+  }
+  function yhSetRole(rec, code) {
+    var rk = yhRoleByCode(code); if (!rk) return;
+    rec.role_code = code; rec.role_key = rk[1];
+    if (rec.person_index == null || (typeof PEOPLE !== "undefined" && PEOPLE[rec.person_index] && PEOPLE[rec.person_index].role !== rec.role_key)) rec.person_index = yhPersonIndexFor(rec);
+    yhSaveDir(); yhPushRec(rec);
+    if (yhSes && yhSes.dirId === rec.id) { yhSes.role_code = code; yhSes.role_key = rk[1]; yhSaveSes(); }
+  }
+  function yhTempPassword() { return "Yh" + Math.floor(100000 + Math.random() * 900000); }
+  function yhAdminClick(kind, el) {
+    if (!yhIsAdmin()) return;
+    var id = el.getAttribute("data-id");
+    if (kind === "assign") {
+      var code = el.getAttribute("data-role"), sel = document.getElementById("yh-assign-" + code);
+      var rec = sel ? yhFindDir(sel.value) : null; if (!rec) return;
+      yhSetRole(rec, code);
+      yhAdminMsg = { text: T("已把「" + yhName(rec) + "」指派为" + yhRoleLabel(code) + "。", yhName(rec) + " is now assigned as " + yhRoleLabel(code) + "."), kind: "ok" };
+      render(); return;
+    }
+    if (kind === "toggle-active") {
+      var r1 = yhFindDir(id); if (!r1) return;
+      if (yhSes.dirId === r1.id && r1.active) { yhAdminMsg = { text: T("不能停用管理员自己的账号。", "You cannot deactivate the administrator's own account."), kind: "err" }; render(); return; }
+      r1.active = !r1.active; yhSaveDir(); yhPushRec(r1);
+      yhAdminMsg = { text: r1.active ? T("已恢复「" + yhName(r1) + "」的账号。", "The account for " + yhName(r1) + " is active again.") : T("已停用「" + yhName(r1) + "」的账号：本人不能再登录，历史记录保留。", "The account for " + yhName(r1) + " is deactivated: they can no longer sign in, and their records stay."), kind: "ok" };
+      render(); return;
+    }
+    if (kind === "reset-pw") {
+      var r2 = yhFindDir(id); if (!r2) return;
+      if (r2.profile_id && !r2.password && !r2.is_test) {
+        yhAdminMsg = { text: T("「" + yhName(r2) + "」用的是真实登录账号，密码由本人保管；如需处理，请先停用账号，或让本人登录后自己改密码。", yhName(r2) + " uses a real sign-in account; the password is theirs alone. Deactivate the account if needed, or ask them to change it after signing in."), kind: "err" };
+        render(); return;
+      }
+      r2.password = yhTempPassword(); yhSaveDir();
+      yhAdminMsg = { text: T("「" + yhName(r2) + "」的新临时密码是 " + r2.password + "（只显示这一次，请告诉本人）。", "The new temporary password for " + yhName(r2) + " is " + r2.password + " (shown once — please pass it to them)."), kind: "ok" };
+      render(); return;
+    }
+    if (kind === "preview") {
+      var r3 = yhFindDir(id); if (!r3) return;
+      if (typeof VIEW !== "undefined") { VIEW.person = yhPersonIndexFor(r3); VIEW.role = r3.role_key; var sel2 = document.getElementById("viewer-role"); if (sel2) sel2.value = VIEW.person; }
+      location.hash = "home"; yhRenderPreviewBar(); render(); return;
+    }
+    if (kind === "add") {
+      var name = (document.getElementById("yh-add-name") || {}).value || "";
+      var phone = (document.getElementById("yh-add-phone") || {}).value || "";
+      var email = (document.getElementById("yh-add-email") || {}).value || "";
+      var roleSel = document.getElementById("yh-add-role");
+      var code = roleSel ? roleSel.value : "care_aide";
+      name = String(name).trim(); phone = String(phone).trim(); email = String(email).trim();
+      if (!name) { yhAdminMsg = { text: T("请先填姓名。", "Please enter the person's name first."), kind: "err" }; render(); return; }
+      var rk = yhRoleByCode(code) || YH_ROLES[0];
+      var login = phone || email || ("staff" + (yhDir.length + 1));
+      var base = login, n = 2; while (yhDir.some(function (x) { return x.login === login; })) { login = base + "-" + (n++); }
+      var rec = {
+        id: "sd-u" + Date.now(), name: name, login: login, phone: phone, email: email,
+        role_code: rk[0], role_key: rk[1], person_index: null, active: true, profile_id: null,
+        note: "", is_test: false, password: yhTempPassword()
+      };
+      rec.person_index = yhPersonIndexFor(rec);
+      yhDir.push(rec); yhSaveDir(); yhPushRec(rec);
+      yhAdminMsg = { text: T("已为「" + name + "」开通账号。登录名：" + login + "；临时密码：" + rec.password + "（只显示这一次，请告诉本人）。", "Account created for " + name + ". Sign-in name: " + login + "; temporary password: " + rec.password + " (shown once — please pass it to them)."), kind: "ok" };
+      render(); return;
+    }
+  }
+
+  /* ---------- events + boot ---------- */
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-yh]") : null;
+    if (!b) return;
+    var kind = b.getAttribute("data-yh");
+    if (kind === "signout") { yhSignOut(); return; }
+    if (kind === "goto-admin") { location.hash = "admin"; if (typeof render === "function") render(); return; }
+    if (kind === "preview-exit") {
+      var rec = yhSes && yhSes.dirId ? yhFindDir(yhSes.dirId) : null;
+      if (typeof VIEW !== "undefined") { VIEW.person = yhPersonIndexFor(rec || yhSes); VIEW.role = "lead"; var sel = document.getElementById("viewer-role"); if (sel) sel.value = VIEW.person; }
+      location.hash = "admin"; yhRenderPreviewBar(); if (typeof render === "function") render(); return;
+    }
+    yhAdminClick(kind, b);
+  });
+  document.addEventListener("change", function (e) {
+    var s = e.target;
+    if (!s || !s.getAttribute) return;
+    var forId = s.getAttribute("data-yh-role-for");
+    if (forId && yhIsAdmin()) {
+      var rec = yhFindDir(forId); if (!rec) return;
+      yhSetRole(rec, s.value);
+      yhAdminMsg = { text: T("「" + yhName(rec) + "」的岗位已改为" + yhRoleLabel(rec.role_code) + "。", "The role of " + yhName(rec) + " is now " + yhRoleLabel(rec.role_code) + "."), kind: "ok" };
+      if (typeof render === "function") render();
+    }
+  });
+  function yhBoot() {
+    yhRegisterAdminTab();
+    yhDirInit();
+    yhSes = yhLoadSes();
+    if (yhSes && yhSes.dirId) { var rec = yhFindDir(yhSes.dirId); if (rec && !rec.active) { yhSes = null; yhSaveSes(); } }
+    yhApplySession();
+    if (!yhSes) yhTryRestoreReal();
+    if (window.MutationObserver) {
+      var t = null;
+      new MutationObserver(function () { if (t) clearTimeout(t); t = setTimeout(yhRenderPreviewBar, 60); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
+  }
+  window.YHAdmin = {
+    directory: function () { return yhDir; }, session: function () { return yhSes; },
+    seed: yhSeedDirectory, roles: YH_ROLES, renderAdmin: yhRenderAdmin,
+    login: yhTryLogin, signOut: yhSignOut, isAdmin: yhIsAdmin
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", yhBoot); else yhBoot();
+})();
+
+</script>
 </body>
 </html>
